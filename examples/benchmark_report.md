@@ -1,12 +1,12 @@
 # AegisMark — Reproducible Multimodal Benchmark
 
-Generated: 2026-12-24T17:54:13.417630+00:00. AegisMark 0.1.0.
+Generated: 2026-12-24T18:31:07.844567+00:00. AegisMark 0.2.0.
 
 ## Protocol
 
 Three original procedural fixtures, 512×512 RGB; seed 2027, Haar-LL / 8×8 DCT, QIM spacing 28, 96 pilot bits, extended Hamming(8,4), adaptive odd repetition up to 11.
 
-The public demo key and fixed payload epoch are in `aegismark/benchmark/runner.py`. No original pixels, image metadata, or reference-size hint are given to extraction. Center cropping removes approximately 10% of area; edge cropping removes 10% of width. A bounded center/edge canvas search performs registration and all planned pilot tests receive Bonferroni correction. JPEG uses Pillow quality and explicit 4:2:0 subsampling.
+The fixed payload epoch is in `aegismark/benchmark/runner.py`; the key profile is PUBLIC_DEMO_ONLY. No original pixels, image metadata, or reference-size hint are given to extraction. Center cropping removes approximately 10% of area; edge cropping removes 10% of width. A bounded center/edge canvas search performs registration and all planned pilot tests receive Bonferroni correction. JPEG uses Pillow quality and explicit 4:2:0 subsampling.
 
 Embedding PSNR compares source with marked RGB; attacked PSNR/SSIM compare the marked image with the transformed image only when dimensions agree. SSIM uses luminance, an 11×11 Gaussian window, σ=1.5, population variance and the valid interior. BER is measured on raw extracted coded bits before repetition/SEC-DED, excluding geometric erasures; coverage reports the observed fraction. Bipolar NC = 1 − 2 BER. Recovery requires a verified MAC, the expected identifiers and corrected pilot p < 10⁻⁶.
 

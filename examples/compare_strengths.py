@@ -40,7 +40,9 @@ def main() -> None:
                     }
                 )
     output = Path(__file__).with_name("strength_comparison.json")
-    atomic_write(output, (json.dumps(rows, indent=2, allow_nan=False) + "\n").encode())
+    atomic_write(
+        output, (json.dumps(rows, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     print(f"Saved {len(rows)} measured cases to {output}")
 
 

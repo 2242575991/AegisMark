@@ -30,6 +30,7 @@ from aegismark.code import (
     strip_invisible,
 )
 from aegismark.crypto import create_payload, verify_payload
+from aegismark.crypto.payload import Secret, secret_bytes
 from aegismark.ecc import WatermarkCodec
 from aegismark.image import BlindWatermarker, TamperGuard
 from aegismark.io_utils import atomic_write, save_png
@@ -42,7 +43,11 @@ def _finite(value: float) -> float | None:
     return value if math.isfinite(value) else None
 
 
-def _source_cases(output: Path) -> list[dict[str, Any]]:
+def _source_cases(
+    output: Path,
+    secret: Secret = BENCHMARK_KEY,
+    owner: str = "SEU-CyberSec",
+) -> list[dict[str, Any]]:
     small = (
         '"""Original controlled demo: no imports or side effects."""\n'
         "def classify(value: int) -> str:\n"
@@ -59,18 +64,13 @@ def _source_cases(output: Path) -> list[dict[str, Any]]:
         "The visible document remains readable. Keep the verification key private."
         for i in range(9)
     )
-    marked_small = embed_code(
-        small, BENCHMARK_KEY, "SEU-CyberSec", "small-demo", BENCHMARK_EPOCH
-    )
-    marked_large = embed_code(
-        large, BENCHMARK_KEY, "SEU-CyberSec", "large-demo", BENCHMARK_EPOCH
-    )
-    marked_text = embed_text(
-        markdown, BENCHMARK_KEY, "SEU-CyberSec", "text-demo", BENCHMARK_EPOCH
-    )
+    marked_small = embed_code(small, secret, owner, "small-demo", BENCHMARK_EPOCH)
+    marked_large = embed_code(large, secret, owner, "large-demo", BENCHMARK_EPOCH)
+    marked_text = embed_text(markdown, secret, owner, "text-demo", BENCHMARK_EPOCH)
     for name, content in [
         ("demo_source.py", small),
         ("demo_marked.py", marked_small),
+        ("literal_catalog_source.py", large),
         ("literal_catalog_marked.py", marked_large),
         ("document.md", markdown),
         ("document_marked.md", marked_text),
@@ -102,15 +102,18 @@ def _source_cases(output: Path) -> list[dict[str, Any]]:
     ]
     rows: list[dict[str, Any]] = []
     for modality, attack, content, original, expected in source_inputs:
-        result = extract_code(content, BENCHMARK_KEY)
+        result = extract_code(content, secret)
+        before = ast.dump(ast.parse(original), include_attributes=False)
+        after = ast.dump(ast.parse(content), include_attributes=False)
         rows.append(
             {
                 "modality": modality,
                 "attack": attack,
                 "recovery_success": result.detected,
                 "expected_recovery": expected,
-                "ast_equal": ast.dump(ast.parse(content))
-                == ast.dump(ast.parse(original)),
+                "ast_equal": before == after,
+                "ast_sha256_before": hashlib.sha256(before.encode("utf-8")).hexdigest(),
+                "ast_sha256_after": hashlib.sha256(after.encode("utf-8")).hexdigest(),
                 **result.to_dict(),
             }
         )
@@ -125,7 +128,7 @@ def _source_cases(output: Path) -> list[dict[str, Any]]:
         ),
         ("unicode_sanitization", strip_invisible(marked_text), False),
     ]:
-        result = extract_text(content, BENCHMARK_KEY)
+        result = extract_text(content, secret)
         rows.append(
             {
                 "modality": "text",
@@ -138,8 +141,12 @@ def _source_cases(output: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def _tamper_case(image: Image.Image, output: Path) -> dict[str, Any]:
-    guard = TamperGuard(BENCHMARK_KEY)
+def _tamper_case(
+    image: Image.Image,
+    output: Path,
+    secret: Secret = BENCHMARK_KEY,
+) -> dict[str, Any]:
+    guard = TamperGuard(secret)
     protected = guard.protect(image)
     array = np.asarray(protected).copy()
     # Snap the splice to balanced block boundaries for an exact localization test.
@@ -188,8 +195,8 @@ def render_report(report: dict[str, Any]) -> str:
         f"seed {config['seed']}, Haar-LL / 8×8 DCT, QIM spacing {config['strength']}, "
         "96 pilot bits, extended Hamming(8,4), adaptive odd repetition up to 11.",
         "",
-        "The public demo key and fixed payload epoch are in "
-        "`aegismark/benchmark/runner.py`. "
+        "The fixed payload epoch is in `aegismark/benchmark/runner.py`; "
+        f"the key profile is {config['key_profile']}. "
         "No original pixels, image metadata, or reference-size hint are "
         "given to extraction. "
         "Center cropping removes approximately 10% of area; edge cropping"
@@ -374,6 +381,9 @@ def run_benchmark(
     size: int = 512,
     seed: int = 2027,
     strength: float = 28,
+    *,
+    secret: Secret = BENCHMARK_KEY,
+    owner: str = "SEU-CyberSec",
 ) -> dict[str, Any]:
     """Run the complete matrix and atomically write every report artifact."""
     import csv
@@ -383,17 +393,15 @@ def run_benchmark(
     output.mkdir(parents=True, exist_ok=True)
     fixtures = output / "fixtures"
     fixtures.mkdir(exist_ok=True)
-    marker = BlindWatermarker(BENCHMARK_KEY, strength)
+    marker = BlindWatermarker(secret, strength)
     samples = make_samples(size, seed)
     sample_rows: list[dict[str, Any]] = []
     image_rows: list[dict[str, Any]] = []
     controls: list[dict[str, Any]] = []
     for name, image in samples.items():
-        marked = marker.embed(image, "SEU-CyberSec", name, BENCHMARK_EPOCH)
-        expected_payload = create_payload(
-            BENCHMARK_KEY, "SEU-CyberSec", name, BENCHMARK_EPOCH
-        )
-        expected_provenance = verify_payload(expected_payload, BENCHMARK_KEY)
+        marked = marker.embed(image, owner, name, BENCHMARK_EPOCH)
+        expected_payload = create_payload(secret, owner, name, BENCHMARK_EPOCH)
+        expected_provenance = verify_payload(expected_payload, secret)
         save_png(fixtures / f"{name}_source.png", image)
         save_png(fixtures / f"{name}_marked.png", marked)
         sample_rows.append(
@@ -439,12 +447,14 @@ def run_benchmark(
             ("unmarked", marker.extract(image)),
             (
                 "wrong_key",
-                BlindWatermarker("public-wrong-control", strength).extract(marked),
+                BlindWatermarker(
+                    secret_bytes(secret) + b"/wrong-key-control", strength
+                ).extract(marked),
             ),
         ]:
             controls.append({"sample": name, "control": kind, **control.to_dict()})
-    source_rows = _source_cases(fixtures)
-    tamper = _tamper_case(samples["harbor"], fixtures)
+    source_rows = _source_cases(fixtures, secret, owner)
+    tamper = _tamper_case(samples["harbor"], fixtures, secret)
     summary = {
         "image_cases": len(image_rows),
         "image_recovered": sum(row["recovery_success"] for row in image_rows),
@@ -464,6 +474,7 @@ def run_benchmark(
     }
     report: dict[str, Any] = {
         "schema_version": 1,
+        "package_version": __version__,
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "environment": {
             "python": platform.python_version(),
@@ -476,7 +487,10 @@ def run_benchmark(
             "size": size,
             "seed": seed,
             "strength": strength,
-            "key_profile": "PUBLIC_DEMO_ONLY",
+            "key_profile": "PUBLIC_DEMO_ONLY"
+            if secret == BENCHMARK_KEY
+            else "CALLER_SUPPLIED",
+            "owner": owner,
         },
         "summary": summary,
         "samples": sample_rows,

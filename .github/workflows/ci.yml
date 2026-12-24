@@ -54,7 +54,9 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -e '.[dev]'
-      - run: python -m ruff check aegismark tests
+      - run: python -m ruff check aegismark tests examples
       - run: python -m ruff format --check aegismark tests
       - run: python -m mypy aegismark
+      - run: python -m aegismark benchmark --output-dir examples/benchmark_results --report examples/benchmark_report.md
+      - run: python -m aegismark html-report --output examples/visual_audit_dashboard.html --secret aegismark-benchmark-demo-key --owner SEU-CyberSec
       - run: python -m pip wheel . --no-deps --wheel-dir dist

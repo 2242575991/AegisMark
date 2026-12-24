@@ -19,6 +19,8 @@ Python ≥3.10 · NumPy / SciPy / Pillow · Apache-2.0 · No GPU or external ser
 | Tamper guard | Signed coarse cell means and per-image nonce in block LSB carriers | Balanced edge coverage, masks, boxes and heatmaps; lossless storage required |
 | Python | ECC comment header and independent safe string-quote channel | Mandatory AST equality and compile validation; source is never executed |
 | Markdown | ECC frames using four zero-width Unicode symbols at word boundaries | Paragraph redundancy and at least three frames; one complete frame must survive |
+| Visual audit | Self-contained HTML, PNG data URIs, inline SVG and controls | Live measurements; works offline |
+| Repository | Batch Python/Markdown provenance, AST checks, authenticated release manifest | Distinguishes content integrity from provenance survival |
 | Benchmark | Three original procedural fixtures × twelve transformations, source cases and controls | JSON, CSV, Markdown and actual example artifacts; failures remain visible |
 
 ## Installation
@@ -63,6 +65,16 @@ Commands emit JSON. Exit status: `0` success/verified, `1` absent provenance or 
 The image profile defaults to `--strength 28`; extraction must use the same value. Complete 16×16 pixel blocks carry the watermark; leftover edges remain unchanged. Capacity requires ≥432 slots, for example 176×176, while ≥512×512 is recommended for redundancy. Extraction can register center/edge crops against nearby standard canvas sizes. For nonstandard original dimensions use `--reference-size WIDTH HEIGHT`: this reveals dimensions, not original pixels. Arbitrary rotations, offsets and resampling are outside the guaranteed profile.
 
 TamperGuard is independent of the robust image channel. The default `--block-size 32 --tolerance 1` must match at protection and verification. Balanced blocks cover all edge pixels. JPEG recompression can invalidate most packets. Feature tolerance permits small mean changes and may miss edits preserving coarse features.
+
+## Offline visual audit (v0.2.0)
+
+```powershell
+aegismark html-report --output examples/visual_audit_dashboard.html --secret "aegismark-benchmark-demo-key" --owner "SEU-CyberSec" --strength 28
+```
+
+Open the [single-file dashboard](examples/visual_audit_dashboard.html) offline for cover/watermarked/20× luminance-residual galleries, binary tamper masks and red overlays, filterable inline SVG bars, a sortable 36-case matrix, AST hash comparisons and Markdown truncation evidence. Every measurement comes from a new live run. Optimized PNG data URIs display at up to 256×256; the report stays below 2.5 MB and adds no runtime dependency or network service.
+
+Use `--secret-file` or `AEGISMARK_SECRET` for normal keys; the secret is never serialized. Quality metrics use full 512×512 images. Geometry-changing crop PSNR/SSIM are `n/a`; identity PSNR is `∞`. Download the complete run JSON from the page. Key-dependent measurements can differ; the dashboard demo key differs from the default benchmark's public key.
 
 ## Repository provenance (v0.2.0)
 
@@ -124,7 +136,7 @@ flowchart LR
     G[Signed block features] --> M[Tamper mask and heatmap]
 ```
 
-`crypto/` defines the wire format, HKDF and statistics; `ecc/` provides the codec; `image/` implements blind embedding and independent block authentication; `code/` handles Python/Markdown; `benchmark/` defines fixtures, transformations and reports; `cli.py` connects them through atomic file writes. See [ALGORITHMS.md](docs/ALGORITHMS.md) for equations and protocol details.
+`crypto/` defines the wire format, HKDF and statistics; `ecc/` provides the codec; `image/` implements blind embedding and independent block authentication; `code/` handles Python/Markdown and repository manifests; `report/` renders offline visual audits; `benchmark/` defines fixtures, transformations and reports; `cli.py` connects them through atomic file writes. See [ALGORITHMS.md](docs/ALGORITHMS.md) for equations and protocol details.
 
 ## Verified benchmark
 
@@ -146,7 +158,7 @@ The source matrix includes 30% truncation, paragraph deletion, comment removal a
 
 ```powershell
 python -m pytest -q
-python -m ruff check aegismark tests
+python -m ruff check aegismark tests examples
 python -m ruff format --check aegismark tests
 python -m mypy aegismark
 ```

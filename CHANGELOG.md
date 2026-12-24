@@ -4,6 +4,9 @@
 
 - Restore verified UTF-8 Chinese author/advisor metadata, bilingual measured
   README blocks, release metadata and a standard academic CITATION.cff.
+- Add `html-report`: live imperceptibility/residual and tamper-proof galleries,
+  filterable inline SVG, sortable 36-case robustness matrix and AST/Markdown
+  provenance evidence in an offline HTML file under 2.5 MB.
 - Add repository-wide Python/Markdown embedding with per-file AST checks,
   configurable exclusions, short-document skip records and authenticated JSON
   release manifests.

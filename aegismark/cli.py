@@ -91,6 +91,15 @@ def _parser() -> argparse.ArgumentParser:
             sub.add_argument("--output-dir", required=True, type=Path)
             sub.add_argument("--owner", required=True)
             sub.add_argument("--asset-prefix", default="")
+    dashboard = commands.add_parser(
+        "html-report", help="generate an offline visual audit"
+    )
+    dashboard.add_argument("--output", required=True, type=Path)
+    keys = dashboard.add_mutually_exclusive_group()
+    keys.add_argument("--secret", help="demo use; prefer env var or --secret-file")
+    keys.add_argument("--secret-file", type=Path)
+    dashboard.add_argument("--owner", default="SEU-CyberSec")
+    dashboard.add_argument("--strength", type=float, default=28)
     benchmark = commands.add_parser(
         "benchmark", help="run original deterministic fixtures"
     )
@@ -118,6 +127,10 @@ def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
             atomic_write(args.report, render_report(report).encode("utf-8"))
         return {"output_dir": str(args.output_dir), "summary": report["summary"]}, 0
     secret = _secret(args)
+    if command == "html-report":
+        from aegismark.report import generate_html_report
+
+        return generate_html_report(args.output, secret, args.owner, args.strength), 0
     if command.startswith("repo-"):
         from aegismark.code.repo_scanner import embed_repository, verify_repository
 

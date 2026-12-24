@@ -20,6 +20,8 @@ Python ≥ 3.10；依赖 NumPy、SciPy、Pillow；Apache-2.0 开源。
 | 篡改定位 | 每块嵌入带认证的粗粒度亮度特征；输出像素掩膜、边界框、面积比、红色热图 | 适用于无损 PNG；容忍小特征偏移；可能漏掉保持粗特征的编辑 |
 | Python 双通道 | 完整 ECC 注释头 + 安全字符串字面量引号通道；强制 AST 等价与编译验证 | 至少 336 个合适字符串才有独立完整结构通道；不执行用户代码 |
 | Markdown | 四种零宽字符编码；ECC 帧跨词边界分散；段落独立冗余 | 留存完整帧即可提取；删除零宽字符会去除水印 |
+| 离线审计 | 单文件 HTML、Base64 PNG、内联 SVG、筛选与排序 | 全部数据来自实时测量，无外部资源 |
+| 仓库溯源 | Python/Markdown 批量嵌入、AST 检查与认证清单 | 分开报告哈希完整性与编辑后溯源留存 |
 | 基准 | 12 种图像变换 × 3 幅原创程序生成图；代码/文本变换、负对照、定位实验 | JSON、CSV、Markdown 和实际样例一起生成，保留失败项 |
 
 ## 安装
@@ -67,6 +69,16 @@ aegismark benchmark --output-dir examples/benchmark_results --report examples/be
 图像默认 `--strength 28`，嵌入/提取必须一致。任意非整倍数尺寸会使用完整 16×16 像素块并保留边缘。最少需要 432 个系数载体，例如 176×176；建议 ≥512×512 以获得足够冗余。裁剪提取默认尝试邻近标准画布的中心/边缘注册。未知的非标准原始尺寸可提供 `--reference-size WIDTH HEIGHT`，仅包含尺寸，不包含原图像素。旋转或任意几何变换不保证恢复。
 
 `tamper-protect` 与鲁棒图像水印是两个独立配置。篡改通道默认 `--block-size 32 --tolerance 1`，提取时使用同样参数；所有边缘均由平衡分块覆盖。JPEG 重压缩可能让大部分块失效，不能用于该通道的无损认证流程。
+
+## 离线可视化审计（v0.2.0）
+
+```powershell
+aegismark html-report --output examples/visual_audit_dashboard.html --secret "aegismark-benchmark-demo-key" --owner "SEU-CyberSec" --strength 28
+```
+
+打开 [单文件 HTML 仪表盘](examples/visual_audit_dashboard.html)，即可离线查看三幅原创样例的原图/水印图/20 倍亮度残差热图、篡改掩膜与红色定位叠加、可筛选 SVG 图和可排序的 36 项鲁棒性表，以及 Python AST 哈希与 Markdown 截断恢复证据。所有指标在生成时重新运行测量；图像以优化 PNG 数据 URI 嵌入，显示缩略图不超过 256×256，报告小于 2.5 MB，无需额外依赖或网络服务。
+
+支持 `--secret-file` 或 `AEGISMARK_SECRET`；密钥不写入报告。PSNR/SSIM 在原始 512×512 图像上测量，裁剪改变尺寸的攻击质量显示为 `n/a`，原样变换 PSNR 显示为 `∞`。页内可下载完整运行 JSON。不同密钥的实测数值可能有所变化；本节演示密钥与默认 benchmark 的公开密钥不同。
 
 ## 仓库批量溯源（v0.2.0）
 
@@ -131,7 +143,8 @@ aegismark/
   crypto/       二进制协议、域分离、导频统计
   ecc/          扩展 Hamming、交织、重复与加权解码
   image/        盲 DWT-DCT-QIM、独立块认证
-  code/         AST 等价变换、Unicode 文本帧
+  code/         AST 等价变换、Unicode 文本帧、仓库扫描与认证清单
+  report/       自包含 HTML 审计仪表盘
   benchmark/    原创样例、固定变换矩阵、指标与报告
   cli.py        JSON CLI，原子文件写入
 tests/          协议、纠错、变换、定位、源码、文本、CLI 集成测试
@@ -158,7 +171,7 @@ docs/           算法、安全模型、演示与真实协作任务
 
 ```powershell
 python -m pytest -q
-python -m ruff check aegismark tests
+python -m ruff check aegismark tests examples
 python -m ruff format --check aegismark tests
 python -m mypy aegismark
 ```

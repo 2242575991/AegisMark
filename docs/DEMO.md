@@ -38,3 +38,25 @@ verification and inspect `modified_but_provenance_intact`. A complete quote
 channel (at least 336 eligible literals) can survive comment removal. Short files
 rely on their headers. Inspect `ast_matches_manifest` before treating an edited
 Python file as equivalent to the release.
+
+## Offline dashboard / 离线可视化审计
+
+```powershell
+aegismark html-report --output examples/visual_audit_dashboard.html --secret "aegismark-benchmark-demo-key" --owner "SEU-CyberSec" --strength 28
+```
+
+Open the generated HTML directly in a browser. Compare original/watermarked/20×
+luminance-residual thumbnails, then inspect the protected/tampered/mask/overlay
+sequence and exact detected boxes. Filter the chart and table to `jpeg_q50`, select
+a fixture, and sort raw BER or pilot p-values. Reset filters to recover all 36 rows.
+
+Expand the AST hash comparison, inspect structural-quote recovery after comment
+removal and Markdown recovery after 30% truncation, and download the run JSON.
+Images, CSS, SVG, JavaScript and measurements are embedded in the same file; no
+connection is required. Metrics use full-resolution images before thumbnailing.
+The default benchmark and this dashboard use different public demonstration keys.
+To refresh README metrics from the default benchmark without encoding loss, run:
+
+```powershell
+python examples/update_readme_metrics.py
+```
