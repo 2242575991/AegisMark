@@ -64,6 +64,19 @@ The image profile defaults to `--strength 28`; extraction must use the same valu
 
 TamperGuard is independent of the robust image channel. The default `--block-size 32 --tolerance 1` must match at protection and verification. Balanced blocks cover all edge pixels. JPEG recompression can invalidate most packets. Feature tolerance permits small mean changes and may miss edits preserving coarse features.
 
+## Repository provenance (v0.2.0)
+
+```powershell
+aegismark repo-embed --input-dir src --output-dir release --secret-file private-key.txt --owner "SEU-CyberSec" --asset-prefix "release-v0.2" --exclude "docs/drafts/**"
+aegismark repo-verify --input-dir release --secret-file private-key.txt
+```
+
+Embedding copies regular files and marks UTF-8 `.py` / `.md` sources. Every Python file is checked for AST equivalence; quote capacity determines independent comment-stripping survival. Markdown requires at least 24 visible words; shorter files are copied unchanged and recorded as `skipped_short`. Symlinks are not followed. Defaults exclude `.git`, `__pycache__`, `.venv`, `node_modules`, `.mypy_cache`, `.pytest_cache`, `.ruff_cache`, `dist` and `build`; repeat `--exclude GLOB` for more exclusions. Input and output must be disjoint; output must be absent or empty.
+
+The default `provenance_manifest.json` records paths, before/after SHA-256 hashes, owner/asset identifiers, embedded channels and AST hashes, authenticated with a domain-separated full HMAC-SHA256 tag. Use `--manifest PATH` for a custom location on both commands. Verification automatically discovers the default manifest and never trusts an unauthenticated baseline.
+
+JSON separates `verified_watermarks`, `modified_but_provenance_intact`, `unmarked_or_stripped`, `skipped_files` and per-file evidence. Reformatting, comment removal on complete literal channels, and Markdown 30% tail truncation can retain provenance while changing hashes. `ast_matches_manifest` independently records current AST equality with the release. Known unchanged short files count as both unmarked and skipped; other missing/stripped evidence, mismatched identifiers or manifest authentication failures return `1`. Invalid inputs return `2`.
+
 ## Python SDK
 
 ```python

@@ -68,6 +68,19 @@ aegismark benchmark --output-dir examples/benchmark_results --report examples/be
 
 `tamper-protect` 与鲁棒图像水印是两个独立配置。篡改通道默认 `--block-size 32 --tolerance 1`，提取时使用同样参数；所有边缘均由平衡分块覆盖。JPEG 重压缩可能让大部分块失效，不能用于该通道的无损认证流程。
 
+## 仓库批量溯源（v0.2.0）
+
+```powershell
+aegismark repo-embed --input-dir src --output-dir release --secret-file private-key.txt --owner "SEU-CyberSec" --asset-prefix "release-v0.2" --exclude "docs/drafts/**"
+aegismark repo-verify --input-dir release --secret-file private-key.txt
+```
+
+`repo-embed` 复制仓库，为 UTF-8 `.py` 文件嵌入注释头和可用引号通道，并逐文件验证 AST 等价；为至少 24 个可见词的 `.md` 文件嵌入冗余零宽 ECC 帧。短文档原样保留，并在清单中记录 `skipped_short`。其他普通文件原样复制；符号链接不跟随。默认忽略 `.git`、`__pycache__`、`.venv`、`node_modules`、`.mypy_cache`、`.pytest_cache`、`.ruff_cache`、`dist`、`build`，可重复传入 `--exclude GLOB`。输入/输出目录必须互不包含，输出目录需不存在或为空。
+
+输出默认包含 `provenance_manifest.json`，可用 `--manifest PATH` 指定其他位置。清单以域分离的完整 HMAC-SHA256 认证，记录相对路径、前后 SHA-256、发布者/资产标识、载体通道和 AST 哈希。验证时自动发现默认清单，也支持显式路径；认证失败的清单不会用作可信基线。
+
+JSON 报告同时给出 `verified_watermarks`、`modified_but_provenance_intact`、`unmarked_or_stripped`、`skipped_files` 与逐文件结果。重新排版、保留完整结构通道的去注释，以及 Markdown 30% 尾部截断可能改变文件哈希但仍保留认证溯源。`ast_matches_manifest` 单独说明当前 Python 语义结构是否与发行版一致。已知且未修改的短文档列入未标记和跳过计数；除此之外的缺失、剥离、标识不匹配或清单认证失败返回退出码 `1`，输入错误返回 `2`。
+
 ## Python SDK
 
 ```python

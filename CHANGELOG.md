@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.2.0 — 2026-12-25
+
+- Restore verified UTF-8 Chinese author/advisor metadata, bilingual measured
+  README blocks, release metadata and a standard academic CITATION.cff.
+- Add repository-wide Python/Markdown embedding with per-file AST checks,
+  configurable exclusions, short-document skip records and authenticated JSON
+  release manifests.
+- Add verification that separates exact SHA-256 integrity, provenance survival
+  after edits and current AST equivalence; report wrong keys, missing files and
+  mismatched authenticated asset identifiers.
+
 ## 0.1.0 — initial implementation
 
 - Authenticated 21-byte provenance, domain-separated HMAC/HKDF, exact pilot statistics.

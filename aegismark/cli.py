@@ -79,6 +79,18 @@ def _parser() -> argparse.ArgumentParser:
         if name == "tamper-detect":
             sub.add_argument("--heatmap", type=Path)
             sub.add_argument("--mask", type=Path)
+    for name in ("repo-embed", "repo-verify"):
+        sub = commands.add_parser(name, help="batch repository provenance")
+        sub.add_argument("--input-dir", required=True, type=Path)
+        keys = sub.add_mutually_exclusive_group()
+        keys.add_argument("--secret", help="demo use; prefer env var or --secret-file")
+        keys.add_argument("--secret-file", type=Path)
+        sub.add_argument("--manifest", type=Path)
+        sub.add_argument("--exclude", action="append", default=[], metavar="GLOB")
+        if name == "repo-embed":
+            sub.add_argument("--output-dir", required=True, type=Path)
+            sub.add_argument("--owner", required=True)
+            sub.add_argument("--asset-prefix", default="")
     benchmark = commands.add_parser(
         "benchmark", help="run original deterministic fixtures"
     )
@@ -106,6 +118,34 @@ def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
             atomic_write(args.report, render_report(report).encode("utf-8"))
         return {"output_dir": str(args.output_dir), "summary": report["summary"]}, 0
     secret = _secret(args)
+    if command.startswith("repo-"):
+        from aegismark.code.repo_scanner import embed_repository, verify_repository
+
+        if command == "repo-embed":
+            manifest = embed_repository(
+                args.input_dir,
+                args.output_dir,
+                secret,
+                args.owner,
+                args.asset_prefix,
+                args.manifest,
+                args.exclude,
+            )
+            return {
+                "output_dir": str(args.output_dir),
+                "manifest": str(
+                    args.manifest or args.output_dir / "provenance_manifest.json"
+                ),
+                "total_files": len(manifest["files"]),
+                "embedded_files": sum(
+                    row["status"] == "embedded" for row in manifest["files"]
+                ),
+                "skipped_files": sum(
+                    row["status"] == "skipped_short" for row in manifest["files"]
+                ),
+            }, 0
+        report = verify_repository(args.input_dir, secret, args.manifest, args.exclude)
+        return report, 0 if report["verification_passed"] else 1
     if command.startswith("image-"):
         marker = BlindWatermarker(secret, args.strength)
         if command == "image-embed":
