@@ -1,5 +1,15 @@
-AegisMark
-Copyright 2026 AegisMark contributors
+AegisMark（神盾印）
+Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security Toolkit
+多模态数字水印与开源软件供应链溯源鉴权工具箱
+Copyright 2026 Ziheng Liang (梁子恒)
+Author / Maintainer: Ziheng Liang, 2242575991@qq.com
+Master's Student, School of Cyber Science and Engineering, Southeast University
+东南大学网络空间安全学院
+
+Academic Advisor: Prof. Liquan Chen (陈立全 教授), Lqchen@seu.edu.cn
+School of Cyber Science and Engineering, Southeast University
+Research Direction: Information Hiding & Digital Watermarking / 信息隐藏与数字水印
+Program: 中国网络空间安全协会「开源安全奖励计划」— 原创开源软件赛道（新开发开源项目）
 
 Original implementation and procedural benchmark assets.
 This product uses NumPy, SciPy and Pillow, each under its own license.

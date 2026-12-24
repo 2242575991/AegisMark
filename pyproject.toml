@@ -4,12 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aegismark"
-version = "0.1.0"
-description = "Blind multimodal watermarking and authenticated provenance for images, Python and Markdown"
+version = "0.2.0"
+description = "Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security Toolkit"
 readme = "README_EN.md"
 requires-python = ">=3.10"
 license = {text = "Apache-2.0"}
-authors = [{name = "AegisMark contributors"}]
+authors = [{name = "Ziheng Liang (梁子恒)", email = "2242575991@qq.com"}]
+maintainers = [{name = "Ziheng Liang (梁子恒)", email = "2242575991@qq.com"}]
 keywords = ["watermarking", "provenance", "DWT", "DCT", "QIM", "supply-chain"]
 classifiers = [
   "Development Status :: 3 - Alpha",
@@ -41,6 +42,10 @@ line-length = 88
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+# Generated ECC carrier headers are single, deliberately unwrapped lines.
+[tool.ruff.lint.per-file-ignores]
+"examples/benchmark_results/fixtures/*marked.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.10"

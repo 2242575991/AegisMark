@@ -49,4 +49,4 @@ All original fixtures, marked outputs, mask/overlay, machine-readable metrics an
 
 ## External completion requirements
 
-No remote repository or authenticated publication target was supplied. Remote hosting, actual CI runs, three real contributors and future reviewed PRs cannot be created by a local test run. Author/advisor names and the official competition title also require correction of the supplied garbled metadata. See [COMPETITION_CHECKLIST.md](COMPETITION_CHECKLIST.md) for the concrete publication steps.
+No remote repository or authenticated publication target was supplied. Remote hosting, actual CI runs, three real contributors and future reviewed PRs cannot be created by a local test run. Verified project metadata and citation information are recorded in AUTHORS.md and CITATION.cff. See [COMPETITION_CHECKLIST.md](COMPETITION_CHECKLIST.md) for the concrete publication steps.

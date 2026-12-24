@@ -320,6 +320,55 @@ def render_report(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def render_verified_metrics(report: dict[str, Any], language: str = "en") -> str:
+    """Render README metrics directly from a completed benchmark record."""
+    summary = report["summary"]
+    samples = report["samples"]
+    psnrs = [row["embedding_psnr_db"] for row in samples]
+    ssims = [row["embedding_ssim"] for row in samples]
+    rows = report["image_results"]
+    ber = max(row["ber"] for row in rows if row["ber"] is not None) * 100
+    nc = min(row["nc"] for row in rows if row["nc"] is not None)
+    p = max(row["p_value"] for row in rows if row["recovery_success"])
+    quality = (
+        f"PSNR **{min(psnrs):.2f}–{max(psnrs):.2f} dB**; "
+        f"SSIM **{min(ssims):.4f}–{max(ssims):.4f}**."
+    )
+    recovery = f"**{summary['image_recovered']}/{summary['image_cases']}**"
+    controls = f"**{summary['control_false_positives']}/{summary['control_cases']}**"
+    source = f"**{summary['source_expectations_met']}/{summary['source_cases']}**"
+    tamper = report["tamper"]
+    if language == "zh":
+        lines = [
+            f"- 图像载荷恢复：{recovery}（{len(samples)} 幅图 × "
+            f"{len(rows) // len(samples)} 种变换）。",
+            f"- 嵌入质量：{quality}",
+            f"- 最大原始 BER：**{ber:.2f}%**；最小 NC：**{nc:.4f}**；"
+            f"成功恢复案例的最大校正导频 p 值：**{p:.3e}**（阈值 p < 10⁻⁶）。",
+            f"- 对齐块拼接定位 IoU：**{tamper['mask_iou']:.2f}**；"
+            f"误报像素：**{tamper['false_positive_pixels']}**。",
+            f"- 负对照认证阳性：{controls}；代码/文本预期符合：{source}，"
+            "含两个预期证据丢失案例。",
+        ]
+    elif language == "en":
+        lines = [
+            f"- Image payload recovery: {recovery} ({len(samples)} fixtures × "
+            f"{len(rows) // len(samples)} transformations).",
+            f"- Embedding quality: {quality}",
+            f"- Maximum raw BER: **{ber:.2f}%**; minimum NC: **{nc:.4f}**; "
+            f"maximum corrected pilot p among recovered cases: **{p:.3e}** "
+            "(threshold p < 10⁻⁶).",
+            f"- Aligned block-splice mask IoU: **{tamper['mask_iou']:.2f}**; "
+            f"false-positive pixels: **{tamper['false_positive_pixels']}**.",
+            f"- Authenticated control positives: {controls}; "
+            f"code/text expectations met: {source}, including two expected "
+            "evidence-loss cases.",
+        ]
+    else:
+        raise ValueError("language must be en or zh")
+    return "\n".join(lines)
+
+
 def run_benchmark(
     output_dir: str | Path,
     size: int = 512,

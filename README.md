@@ -1,8 +1,11 @@
-# AegisMark · 多模态数字水印与开源溯源工具箱
+# AegisMark（神盾印）
+
+**多模态数字水印与开源软件供应链溯源鉴权工具箱**
+Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security Toolkit
 
 [English](README_EN.md) · [算法说明](docs/ALGORITHMS.md) · [实测报告](examples/benchmark_report.md) · [协作路线](docs/COLLABORATION_PLAYBOOK.md)
 
-**给图像、Python 源码和技术 Markdown 嵌入可验证的发布者标识，并为无损图像提供块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.1.0，适合研究、教学和受控部署验证。
+**给图像、Python 源码和技术 Markdown 嵌入可验证的发布者标识，并为无损图像提供块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.2.0，适合研究、教学和受控部署验证。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow；Apache-2.0 开源。
 
@@ -127,11 +130,11 @@ docs/           算法、安全模型、演示与真实协作任务
 以下数据来自本仓库实际执行的默认基准，完整细节见[报告](examples/benchmark_report.md)和[JSON](examples/benchmark_results/benchmark.json)。三幅 512×512 程序生成图不是自然图像总体的代表样本。参考依赖在 [requirements-benchmark.txt](requirements-benchmark.txt)；需要复核具体数值时在独立 Python 3.11 环境安装该文件。[强度对照](examples/strength_comparison.md)保留默认强度选择的全部 72 项测量。
 
 <!-- VERIFIED_METRICS_START -->
-- ???????**36/36**?3 ? ? 12 ????
-- ?? PSNR?**41.10?42.27 dB**?SSIM?**0.9550?0.9928**?
-- ?????? BER?**6.57%**??? NC?**0.8685**???????????? p < 10???
-- ???????? IoU?**1.00**????? **0**?
-- ??????? **0/6**???/?????? **8/8**??????????????
+- 图像载荷恢复：**36/36**（3 幅图 × 12 种变换）。
+- 嵌入质量：PSNR **41.10–42.27 dB**; SSIM **0.9550–0.9928**.
+- 最大原始 BER：**6.57%**；最小 NC：**0.8685**；成功恢复案例的最大校正导频 p 值：**1.837e-18**（阈值 p < 10⁻⁶）。
+- 对齐块拼接定位 IoU：**1.00**；误报像素：**0**。
+- 负对照认证阳性：**0/6**；代码/文本预期符合：**8/8**，含两个预期证据丢失案例。
 <!-- VERIFIED_METRICS_END -->
 
 图像矩阵包含：原样、JPEG Q=85/65/50、高斯噪声 σ=3/6、中值 3×3、0.75 倍缩放还原、真实中心/边缘裁剪 10%、亮度/对比度 1.1 倍。原图不参与提取。裁剪后 BER 只计算观测到的原始编码比特，同时单独报告覆盖率；不能把擦除区域算作正确。
@@ -149,7 +152,9 @@ python -m mypy aegismark
 
 参见 [CONTRIBUTING.md](CONTRIBUTING.md)、[SECURITY.md](SECURITY.md) 和 [15 项协作计划](docs/COLLABORATION_PLAYBOOK.md)。CI 在 Windows/Linux、多 Python 版本上安装、检查类型/格式并运行测试。
 
-参赛所属：东南大学网络空间安全学院，硕士研究生；研究方向：信息隐藏与数字水印。作者、导师姓名及赛事正式全称需核对未损坏的原始信息，见 [AUTHORS.md](AUTHORS.md)。初始交付包含本地 Git 提交；远程托管、3 位真实贡献者及后续有效 PR 必须由真实发布与协作实现，当前不虚构这些记录。提交清单见 [COMPETITION_CHECKLIST.md](docs/COMPETITION_CHECKLIST.md)。
+作者与维护者：**梁子恒（Ziheng Liang）**，东南大学网络空间安全学院硕士研究生，邮箱 **2242575991@qq.com**。学术指导：**陈立全 教授（Prof. Liquan Chen）**，东南大学网络空间安全学院，邮箱 **Lqchen@seu.edu.cn**。研究方向：**信息隐藏与数字水印（Information Hiding & Digital Watermarking）**。
+
+参赛背景：中国网络空间安全协会「开源安全奖励计划」— 原创开源软件赛道（新开发开源项目）。作者信息见 [AUTHORS.md](AUTHORS.md)，学术引用见 [CITATION.cff](CITATION.cff)，发布准备见 [COMPETITION_CHECKLIST.md](docs/COMPETITION_CHECKLIST.md)。
 
 ## 安全边界与许可证
 

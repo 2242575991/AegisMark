@@ -1,8 +1,10 @@
-# AegisMark
+# AegisMark（神盾印）
+
+**Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security Toolkit**
 
 [中文](README.md) · [Algorithms](docs/ALGORITHMS.md) · [Measured benchmark](examples/benchmark_report.md) · [Collaboration](docs/COLLABORATION_PLAYBOOK.md)
 
-**Authenticated provenance for images, Python source and technical Markdown, with a separate lossless image tamper-localization channel.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.1.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, Python source and technical Markdown, with a separate lossless image tamper-localization channel.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.2.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow · Apache-2.0 · No GPU or external service required.
 
@@ -116,10 +118,10 @@ flowchart LR
 The checked-in [Markdown report](examples/benchmark_report.md) and [JSON record](examples/benchmark_results/benchmark.json) are produced by actual execution on three 512×512 procedural fixtures. They are not a representative natural-image corpus. For numerical reproduction, install [requirements-benchmark.txt](requirements-benchmark.txt) in a separate Python 3.11 environment. The [strength comparison](examples/strength_comparison.md) retains all 72 measurements used to select the default profile.
 
 <!-- VERIFIED_METRICS_START -->
-- Image payload recovery: **36/36** (3 fixtures ? 12 transformations).
-- Embedding PSNR: **41.10?42.27 dB**; SSIM: **0.9550?0.9928**.
-- Maximum observed raw BER: **6.57%**; minimum NC: **0.8685**; every recovered image passes corrected pilot p <10??.
-- Aligned block-splice mask IoU: **1.00**, with **0** false-positive pixels.
+- Image payload recovery: **36/36** (3 fixtures × 12 transformations).
+- Embedding quality: PSNR **41.10–42.27 dB**; SSIM **0.9550–0.9928**.
+- Maximum raw BER: **6.57%**; minimum NC: **0.8685**; maximum corrected pilot p among recovered cases: **1.837e-18** (threshold p < 10⁻⁶).
+- Aligned block-splice mask IoU: **1.00**; false-positive pixels: **0**.
 - Authenticated control positives: **0/6**; code/text expectations met: **8/8**, including two expected evidence-loss cases.
 <!-- VERIFIED_METRICS_END -->
 
@@ -138,7 +140,9 @@ python -m mypy aegismark
 
 [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), issue/PR templates and Windows/Linux CI are included. [COLLABORATION_PLAYBOOK.md](docs/COLLABORATION_PLAYBOOK.md) contains fifteen substantive tasks through May 2027 for three or more real collaborators. Contributor counts, merged PRs and remote hosting must come from real participation and publication; this initial local repository does not fabricate them.
 
-Affiliation supplied for the project: Master's student, School of Cyber Science and Engineering, Southeast University. Research direction: information hiding and digital watermarking. Public author/advisor names and the official competition title await confirmation because the supplied Chinese metadata was garbled. See [AUTHORS.md](AUTHORS.md) and the [competition checklist](docs/COMPETITION_CHECKLIST.md).
+Author and maintainer: **Ziheng Liang（梁子恒）**, Master's Student, School of Cyber Science and Engineering, Southeast University（东南大学网络空间安全学院）; **2242575991@qq.com**. Academic advisor: **Prof. Liquan Chen（陈立全 教授）**, School of Cyber Science and Engineering, Southeast University; **Lqchen@seu.edu.cn**. Research direction: **Information Hiding & Digital Watermarking（信息隐藏与数字水印）**.
+
+Program context: 中国网络空间安全协会「开源安全奖励计划」— 原创开源软件赛道（新开发开源项目）。See [AUTHORS.md](AUTHORS.md), [CITATION.cff](CITATION.cff) and the [competition checklist](docs/COMPETITION_CHECKLIST.md).
 
 ## Security and license
 

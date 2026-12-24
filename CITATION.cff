@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use AegisMark in research, please cite this software."
+type: software
+title: "AegisMark（神盾印）: Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security Toolkit"
+version: 0.2.0
+date-released: 2026-12-25
+license: Apache-2.0
+authors:
+  - family-names: Liang
+    given-names: Ziheng
+    email: 2242575991@qq.com
+    affiliation: "School of Cyber Science and Engineering, Southeast University / 东南大学网络空间安全学院"
+contact:
+  - family-names: Liang
+    given-names: Ziheng
+    email: 2242575991@qq.com
+    affiliation: "School of Cyber Science and Engineering, Southeast University"
+  - family-names: Chen
+    given-names: Liquan
+    email: Lqchen@seu.edu.cn
+    affiliation: "School of Cyber Science and Engineering, Southeast University"
+abstract: >-
+  AegisMark（神盾印）— 多模态数字水印与开源软件供应链溯源鉴权工具箱。
+  Authenticated provenance for images, Python and Markdown, repository scanning,
+  and reproducible visual audits. Author and maintainer: 梁子恒 (Ziheng Liang),
+  Master's Student, School of Cyber Science and Engineering, Southeast University.
+  Academic advisor: 陈立全 教授 (Prof. Liquan Chen, Lqchen@seu.edu.cn),
+  School of Cyber Science and Engineering, Southeast University.
+  Research direction: 信息隐藏与数字水印 (Information Hiding & Digital Watermarking).
+  Program context: 中国网络空间安全协会「开源安全奖励计划」— 原创开源软件赛道（新开发开源项目）。
+keywords:
+  - digital watermarking
+  - provenance
+  - supply-chain security
+  - information hiding
