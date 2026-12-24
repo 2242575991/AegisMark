@@ -1,0 +1,7 @@
+AegisMark
+Copyright 2026 AegisMark contributors
+
+Original implementation and procedural benchmark assets.
+This product uses NumPy, SciPy and Pillow, each under its own license.
+HMAC and HKDF follow established public specifications; no novel cryptographic
+primitive is claimed. See docs/ALGORITHMS.md for references and format details.

@@ -1,0 +1,34 @@
+name: Bug report / 缺陷报告
+description: A reproducible behavior exceeding a documented contract
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Read SECURITY.md before sharing sensitive details. Never upload live keys or private assets.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Expected and observed behavior
+      description: Include the exact command or SDK call, sanitized JSON and exit status.
+    validations:
+      required: true
+  - type: textarea
+    id: reproducer
+    attributes:
+      label: Minimal harmless reproducer
+      description: Use an original/publicly licensed fixture and a disposable demo key.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Version, OS, Python and dependency versions
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Evidence
+      options:
+        - label: I checked the documented capacity/profile and included failed cases.
+          required: true

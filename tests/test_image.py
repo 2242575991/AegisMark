@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from aegismark.benchmark.attacks import image_attacks
+from aegismark.benchmark.attacks import ImageAttack, image_attacks
 from aegismark.benchmark.metrics import psnr
 from aegismark.errors import CapacityError
 from aegismark.image import BlindWatermarker
@@ -47,7 +47,7 @@ def test_image_psnr_and_metadata_independence(
 def test_blind_standard_transform_matrix(
     marked_samples: dict[str, Image.Image],
     name: str,
-    attack: object,
+    attack: ImageAttack,
 ) -> None:
     result = BlindWatermarker(SECRET).extract(attack.transform(marked_samples[name]))
     assert result.detected, (name, attack.name, result.to_dict())

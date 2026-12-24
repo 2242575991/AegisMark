@@ -1,0 +1,1614 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-24T17:54:13.417630+00:00",
+  "environment": {
+    "python": "3.11.7",
+    "os": "Windows",
+    "numpy": "1.26.4",
+    "scipy": "1.11.4",
+    "pillow": "10.2.0"
+  },
+  "config": {
+    "size": 512,
+    "seed": 2027,
+    "strength": 28,
+    "key_profile": "PUBLIC_DEMO_ONLY"
+  },
+  "summary": {
+    "image_cases": 36,
+    "image_recovered": 36,
+    "minimum_embedding_psnr_db": 41.09711305136521,
+    "mean_embedding_psnr_db": 41.564938557711464,
+    "source_expectations_met": 8,
+    "source_cases": 8,
+    "control_false_positives": 0,
+    "control_cases": 6,
+    "tamper_mask_iou": 1.0
+  },
+  "samples": [
+    {
+      "name": "harbor",
+      "embedding_psnr_db": 41.327413057917546,
+      "embedding_ssim": 0.9550344453132766,
+      "source_sha256": "6aa26999e2b2853179b9f44c45560f814c9265edecb57a7f184ab3010fc3e7ed",
+      "coefficient_slots": 4096,
+      "used_slots": 3792,
+      "payload_bytes": 21,
+      "repetition": 11
+    },
+    {
+      "name": "texture",
+      "embedding_psnr_db": 42.27028956385163,
+      "embedding_ssim": 0.9928388601027646,
+      "source_sha256": "d94f1f9884b95a01038a687b8c1e713c0e88d09d85fb9b0ac13ac1eefee30614",
+      "coefficient_slots": 4096,
+      "used_slots": 3792,
+      "payload_bytes": 21,
+      "repetition": 11
+    },
+    {
+      "name": "diagram",
+      "embedding_psnr_db": 41.09711305136521,
+      "embedding_ssim": 0.9585101680483192,
+      "source_sha256": "6b5857dd1b895af07640c2ab77325f79d4a4114d5a18e324898ba114ce29edfd",
+      "coefficient_slots": 4096,
+      "used_slots": 3792,
+      "payload_bytes": 21,
+      "repetition": 11
+    }
+  ],
+  "image_results": [
+    {
+      "sample": "harbor",
+      "attack": "identity",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": null,
+      "attack_psnr_infinite": true,
+      "attack_ssim": 1.0,
+      "extraction_ms": 11.297399993054569,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "c1d64b2d"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "harbor",
+      "attack": "jpeg_q85",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 41.6867259240976,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9887766074046238,
+      "extraction_ms": 10.003299990785308,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "c1d64b2d"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "harbor",
+      "attack": "jpeg_q65",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 39.55743599983983,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9822138674024393,
+      "extraction_ms": 9.247900001355447,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "c1d64b2d"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "harbor",
+      "attack": "jpeg_q50",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 38.670880478916125,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.97656645923849,
+      "extraction_ms": 8.888600001228042,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "c1d64b2d"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "harbor",
+      "attack": "gaussian_sigma3",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 38.54838635180582,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.949022476539549,
+      "extraction_ms": 8.92589999421034,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "c1d64b2d"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "harbor",
+      "attack": "gaussian_sigma6",
+      "ber": 0.0010822510822510823,
+      "nc": 0.9978354978354979,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 32.558978164185696,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.8262369375779761,
+      "extraction_ms": 9.156000000075437,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "c1d64b2d"
+      },
+      "p_value": 1.2243121249030103e-27,
+      "pilot_matches": 95,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "harbor",
+      "attack": "median_3x3",
+      "ber": 0.00027056277056277056,
+      "nc": 0.9994588744588745,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 47.616088870421216,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9886807056490345,
+      "extraction_ms": 9.07109999388922,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "c1d64b2d"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "harbor",
+      "attack": "resize_restore_075",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 43.119929547912506,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9910235284955864,
+      "extraction_ms": 8.878400010871701,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "c1d64b2d"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "harbor",
+      "attack": "center_crop_area10",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 0.8806818181818182,
+      "recovery_success": true,
+      "attack_psnr_db": null,
+      "attack_psnr_infinite": false,
+      "attack_ssim": null,
+      "extraction_ms": 502.85239999357145,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "c1d64b2d"
+      },
+      "p_value": 5.0664812518872945e-24,
+      "pilot_matches": 83,
+      "pilot_trials": 83,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 45,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        13,
+        13
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "harbor",
+      "attack": "edge_crop_area10",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 0.8779761904761905,
+      "recovery_success": true,
+      "attack_psnr_db": null,
+      "attack_psnr_infinite": false,
+      "attack_ssim": null,
+      "extraction_ms": 74.5658999949228,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "c1d64b2d"
+      },
+      "p_value": 3.618915179919496e-25,
+      "pilot_matches": 84,
+      "pilot_trials": 84,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 5,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "harbor",
+      "attack": "brightness_110",
+      "ber": 0.002976190476190476,
+      "nc": 0.9940476190476191,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 25.084663600612693,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9944887529422021,
+      "extraction_ms": 8.887699994374998,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "c1d64b2d"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "harbor",
+      "attack": "contrast_110",
+      "ber": 0.003787878787878788,
+      "nc": 0.9924242424242424,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 36.399410460017535,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9982336566105822,
+      "extraction_ms": 8.866000003763475,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "c1d64b2d"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "texture",
+      "attack": "identity",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": null,
+      "attack_psnr_infinite": true,
+      "attack_ssim": 1.0,
+      "extraction_ms": 10.14160001068376,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "38a3c50b"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "texture",
+      "attack": "jpeg_q85",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 37.47978221132633,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9863903021726937,
+      "extraction_ms": 9.184700000332668,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "38a3c50b"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "texture",
+      "attack": "jpeg_q65",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 35.12666736570557,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9683395747656318,
+      "extraction_ms": 9.95110000076238,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "38a3c50b"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "texture",
+      "attack": "jpeg_q50",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 34.0423929086641,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9544537672844592,
+      "extraction_ms": 9.317700008978136,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "38a3c50b"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "texture",
+      "attack": "gaussian_sigma3",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 38.54838635180582,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9892291841335604,
+      "extraction_ms": 9.226299996953458,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "38a3c50b"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "texture",
+      "attack": "gaussian_sigma6",
+      "ber": 0.0013528138528138528,
+      "nc": 0.9972943722943723,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 32.55894525043279,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9588064379588951,
+      "extraction_ms": 9.329099993919954,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "38a3c50b"
+      },
+      "p_value": 1.2243121249030103e-27,
+      "pilot_matches": 95,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "texture",
+      "attack": "median_3x3",
+      "ber": 0.06574675324675325,
+      "nc": 0.8685064935064934,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 34.09867881732878,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9249293234003613,
+      "extraction_ms": 9.505099995294586,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "38a3c50b"
+      },
+      "p_value": 1.836617764028061e-18,
+      "pilot_matches": 88,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "texture",
+      "attack": "resize_restore_075",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 46.36993519706627,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9963529305658196,
+      "extraction_ms": 9.042999998200685,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "38a3c50b"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "texture",
+      "attack": "center_crop_area10",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 0.8806818181818182,
+      "recovery_success": true,
+      "attack_psnr_db": null,
+      "attack_psnr_infinite": false,
+      "attack_ssim": null,
+      "extraction_ms": 357.5435000093421,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "38a3c50b"
+      },
+      "p_value": 5.0664812518872945e-24,
+      "pilot_matches": 83,
+      "pilot_trials": 83,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 45,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        13,
+        13
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "texture",
+      "attack": "edge_crop_area10",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 0.8779761904761905,
+      "recovery_success": true,
+      "attack_psnr_db": null,
+      "attack_psnr_infinite": false,
+      "attack_ssim": null,
+      "extraction_ms": 41.632899999967776,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "38a3c50b"
+      },
+      "p_value": 3.618915179919496e-25,
+      "pilot_matches": 84,
+      "pilot_trials": 84,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 5,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "texture",
+      "attack": "brightness_110",
+      "ber": 0.0045995670995671,
+      "nc": 0.9908008658008658,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 26.723001357977108,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9918634593676285,
+      "extraction_ms": 9.95870000042487,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "38a3c50b"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "texture",
+      "attack": "contrast_110",
+      "ber": 0.00487012987012987,
+      "nc": 0.9902597402597403,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 40.54950542914217,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.996009931161824,
+      "extraction_ms": 9.635099995648488,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "38a3c50b"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "diagram",
+      "attack": "identity",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": null,
+      "attack_psnr_infinite": true,
+      "attack_ssim": 0.9999999999999944,
+      "extraction_ms": 8.81400000071153,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "2c20a6b0"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "diagram",
+      "attack": "jpeg_q85",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 39.59837979721018,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9871683997469127,
+      "extraction_ms": 8.727300009923056,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "2c20a6b0"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "diagram",
+      "attack": "jpeg_q65",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 36.17869943633198,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9755135104896464,
+      "extraction_ms": 8.960699997260235,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "2c20a6b0"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "diagram",
+      "attack": "jpeg_q50",
+      "ber": 0.0005411255411255411,
+      "nc": 0.9989177489177489,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 34.868082042810265,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9692546993444879,
+      "extraction_ms": 8.79490000079386,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "2c20a6b0"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "diagram",
+      "attack": "gaussian_sigma3",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 38.54838635180582,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9551115967812099,
+      "extraction_ms": 8.981200007838197,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "2c20a6b0"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "diagram",
+      "attack": "gaussian_sigma6",
+      "ber": 0.0008116883116883117,
+      "nc": 0.9983766233766234,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 32.5599290966302,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.8477218652492975,
+      "extraction_ms": 8.796199996140786,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "2c20a6b0"
+      },
+      "p_value": 1.2243121249030103e-27,
+      "pilot_matches": 95,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "diagram",
+      "attack": "median_3x3",
+      "ber": 0.03814935064935065,
+      "nc": 0.9237012987012987,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 28.63635872621652,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9484241137477953,
+      "extraction_ms": 9.11620000260882,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "2c20a6b0"
+      },
+      "p_value": 5.877960376982803e-26,
+      "pilot_matches": 94,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "diagram",
+      "attack": "resize_restore_075",
+      "ber": 0.01406926406926407,
+      "nc": 0.9718614718614719,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 31.855374321647723,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9674885098863654,
+      "extraction_ms": 8.804900004179217,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "2c20a6b0"
+      },
+      "p_value": 5.877960376982803e-26,
+      "pilot_matches": 94,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "diagram",
+      "attack": "center_crop_area10",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 0.8806818181818182,
+      "recovery_success": true,
+      "attack_psnr_db": null,
+      "attack_psnr_infinite": false,
+      "attack_ssim": null,
+      "extraction_ms": 346.6479999915464,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "2c20a6b0"
+      },
+      "p_value": 5.0664812518872945e-24,
+      "pilot_matches": 83,
+      "pilot_trials": 83,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 45,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        13,
+        13
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "diagram",
+      "attack": "edge_crop_area10",
+      "ber": 0.0,
+      "nc": 1.0,
+      "coverage": 0.8779761904761905,
+      "recovery_success": true,
+      "attack_psnr_db": null,
+      "attack_psnr_infinite": false,
+      "attack_ssim": null,
+      "extraction_ms": 39.93830000399612,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "2c20a6b0"
+      },
+      "p_value": 3.618915179919496e-25,
+      "pilot_matches": 84,
+      "pilot_trials": 84,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 5,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "diagram",
+      "attack": "brightness_110",
+      "ber": 0.006222943722943723,
+      "nc": 0.9875541125541125,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 22.88980940097479,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.9937850170966468,
+      "extraction_ms": 9.624000012991019,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "2c20a6b0"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    },
+    {
+      "sample": "diagram",
+      "attack": "contrast_110",
+      "ber": 0.005411255411255411,
+      "nc": 0.9891774891774892,
+      "coverage": 1.0,
+      "recovery_success": true,
+      "attack_psnr_db": 33.21512857226825,
+      "attack_psnr_infinite": false,
+      "attack_ssim": 0.997668859873285,
+      "extraction_ms": 8.644200002891012,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "2c20a6b0"
+      },
+      "p_value": 1.262177448353619e-29,
+      "pilot_matches": 96,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": ""
+    }
+  ],
+  "source_results": [
+    {
+      "modality": "code_small",
+      "attack": "identity",
+      "recovery_success": true,
+      "expected_recovery": true,
+      "ast_equal": true,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "dd203542"
+      },
+      "channel": "comment-header",
+      "corrected_words": 0,
+      "p_value": null,
+      "reason": ""
+    },
+    {
+      "modality": "code_small",
+      "attack": "whitespace_trailing",
+      "recovery_success": true,
+      "expected_recovery": true,
+      "ast_equal": true,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "dd203542"
+      },
+      "channel": "comment-header",
+      "corrected_words": 0,
+      "p_value": null,
+      "reason": ""
+    },
+    {
+      "modality": "code_small",
+      "attack": "comments_removed",
+      "recovery_success": false,
+      "expected_recovery": false,
+      "ast_equal": true,
+      "detected": false,
+      "authenticated": false,
+      "provenance": null,
+      "channel": "none",
+      "corrected_words": 0,
+      "p_value": null,
+      "reason": "no authenticated complete code payload"
+    },
+    {
+      "modality": "code_400_literals",
+      "attack": "comments_removed",
+      "recovery_success": true,
+      "expected_recovery": true,
+      "ast_equal": true,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "9649456a"
+      },
+      "channel": "structural-quotes",
+      "corrected_words": 0,
+      "p_value": null,
+      "reason": ""
+    },
+    {
+      "modality": "text",
+      "attack": "identity",
+      "recovery_success": true,
+      "expected_recovery": true,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "6f26c70a"
+      },
+      "channel": "zero-width-frames",
+      "corrected_words": 0,
+      "p_value": null,
+      "reason": ""
+    },
+    {
+      "modality": "text",
+      "attack": "tail_truncate30",
+      "recovery_success": true,
+      "expected_recovery": true,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "6f26c70a"
+      },
+      "channel": "zero-width-frames",
+      "corrected_words": 0,
+      "p_value": null,
+      "reason": ""
+    },
+    {
+      "modality": "text",
+      "attack": "paragraph_delete_3_of_9",
+      "recovery_success": true,
+      "expected_recovery": true,
+      "detected": true,
+      "authenticated": true,
+      "provenance": {
+        "version": 1,
+        "timestamp": 1700000000,
+        "owner_id": "f4a19270",
+        "asset_id": "6f26c70a"
+      },
+      "channel": "zero-width-frames",
+      "corrected_words": 0,
+      "p_value": null,
+      "reason": ""
+    },
+    {
+      "modality": "text",
+      "attack": "unicode_sanitization",
+      "recovery_success": false,
+      "expected_recovery": false,
+      "detected": false,
+      "authenticated": false,
+      "provenance": null,
+      "channel": "none",
+      "corrected_words": 0,
+      "p_value": null,
+      "reason": "no authenticated complete text frame"
+    }
+  ],
+  "controls": [
+    {
+      "sample": "harbor",
+      "control": "unmarked",
+      "detected": false,
+      "authenticated": false,
+      "provenance": null,
+      "p_value": 0.7624239750067138,
+      "pilot_matches": 45,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": "payload authentication failed"
+    },
+    {
+      "sample": "harbor",
+      "control": "wrong_key",
+      "detected": false,
+      "authenticated": false,
+      "provenance": null,
+      "p_value": 0.8692652818568061,
+      "pilot_matches": 43,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": "SEC-DED detected an uncorrectable two-bit error"
+    },
+    {
+      "sample": "texture",
+      "control": "unmarked",
+      "detected": false,
+      "authenticated": false,
+      "provenance": null,
+      "p_value": 0.8692652818568061,
+      "pilot_matches": 43,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": "SEC-DED detected an uncorrectable two-bit error"
+    },
+    {
+      "sample": "texture",
+      "control": "wrong_key",
+      "detected": false,
+      "authenticated": false,
+      "provenance": null,
+      "p_value": 0.9373271514057537,
+      "pilot_matches": 41,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": "SEC-DED detected an uncorrectable two-bit error"
+    },
+    {
+      "sample": "diagram",
+      "control": "unmarked",
+      "detected": false,
+      "authenticated": false,
+      "provenance": null,
+      "p_value": 0.9373271514057537,
+      "pilot_matches": 41,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": "payload authentication failed"
+    },
+    {
+      "sample": "diagram",
+      "control": "wrong_key",
+      "detected": false,
+      "authenticated": false,
+      "provenance": null,
+      "p_value": 0.9992877519526755,
+      "pilot_matches": 33,
+      "pilot_trials": 96,
+      "repetition": 11,
+      "corrected_words": 0,
+      "attempts": 1,
+      "canvas_size": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "reason": "SEC-DED detected an uncorrectable two-bit error"
+    }
+  ],
+  "tamper": {
+    "tampered": true,
+    "tampered_ratio": 0.0625,
+    "boxes": [
+      [
+        160,
+        160,
+        288,
+        288
+      ]
+    ],
+    "invalid_blocks": 16,
+    "total_blocks": 256,
+    "mask_iou": 1.0,
+    "false_positive_pixels": 0,
+    "clean_invalid_blocks": 0,
+    "protection_psnr_db": 58.01491454657906
+  }
+}

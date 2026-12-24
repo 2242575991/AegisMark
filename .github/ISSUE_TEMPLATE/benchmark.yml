@@ -1,0 +1,21 @@
+name: Reproducibility / 实验复核
+description: Report benchmark results with their full conditions
+body:
+  - type: textarea
+    id: protocol
+    attributes:
+      label: Profile, seed, transforms, fixture license and hashes
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Complete JSON/CSV results and reproduction command
+      description: Include failures, observed-bit coverage and environment versions.
+    validations:
+      required: true
+  - type: textarea
+    id: interpretation
+    attributes:
+      label: Comparison with the documented scope
+      description: Distinguish embedding quality, transformed-image quality and recovery.

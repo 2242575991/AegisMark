@@ -1,0 +1,158 @@
+# AegisMark · 多模态数字水印与开源溯源工具箱
+
+[English](README_EN.md) · [算法说明](docs/ALGORITHMS.md) · [实测报告](examples/benchmark_report.md) · [协作路线](docs/COLLABORATION_PLAYBOOK.md)
+
+**给图像、Python 源码和技术 Markdown 嵌入可验证的发布者标识，并为无损图像提供块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.1.0，适合研究、教学和受控部署验证。
+
+Python ≥ 3.10；依赖 NumPy、SciPy、Pillow；Apache-2.0 开源。
+
+## 功能
+
+| 模块 | 实现 | 使用边界 |
+|:--|:--|:--|
+| 图像盲水印 | Y 亮度 → 正交 Haar LL → 8×8 DCT → 四个中频系数 QIM；密钥决定载体顺序 | 提取只需图像、密钥和相同强度参数，无需原图或 PNG 元数据 |
+| 认证载荷 | 21 字节版本化载荷；时间戳、发布者/资产指纹、48 位 HMAC-SHA256 标签 | 指纹是查询标识；共享密钥持有者均能签发；不等同于数字签名或法律确权 |
+| 纠错 | 自行实现扩展 Hamming(8,4) SEC-DED、奇数次重复、矩形交织、加权投票 | 每码字单错可纠；双错可检。随机误码实验不代表任意比例错误均可恢复 |
+| 统计证据 | 独立 96 位密钥导频，精确二项分布上尾，搜索次数 Bonferroni 校正 | `detected` 同时要求有效 MAC 与校正后 p < 10⁻⁶；独立公平比特是零假设 |
+| 篡改定位 | 每块嵌入带认证的粗粒度亮度特征；输出像素掩膜、边界框、面积比、红色热图 | 适用于无损 PNG；容忍小特征偏移；可能漏掉保持粗特征的编辑 |
+| Python 双通道 | 完整 ECC 注释头 + 安全字符串字面量引号通道；强制 AST 等价与编译验证 | 至少 336 个合适字符串才有独立完整结构通道；不执行用户代码 |
+| Markdown | 四种零宽字符编码；ECC 帧跨词边界分散；段落独立冗余 | 留存完整帧即可提取；删除零宽字符会去除水印 |
+| 基准 | 12 种图像变换 × 3 幅原创程序生成图；代码/文本变换、负对照、定位实验 | JSON、CSV、Markdown 和实际样例一起生成，保留失败项 |
+
+## 安装
+
+在仓库根目录执行，推荐独立虚拟环境：
+
+```powershell
+uv venv --python 3.11
+.venv\Scripts\Activate.ps1
+uv pip install -e '.[dev]'
+aegismark --version
+python -m pytest -q
+```
+
+也支持已安装依赖的 Anaconda：
+
+```powershell
+D:\anaconda\python.exe -m pip install -e '.[dev]'
+D:\anaconda\python.exe -m aegismark --help
+```
+
+Linux/macOS 使用 `python -m venv .venv`、`source .venv/bin/activate`、`python -m pip install -e '.[dev]'`。包无 GPU、外部服务和模型下载要求。
+
+## 命令行
+
+下面的 `KEY` 仅用于演示。实际使用可设置环境变量 `$env:AEGISMARK_SECRET`，或使用 `--secret-file private-key.txt`；这两种方式避免密钥出现在命令行参数中。建议以 `secrets.token_hex(32)` 生成高熵密钥，并通过组织的密钥管理方式分发。
+
+```powershell
+aegismark image-embed --input in.png --output out.png --secret KEY --owner "SEU-CyberSec"
+aegismark image-extract --input out.png --secret KEY
+
+aegismark tamper-protect --input in.png --output protected.png --secret KEY
+aegismark tamper-detect --input tampered.png --secret KEY --heatmap heatmap.png --mask mask.png
+
+aegismark code-embed --input module.py --output module_marked.py --secret KEY --owner "SEU-CyberSec"
+aegismark code-extract --input module_marked.py --secret KEY
+aegismark text-embed --input document.md --output document_marked.md --secret KEY --owner "SEU-CyberSec"
+aegismark text-extract --input document_marked.md --secret KEY
+
+aegismark benchmark --output-dir examples/benchmark_results --report examples/benchmark_report.md
+```
+
+输出为 JSON。退出码 `0` 表示操作成功/验证通过，`1` 表示未检测到认证水印或发现篡改，`2` 表示输入/参数错误。图像输出统一为无损 `.png`；输入支持 JPEG、PNG、RGB、RGBA、L、LA，保留尺寸与 alpha。文本/代码 CLI 使用 UTF-8。
+
+图像默认 `--strength 28`，嵌入/提取必须一致。任意非整倍数尺寸会使用完整 16×16 像素块并保留边缘。最少需要 432 个系数载体，例如 176×176；建议 ≥512×512 以获得足够冗余。裁剪提取默认尝试邻近标准画布的中心/边缘注册。未知的非标准原始尺寸可提供 `--reference-size WIDTH HEIGHT`，仅包含尺寸，不包含原图像素。旋转或任意几何变换不保证恢复。
+
+`tamper-protect` 与鲁棒图像水印是两个独立配置。篡改通道默认 `--block-size 32 --tolerance 1`，提取时使用同样参数；所有边缘均由平衡分块覆盖。JPEG 重压缩可能让大部分块失效，不能用于该通道的无损认证流程。
+
+## Python SDK
+
+```python
+from PIL import Image
+from aegismark.image import BlindWatermarker, TamperGuard
+from aegismark.code import embed_code, extract_code, embed_text, extract_text
+
+key = "demo-only-key-use-a-secret-in-production"
+marker = BlindWatermarker(key, strength=28)
+marked = marker.embed(Image.open("in.png"), owner="SEU-CyberSec", asset_id="release-001")
+marked.save("out.png")
+evidence = marker.extract("out.png")
+assert evidence.detected
+print(evidence.to_dict())
+
+guard = TamperGuard(key)
+guard.protect("in.png").save("protected.png")
+localization = guard.detect("tampered.png")
+print(localization.boxes, localization.tampered_ratio)
+localization.heatmap("tampered.png").save("heatmap.png")
+
+code = embed_code('def answer():\n    return "42"\n', key, "SEU-CyberSec")
+assert extract_code(code, key).detected
+text = embed_text("A technical provenance document. " * 100, key, "SEU-CyberSec")
+assert extract_text(text, key).detected
+```
+
+`owner_id` 是发布者名称 SHA-256 的前 4 字节。`asset_id` 参数也转换为 4 字节指纹；未传入时随机生成。可在组织自己的可信发布台账中维护名称、完整哈希、发布版本与指纹之间的映射。载荷时间戳是签发者声明，无法替代可信时间服务。
+
+## 架构
+
+```mermaid
+flowchart LR
+    P[版本化溯源载荷] --> M[HMAC 认证]
+    M --> E[SEC-DED / 重复 / 交织]
+    E --> I[Haar LL / DCT / QIM]
+    E --> C[Python 注释与引号]
+    E --> T[零宽段落帧]
+    I --> D[盲提取与导频检验]
+    C --> V[载荷验真]
+    T --> V
+    D --> V
+    G[块特征与认证标签] --> H[篡改掩膜与热图]
+```
+
+```text
+aegismark/
+  crypto/       二进制协议、域分离、导频统计
+  ecc/          扩展 Hamming、交织、重复与加权解码
+  image/        盲 DWT-DCT-QIM、独立块认证
+  code/         AST 等价变换、Unicode 文本帧
+  benchmark/    原创样例、固定变换矩阵、指标与报告
+  cli.py        JSON CLI，原子文件写入
+tests/          协议、纠错、变换、定位、源码、文本、CLI 集成测试
+docs/           算法、安全模型、演示与真实协作任务
+```
+
+## 实测结果
+
+以下数据来自本仓库实际执行的默认基准，完整细节见[报告](examples/benchmark_report.md)和[JSON](examples/benchmark_results/benchmark.json)。三幅 512×512 程序生成图不是自然图像总体的代表样本。参考依赖在 [requirements-benchmark.txt](requirements-benchmark.txt)；需要复核具体数值时在独立 Python 3.11 环境安装该文件。[强度对照](examples/strength_comparison.md)保留默认强度选择的全部 72 项测量。
+
+<!-- VERIFIED_METRICS_START -->
+- ???????**36/36**?3 ? ? 12 ????
+- ?? PSNR?**41.10?42.27 dB**?SSIM?**0.9550?0.9928**?
+- ?????? BER?**6.57%**??? NC?**0.8685**???????????? p < 10???
+- ???????? IoU?**1.00**????? **0**?
+- ??????? **0/6**???/?????? **8/8**??????????????
+<!-- VERIFIED_METRICS_END -->
+
+图像矩阵包含：原样、JPEG Q=85/65/50、高斯噪声 σ=3/6、中值 3×3、0.75 倍缩放还原、真实中心/边缘裁剪 10%、亮度/对比度 1.1 倍。原图不参与提取。裁剪后 BER 只计算观测到的原始编码比特，同时单独报告覆盖率；不能把擦除区域算作正确。
+
+文本截断 30% 与删段恢复、Python 结构通道去注释恢复均有测试；短源码去注释和 Unicode 清理的失败也保留在报告。31 重复 ECC 的 15%/20%/25% 随机翻转测试与默认图像最高 11 重复配置分开记录，不能混用结论。
+
+## 开发与协作
+
+```powershell
+python -m pytest -q
+python -m ruff check aegismark tests
+python -m ruff format --check aegismark tests
+python -m mypy aegismark
+```
+
+参见 [CONTRIBUTING.md](CONTRIBUTING.md)、[SECURITY.md](SECURITY.md) 和 [15 项协作计划](docs/COLLABORATION_PLAYBOOK.md)。CI 在 Windows/Linux、多 Python 版本上安装、检查类型/格式并运行测试。
+
+参赛所属：东南大学网络空间安全学院，硕士研究生；研究方向：信息隐藏与数字水印。作者、导师姓名及赛事正式全称需核对未损坏的原始信息，见 [AUTHORS.md](AUTHORS.md)。初始交付包含本地 Git 提交；远程托管、3 位真实贡献者及后续有效 PR 必须由真实发布与协作实现，当前不虚构这些记录。提交清单见 [COMPETITION_CHECKLIST.md](docs/COMPETITION_CHECKLIST.md)。
+
+## 安全边界与许可证
+
+水印用于溯源辅助，不能阻止复制、许可证移除或证明法律归属。密钥持有者可签发载荷；已存在的有效载荷也可能被复制到其他载体。独立二项零假设下的小 p 值与有效 MAC 是不同证据，少量负对照不能验证总体误报率 <10⁻⁶。部署前阅读[威胁模型](docs/THREAT_MODEL.md)。
+
+项目源代码和原创程序样例按 [Apache-2.0](LICENSE) 授权。依赖保留各自许可证；没有复制第三方水印实现。

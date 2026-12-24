@@ -1,0 +1,26 @@
+name: Enhancement / 改进任务
+description: A scoped contribution with reviewable acceptance criteria
+labels: [enhancement]
+body:
+  - type: input
+    id: task
+    attributes:
+      label: Playbook task number or a new concise title
+  - type: textarea
+    id: problem
+    attributes:
+      label: Concrete user problem and proposed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria and validation
+      description: Include compatibility, fixtures, metrics and known limitations.
+    validations:
+      required: true
+  - type: textarea
+    id: ownership
+    attributes:
+      label: Volunteer and reviewer availability
+      description: Only name people who have agreed; roles are not completed contributions.

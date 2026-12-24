@@ -1,0 +1,650 @@
+[
+  {
+    "strength": 28.0,
+    "sample": "harbor",
+    "attack": "identity",
+    "recovered": true,
+    "embedding_psnr_db": 41.327413057917546,
+    "embedding_ssim": 0.9550344453132766,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "harbor",
+    "attack": "jpeg_q85",
+    "recovered": true,
+    "embedding_psnr_db": 41.327413057917546,
+    "embedding_ssim": 0.9550344453132766,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "harbor",
+    "attack": "jpeg_q65",
+    "recovered": true,
+    "embedding_psnr_db": 41.327413057917546,
+    "embedding_ssim": 0.9550344453132766,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "harbor",
+    "attack": "jpeg_q50",
+    "recovered": true,
+    "embedding_psnr_db": 41.327413057917546,
+    "embedding_ssim": 0.9550344453132766,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "harbor",
+    "attack": "gaussian_sigma3",
+    "recovered": true,
+    "embedding_psnr_db": 41.327413057917546,
+    "embedding_ssim": 0.9550344453132766,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "harbor",
+    "attack": "gaussian_sigma6",
+    "recovered": true,
+    "embedding_psnr_db": 41.327413057917546,
+    "embedding_ssim": 0.9550344453132766,
+    "p_value": 1.2243121249030103e-27
+  },
+  {
+    "strength": 28.0,
+    "sample": "harbor",
+    "attack": "median_3x3",
+    "recovered": true,
+    "embedding_psnr_db": 41.327413057917546,
+    "embedding_ssim": 0.9550344453132766,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "harbor",
+    "attack": "resize_restore_075",
+    "recovered": true,
+    "embedding_psnr_db": 41.327413057917546,
+    "embedding_ssim": 0.9550344453132766,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "harbor",
+    "attack": "center_crop_area10",
+    "recovered": true,
+    "embedding_psnr_db": 41.327413057917546,
+    "embedding_ssim": 0.9550344453132766,
+    "p_value": 5.0664812518872945e-24
+  },
+  {
+    "strength": 28.0,
+    "sample": "harbor",
+    "attack": "edge_crop_area10",
+    "recovered": true,
+    "embedding_psnr_db": 41.327413057917546,
+    "embedding_ssim": 0.9550344453132766,
+    "p_value": 3.618915179919496e-25
+  },
+  {
+    "strength": 28.0,
+    "sample": "harbor",
+    "attack": "brightness_110",
+    "recovered": true,
+    "embedding_psnr_db": 41.327413057917546,
+    "embedding_ssim": 0.9550344453132766,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "harbor",
+    "attack": "contrast_110",
+    "recovered": true,
+    "embedding_psnr_db": 41.327413057917546,
+    "embedding_ssim": 0.9550344453132766,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "texture",
+    "attack": "identity",
+    "recovered": true,
+    "embedding_psnr_db": 42.27028956385163,
+    "embedding_ssim": 0.9928388601027646,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "texture",
+    "attack": "jpeg_q85",
+    "recovered": true,
+    "embedding_psnr_db": 42.27028956385163,
+    "embedding_ssim": 0.9928388601027646,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "texture",
+    "attack": "jpeg_q65",
+    "recovered": true,
+    "embedding_psnr_db": 42.27028956385163,
+    "embedding_ssim": 0.9928388601027646,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "texture",
+    "attack": "jpeg_q50",
+    "recovered": true,
+    "embedding_psnr_db": 42.27028956385163,
+    "embedding_ssim": 0.9928388601027646,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "texture",
+    "attack": "gaussian_sigma3",
+    "recovered": true,
+    "embedding_psnr_db": 42.27028956385163,
+    "embedding_ssim": 0.9928388601027646,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "texture",
+    "attack": "gaussian_sigma6",
+    "recovered": true,
+    "embedding_psnr_db": 42.27028956385163,
+    "embedding_ssim": 0.9928388601027646,
+    "p_value": 1.2243121249030103e-27
+  },
+  {
+    "strength": 28.0,
+    "sample": "texture",
+    "attack": "median_3x3",
+    "recovered": true,
+    "embedding_psnr_db": 42.27028956385163,
+    "embedding_ssim": 0.9928388601027646,
+    "p_value": 1.836617764028061e-18
+  },
+  {
+    "strength": 28.0,
+    "sample": "texture",
+    "attack": "resize_restore_075",
+    "recovered": true,
+    "embedding_psnr_db": 42.27028956385163,
+    "embedding_ssim": 0.9928388601027646,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "texture",
+    "attack": "center_crop_area10",
+    "recovered": true,
+    "embedding_psnr_db": 42.27028956385163,
+    "embedding_ssim": 0.9928388601027646,
+    "p_value": 5.0664812518872945e-24
+  },
+  {
+    "strength": 28.0,
+    "sample": "texture",
+    "attack": "edge_crop_area10",
+    "recovered": true,
+    "embedding_psnr_db": 42.27028956385163,
+    "embedding_ssim": 0.9928388601027646,
+    "p_value": 3.618915179919496e-25
+  },
+  {
+    "strength": 28.0,
+    "sample": "texture",
+    "attack": "brightness_110",
+    "recovered": true,
+    "embedding_psnr_db": 42.27028956385163,
+    "embedding_ssim": 0.9928388601027646,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "texture",
+    "attack": "contrast_110",
+    "recovered": true,
+    "embedding_psnr_db": 42.27028956385163,
+    "embedding_ssim": 0.9928388601027646,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "diagram",
+    "attack": "identity",
+    "recovered": true,
+    "embedding_psnr_db": 41.09711305136521,
+    "embedding_ssim": 0.9585101680483192,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "diagram",
+    "attack": "jpeg_q85",
+    "recovered": true,
+    "embedding_psnr_db": 41.09711305136521,
+    "embedding_ssim": 0.9585101680483192,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "diagram",
+    "attack": "jpeg_q65",
+    "recovered": true,
+    "embedding_psnr_db": 41.09711305136521,
+    "embedding_ssim": 0.9585101680483192,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "diagram",
+    "attack": "jpeg_q50",
+    "recovered": true,
+    "embedding_psnr_db": 41.09711305136521,
+    "embedding_ssim": 0.9585101680483192,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "diagram",
+    "attack": "gaussian_sigma3",
+    "recovered": true,
+    "embedding_psnr_db": 41.09711305136521,
+    "embedding_ssim": 0.9585101680483192,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "diagram",
+    "attack": "gaussian_sigma6",
+    "recovered": true,
+    "embedding_psnr_db": 41.09711305136521,
+    "embedding_ssim": 0.9585101680483192,
+    "p_value": 1.2243121249030103e-27
+  },
+  {
+    "strength": 28.0,
+    "sample": "diagram",
+    "attack": "median_3x3",
+    "recovered": true,
+    "embedding_psnr_db": 41.09711305136521,
+    "embedding_ssim": 0.9585101680483192,
+    "p_value": 5.877960376982803e-26
+  },
+  {
+    "strength": 28.0,
+    "sample": "diagram",
+    "attack": "resize_restore_075",
+    "recovered": true,
+    "embedding_psnr_db": 41.09711305136521,
+    "embedding_ssim": 0.9585101680483192,
+    "p_value": 5.877960376982803e-26
+  },
+  {
+    "strength": 28.0,
+    "sample": "diagram",
+    "attack": "center_crop_area10",
+    "recovered": true,
+    "embedding_psnr_db": 41.09711305136521,
+    "embedding_ssim": 0.9585101680483192,
+    "p_value": 5.0664812518872945e-24
+  },
+  {
+    "strength": 28.0,
+    "sample": "diagram",
+    "attack": "edge_crop_area10",
+    "recovered": true,
+    "embedding_psnr_db": 41.09711305136521,
+    "embedding_ssim": 0.9585101680483192,
+    "p_value": 3.618915179919496e-25
+  },
+  {
+    "strength": 28.0,
+    "sample": "diagram",
+    "attack": "brightness_110",
+    "recovered": true,
+    "embedding_psnr_db": 41.09711305136521,
+    "embedding_ssim": 0.9585101680483192,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 28.0,
+    "sample": "diagram",
+    "attack": "contrast_110",
+    "recovered": true,
+    "embedding_psnr_db": 41.09711305136521,
+    "embedding_ssim": 0.9585101680483192,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "harbor",
+    "attack": "identity",
+    "recovered": true,
+    "embedding_psnr_db": 39.17590337920184,
+    "embedding_ssim": 0.9297250848009154,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "harbor",
+    "attack": "jpeg_q85",
+    "recovered": true,
+    "embedding_psnr_db": 39.17590337920184,
+    "embedding_ssim": 0.9297250848009154,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "harbor",
+    "attack": "jpeg_q65",
+    "recovered": true,
+    "embedding_psnr_db": 39.17590337920184,
+    "embedding_ssim": 0.9297250848009154,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "harbor",
+    "attack": "jpeg_q50",
+    "recovered": true,
+    "embedding_psnr_db": 39.17590337920184,
+    "embedding_ssim": 0.9297250848009154,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "harbor",
+    "attack": "gaussian_sigma3",
+    "recovered": true,
+    "embedding_psnr_db": 39.17590337920184,
+    "embedding_ssim": 0.9297250848009154,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "harbor",
+    "attack": "gaussian_sigma6",
+    "recovered": true,
+    "embedding_psnr_db": 39.17590337920184,
+    "embedding_ssim": 0.9297250848009154,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "harbor",
+    "attack": "median_3x3",
+    "recovered": true,
+    "embedding_psnr_db": 39.17590337920184,
+    "embedding_ssim": 0.9297250848009154,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "harbor",
+    "attack": "resize_restore_075",
+    "recovered": true,
+    "embedding_psnr_db": 39.17590337920184,
+    "embedding_ssim": 0.9297250848009154,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "harbor",
+    "attack": "center_crop_area10",
+    "recovered": true,
+    "embedding_psnr_db": 39.17590337920184,
+    "embedding_ssim": 0.9297250848009154,
+    "p_value": 5.0664812518872945e-24
+  },
+  {
+    "strength": 36.0,
+    "sample": "harbor",
+    "attack": "edge_crop_area10",
+    "recovered": true,
+    "embedding_psnr_db": 39.17590337920184,
+    "embedding_ssim": 0.9297250848009154,
+    "p_value": 3.618915179919496e-25
+  },
+  {
+    "strength": 36.0,
+    "sample": "harbor",
+    "attack": "brightness_110",
+    "recovered": true,
+    "embedding_psnr_db": 39.17590337920184,
+    "embedding_ssim": 0.9297250848009154,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "harbor",
+    "attack": "contrast_110",
+    "recovered": true,
+    "embedding_psnr_db": 39.17590337920184,
+    "embedding_ssim": 0.9297250848009154,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "texture",
+    "attack": "identity",
+    "recovered": true,
+    "embedding_psnr_db": 40.068904467859426,
+    "embedding_ssim": 0.9883269665598081,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "texture",
+    "attack": "jpeg_q85",
+    "recovered": true,
+    "embedding_psnr_db": 40.068904467859426,
+    "embedding_ssim": 0.9883269665598081,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "texture",
+    "attack": "jpeg_q65",
+    "recovered": true,
+    "embedding_psnr_db": 40.068904467859426,
+    "embedding_ssim": 0.9883269665598081,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "texture",
+    "attack": "jpeg_q50",
+    "recovered": true,
+    "embedding_psnr_db": 40.068904467859426,
+    "embedding_ssim": 0.9883269665598081,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "texture",
+    "attack": "gaussian_sigma3",
+    "recovered": true,
+    "embedding_psnr_db": 40.068904467859426,
+    "embedding_ssim": 0.9883269665598081,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "texture",
+    "attack": "gaussian_sigma6",
+    "recovered": true,
+    "embedding_psnr_db": 40.068904467859426,
+    "embedding_ssim": 0.9883269665598081,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "texture",
+    "attack": "median_3x3",
+    "recovered": true,
+    "embedding_psnr_db": 40.068904467859426,
+    "embedding_ssim": 0.9883269665598081,
+    "p_value": 5.877960376982803e-26
+  },
+  {
+    "strength": 36.0,
+    "sample": "texture",
+    "attack": "resize_restore_075",
+    "recovered": true,
+    "embedding_psnr_db": 40.068904467859426,
+    "embedding_ssim": 0.9883269665598081,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "texture",
+    "attack": "center_crop_area10",
+    "recovered": true,
+    "embedding_psnr_db": 40.068904467859426,
+    "embedding_ssim": 0.9883269665598081,
+    "p_value": 5.0664812518872945e-24
+  },
+  {
+    "strength": 36.0,
+    "sample": "texture",
+    "attack": "edge_crop_area10",
+    "recovered": true,
+    "embedding_psnr_db": 40.068904467859426,
+    "embedding_ssim": 0.9883269665598081,
+    "p_value": 3.618915179919496e-25
+  },
+  {
+    "strength": 36.0,
+    "sample": "texture",
+    "attack": "brightness_110",
+    "recovered": true,
+    "embedding_psnr_db": 40.068904467859426,
+    "embedding_ssim": 0.9883269665598081,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "texture",
+    "attack": "contrast_110",
+    "recovered": true,
+    "embedding_psnr_db": 40.068904467859426,
+    "embedding_ssim": 0.9883269665598081,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "diagram",
+    "attack": "identity",
+    "recovered": true,
+    "embedding_psnr_db": 38.975100818564336,
+    "embedding_ssim": 0.9357367106217279,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "diagram",
+    "attack": "jpeg_q85",
+    "recovered": true,
+    "embedding_psnr_db": 38.975100818564336,
+    "embedding_ssim": 0.9357367106217279,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "diagram",
+    "attack": "jpeg_q65",
+    "recovered": true,
+    "embedding_psnr_db": 38.975100818564336,
+    "embedding_ssim": 0.9357367106217279,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "diagram",
+    "attack": "jpeg_q50",
+    "recovered": true,
+    "embedding_psnr_db": 38.975100818564336,
+    "embedding_ssim": 0.9357367106217279,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "diagram",
+    "attack": "gaussian_sigma3",
+    "recovered": true,
+    "embedding_psnr_db": 38.975100818564336,
+    "embedding_ssim": 0.9357367106217279,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "diagram",
+    "attack": "gaussian_sigma6",
+    "recovered": true,
+    "embedding_psnr_db": 38.975100818564336,
+    "embedding_ssim": 0.9357367106217279,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "diagram",
+    "attack": "median_3x3",
+    "recovered": true,
+    "embedding_psnr_db": 38.975100818564336,
+    "embedding_ssim": 0.9357367106217279,
+    "p_value": 1.2243121249030103e-27
+  },
+  {
+    "strength": 36.0,
+    "sample": "diagram",
+    "attack": "resize_restore_075",
+    "recovered": true,
+    "embedding_psnr_db": 38.975100818564336,
+    "embedding_ssim": 0.9357367106217279,
+    "p_value": 1.2243121249030103e-27
+  },
+  {
+    "strength": 36.0,
+    "sample": "diagram",
+    "attack": "center_crop_area10",
+    "recovered": true,
+    "embedding_psnr_db": 38.975100818564336,
+    "embedding_ssim": 0.9357367106217279,
+    "p_value": 5.0664812518872945e-24
+  },
+  {
+    "strength": 36.0,
+    "sample": "diagram",
+    "attack": "edge_crop_area10",
+    "recovered": true,
+    "embedding_psnr_db": 38.975100818564336,
+    "embedding_ssim": 0.9357367106217279,
+    "p_value": 3.618915179919496e-25
+  },
+  {
+    "strength": 36.0,
+    "sample": "diagram",
+    "attack": "brightness_110",
+    "recovered": true,
+    "embedding_psnr_db": 38.975100818564336,
+    "embedding_ssim": 0.9357367106217279,
+    "p_value": 1.262177448353619e-29
+  },
+  {
+    "strength": 36.0,
+    "sample": "diagram",
+    "attack": "contrast_110",
+    "recovered": true,
+    "embedding_psnr_db": 38.975100818564336,
+    "embedding_ssim": 0.9357367106217279,
+    "p_value": 1.262177448353619e-29
+  }
+]

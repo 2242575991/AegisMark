@@ -6,13 +6,15 @@ __pycache__/
 .mypy_cache/
 .coverage
 coverage.xml
+test-results.xml
 htmlcov/
 .venv/
 build/
 dist/
 .env
+.secrets/
+private-key.txt
 *.key
 *.pem
 .DS_Store
 Thumbs.db
-

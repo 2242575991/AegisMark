@@ -1,0 +1,462 @@
+"""Generate actual artifacts, strict JSON and a standalone Markdown report."""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import json
+import math
+import platform
+import re
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import PIL
+import scipy
+from PIL import Image
+
+from aegismark import __version__
+from aegismark.benchmark.attacks import image_attacks, truncate_text
+from aegismark.benchmark.metrics import bit_metrics, psnr, ssim
+from aegismark.benchmark.samples import make_samples
+from aegismark.code import (
+    embed_code,
+    embed_text,
+    extract_code,
+    extract_text,
+    strip_invisible,
+)
+from aegismark.crypto import create_payload, verify_payload
+from aegismark.ecc import WatermarkCodec
+from aegismark.image import BlindWatermarker, TamperGuard
+from aegismark.io_utils import atomic_write, save_png
+
+BENCHMARK_KEY = "aegismark-public-benchmark-key-v1"
+BENCHMARK_EPOCH = 1_700_000_000
+
+
+def _finite(value: float) -> float | None:
+    return value if math.isfinite(value) else None
+
+
+def _source_cases(output: Path) -> list[dict[str, Any]]:
+    small = (
+        '"""Original controlled demo: no imports or side effects."""\n'
+        "def classify(value: int) -> str:\n"
+        '    return "positive" if value > 0 else "nonpositive"\n\n'
+        "RESULT = [classify(x) for x in [-2, 0, 3]]\n"
+    )
+    large = (
+        "LABELS = [\n" + "\n".join(f"    'item-{i:03d}'," for i in range(400)) + "\n]\n"
+    )
+    markdown = "\n\n".join(
+        f"## Provenance section {i}\n"
+        "Authenticated frames identify a publisher and asset. "
+        "Error correction helps recover the identifier after incidental editing. "
+        "The visible document remains readable. Keep the verification key private."
+        for i in range(9)
+    )
+    marked_small = embed_code(
+        small, BENCHMARK_KEY, "SEU-CyberSec", "small-demo", BENCHMARK_EPOCH
+    )
+    marked_large = embed_code(
+        large, BENCHMARK_KEY, "SEU-CyberSec", "large-demo", BENCHMARK_EPOCH
+    )
+    marked_text = embed_text(
+        markdown, BENCHMARK_KEY, "SEU-CyberSec", "text-demo", BENCHMARK_EPOCH
+    )
+    for name, content in [
+        ("demo_source.py", small),
+        ("demo_marked.py", marked_small),
+        ("literal_catalog_marked.py", marked_large),
+        ("document.md", markdown),
+        ("document_marked.md", marked_text),
+    ]:
+        atomic_write(output / name, content.encode("utf-8"))
+
+    def strip_comments(code: str) -> str:
+        return "\n".join(
+            line for line in code.splitlines() if not line.lstrip().startswith("#")
+        )
+
+    source_inputs = [
+        ("code_small", "identity", marked_small, small, True),
+        (
+            "code_small",
+            "whitespace_trailing",
+            "\n".join(line + "  " for line in marked_small.splitlines()),
+            small,
+            True,
+        ),
+        ("code_small", "comments_removed", strip_comments(marked_small), small, False),
+        (
+            "code_400_literals",
+            "comments_removed",
+            strip_comments(marked_large),
+            large,
+            True,
+        ),
+    ]
+    rows: list[dict[str, Any]] = []
+    for modality, attack, content, original, expected in source_inputs:
+        result = extract_code(content, BENCHMARK_KEY)
+        rows.append(
+            {
+                "modality": modality,
+                "attack": attack,
+                "recovery_success": result.detected,
+                "expected_recovery": expected,
+                "ast_equal": ast.dump(ast.parse(content))
+                == ast.dump(ast.parse(original)),
+                **result.to_dict(),
+            }
+        )
+    paragraphs = re.split(r"\n\s*\n", marked_text)
+    for attack, content, expected in [
+        ("identity", marked_text, True),
+        ("tail_truncate30", truncate_text(marked_text), True),
+        (
+            "paragraph_delete_3_of_9",
+            "\n\n".join(p for i, p in enumerate(paragraphs) if i not in {0, 3, 7}),
+            True,
+        ),
+        ("unicode_sanitization", strip_invisible(marked_text), False),
+    ]:
+        result = extract_text(content, BENCHMARK_KEY)
+        rows.append(
+            {
+                "modality": "text",
+                "attack": attack,
+                "recovery_success": result.detected,
+                "expected_recovery": expected,
+                **result.to_dict(),
+            }
+        )
+    return rows
+
+
+def _tamper_case(image: Image.Image, output: Path) -> dict[str, Any]:
+    guard = TamperGuard(BENCHMARK_KEY)
+    protected = guard.protect(image)
+    array = np.asarray(protected).copy()
+    # Snap the splice to balanced block boundaries for an exact localization test.
+    n = max(1, image.width // 32)
+    boundaries = np.linspace(0, image.width, n + 1, dtype=int)
+    low, high = boundaries[n // 3], boundaries[min(n, n // 3 + max(1, n // 4))]
+    array[low:high, low:high] = [224, 42, 64]
+    tampered = Image.fromarray(array)
+    result = guard.detect(tampered)
+    expected = np.zeros(array.shape[:2], dtype=bool)
+    expected[low:high, low:high] = True
+    intersection = int(np.sum(expected & result.mask))
+    union = int(np.sum(expected | result.mask))
+    for name, content in [
+        ("protected.png", protected),
+        ("tampered.png", tampered),
+        ("heatmap.png", result.heatmap(tampered)),
+        ("tamper_mask.png", Image.fromarray(result.mask.astype(np.uint8) * 255)),
+    ]:
+        save_png(output / name, content)
+    return {
+        **result.to_dict(),
+        "mask_iou": intersection / union if union else 1.0,
+        "false_positive_pixels": int(np.sum(result.mask & ~expected)),
+        "clean_invalid_blocks": guard.detect(protected).invalid_blocks,
+        "protection_psnr_db": psnr(image, protected),
+    }
+
+
+def _format(value: float | None, digits: int = 4) -> str:
+    return "n/a" if value is None else f"{value:.{digits}f}"
+
+
+def render_report(report: dict[str, Any]) -> str:
+    """Build a publication-ready table with explicit protocol and limitations."""
+    config = report["config"]
+    summary = report["summary"]
+    lines = [
+        "# AegisMark — Reproducible Multimodal Benchmark",
+        "",
+        f"Generated: {report['generated_utc']}. AegisMark {__version__}.",
+        "",
+        "## Protocol",
+        "",
+        f"Three original procedural fixtures, {config['size']}×{config['size']} RGB; "
+        f"seed {config['seed']}, Haar-LL / 8×8 DCT, QIM spacing {config['strength']}, "
+        "96 pilot bits, extended Hamming(8,4), adaptive odd repetition up to 11.",
+        "",
+        "The public demo key and fixed payload epoch are in "
+        "`aegismark/benchmark/runner.py`. "
+        "No original pixels, image metadata, or reference-size hint are "
+        "given to extraction. "
+        "Center cropping removes approximately 10% of area; edge cropping"
+        " removes 10% of width. "
+        "A bounded center/edge canvas search performs registration and "
+        "all planned pilot tests "
+        "receive Bonferroni correction. JPEG uses Pillow quality and "
+        "explicit 4:2:0 subsampling.",
+        "",
+        "Embedding PSNR compares source with marked RGB; attacked "
+        "PSNR/SSIM compare the marked "
+        "image with the transformed image only when dimensions agree. "
+        "SSIM uses luminance, an "
+        "11×11 Gaussian window, σ=1.5, population variance and the valid interior. "
+        "BER is measured on raw extracted coded bits before "
+        "repetition/SEC-DED, excluding "
+        "geometric erasures; coverage reports the observed fraction. "
+        "Bipolar NC = 1 − 2 BER. "
+        "Recovery requires a verified MAC, the expected identifiers and "
+        "corrected pilot p < 10⁻⁶.",
+        "",
+        "## Embedding quality",
+        "",
+        "| Fixture | PSNR (dB) | SSIM | Repetition | Payload bytes |",
+        "|:--|--:|--:|--:|--:|",
+    ]
+    for sample in report["samples"]:
+        lines.append(
+            f"| {sample['name']} | {sample['embedding_psnr_db']:.3f} | "
+            f"{sample['embedding_ssim']:.5f} | {sample['repetition']} | 21 |"
+        )
+    lines += [
+        "",
+        "## Image robustness",
+        "",
+        "| Fixture | Transformation | Raw BER | NC | Coverage | Recovery "
+        "| Corrected p | Attack PSNR | Attack SSIM |",
+        "|:--|:--|--:|--:|--:|:--:|--:|--:|--:|",
+    ]
+    for row in report["image_results"]:
+        attack_psnr_text = (
+            "∞" if row["attack_psnr_infinite"] else _format(row["attack_psnr_db"], 2)
+        )
+        lines.append(
+            f"| {row['sample']} | {row['attack']} | "
+            f"{_format(row['ber'])} | {_format(row['nc'])} | "
+            f"{row['coverage']:.3f} | {'yes' if row['recovery_success'] else 'no'} | "
+            f"{row['p_value']:.3e} | "
+            f"{attack_psnr_text} | "
+            f"{_format(row['attack_ssim'])} |"
+        )
+    lines += [
+        "",
+        f"Image recovery: **{summary['image_recovered']}/{summary['image_cases']}**. "
+        f"Minimum embedding PSNR: **{summary['minimum_embedding_psnr_db']:.3f} dB**.",
+        "",
+        "## Python and Markdown",
+        "",
+        "| Carrier | Transformation | Recovery | Expected | Channel | AST equal |",
+        "|:--|:--|:--:|:--:|:--|:--:|",
+    ]
+    for row in report["source_results"]:
+        lines.append(
+            f"| {row['modality']} | {row['attack']} | {row['recovery_success']} | "
+            f"{row['expected_recovery']} | {row['channel']} | "
+            f"{row.get('ast_equal', 'n/a')} |"
+        )
+    tamper = report["tamper"]
+    lines += [
+        "",
+        "## Tamper localization",
+        "",
+        f"Block mask IoU: **{tamper['mask_iou']:.4f}**; false-positive pixels: "
+        f"**{tamper['false_positive_pixels']}**; clean invalid blocks: "
+        f"**{tamper['clean_invalid_blocks']}**; protected-image PSNR: "
+        f"**{tamper['protection_psnr_db']:.2f} dB**. "
+        "The aligned block-splice example is saved with its pixel mask "
+        "and red overlay.",
+        "",
+        "## Controls and interpretation",
+        "",
+        f"Authenticated positives among unmarked/wrong-key controls: "
+        f"**{summary['control_false_positives']}/{summary['control_cases']}**. "
+        "This small control set does not empirically establish a 10⁻⁶ "
+        "population false-positive rate. "
+        "The exact binomial tail assumes independent fair pilot bits; its"
+        " p-value is statistical "
+        "evidence, not a probability that authorship is true. "
+        "Authentication is a separate HMAC check.",
+        "",
+        "These are synthetic engineering fixtures, not a representative "
+        "natural-image corpus. "
+        "The measured successes do not establish robustness to rotation, "
+        "arbitrary crop offsets, "
+        "geometric resampling, or deliberate watermark removal. Crop "
+        "registration recognizes "
+        "nearby standard canvases; arbitrary original dimensions may "
+        "require a size hint. "
+        "Small/flat/clipped images can have less redundancy or fail embedding. "
+        "The source header can be stripped; only sufficiently large "
+        "literal channels survive. "
+        "Unicode sanitization removes text provenance. TamperGuard needs "
+        "lossless storage and "
+        "can miss edits preserving its coarse features. It is independent"
+        " of the robust image channel.",
+        "",
+        "## Reproduction",
+        "",
+        "```powershell",
+        "python -m pip install -e '.[dev]'",
+        "python -m pip install -r requirements-benchmark.txt",
+        "aegismark benchmark --output-dir examples/benchmark_results "
+        f"--size {config['size']} "
+        f"--seed {config['seed']} --strength {config['strength']}",
+        "python -m pytest -q",
+        "```",
+        "",
+        "Environment: "
+        + "; ".join(f"{key}={value}" for key, value in report["environment"].items())
+        + ".",
+        "",
+        "Artifact integrity (SHA-256 of source pixel bytes) and full "
+        "detection evidence are in "
+        "`benchmark.json`; `benchmark.csv` provides machine-readable "
+        "per-image metrics.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def run_benchmark(
+    output_dir: str | Path,
+    size: int = 512,
+    seed: int = 2027,
+    strength: float = 28,
+) -> dict[str, Any]:
+    """Run the complete matrix and atomically write every report artifact."""
+    import csv
+    import io
+
+    output = Path(output_dir)
+    output.mkdir(parents=True, exist_ok=True)
+    fixtures = output / "fixtures"
+    fixtures.mkdir(exist_ok=True)
+    marker = BlindWatermarker(BENCHMARK_KEY, strength)
+    samples = make_samples(size, seed)
+    sample_rows: list[dict[str, Any]] = []
+    image_rows: list[dict[str, Any]] = []
+    controls: list[dict[str, Any]] = []
+    for name, image in samples.items():
+        marked = marker.embed(image, "SEU-CyberSec", name, BENCHMARK_EPOCH)
+        expected_payload = create_payload(
+            BENCHMARK_KEY, "SEU-CyberSec", name, BENCHMARK_EPOCH
+        )
+        expected_provenance = verify_payload(expected_payload, BENCHMARK_KEY)
+        save_png(fixtures / f"{name}_source.png", image)
+        save_png(fixtures / f"{name}_marked.png", marked)
+        sample_rows.append(
+            {
+                "name": name,
+                "embedding_psnr_db": psnr(image, marked),
+                "embedding_ssim": ssim(image, marked),
+                "source_sha256": hashlib.sha256(image.tobytes()).hexdigest(),
+                **marker.capacity(image.size),
+            }
+        )
+        for attack in image_attacks():
+            attacked = attack.transform(marked)
+            start = time.perf_counter()
+            result = marker.extract(attacked)
+            elapsed = time.perf_counter() - start
+            expected = WatermarkCodec(result.repetition).encode(expected_payload)
+            ber, nc, coverage = bit_metrics(
+                expected, result.raw_bits, result.raw_weights > 0
+            )
+            same_size = marked.size == attacked.size
+            attack_psnr = psnr(marked, attacked) if same_size else None
+            image_rows.append(
+                {
+                    "sample": name,
+                    "attack": attack.name,
+                    "ber": ber,
+                    "nc": nc,
+                    "coverage": coverage,
+                    "recovery_success": result.detected
+                    and result.provenance == expected_provenance,
+                    "attack_psnr_db": _finite(attack_psnr)
+                    if attack_psnr is not None
+                    else None,
+                    "attack_psnr_infinite": attack_psnr is not None
+                    and math.isinf(attack_psnr),
+                    "attack_ssim": ssim(marked, attacked) if same_size else None,
+                    "extraction_ms": elapsed * 1000,
+                    **result.to_dict(),
+                }
+            )
+        for kind, control in [
+            ("unmarked", marker.extract(image)),
+            (
+                "wrong_key",
+                BlindWatermarker("public-wrong-control", strength).extract(marked),
+            ),
+        ]:
+            controls.append({"sample": name, "control": kind, **control.to_dict()})
+    source_rows = _source_cases(fixtures)
+    tamper = _tamper_case(samples["harbor"], fixtures)
+    summary = {
+        "image_cases": len(image_rows),
+        "image_recovered": sum(row["recovery_success"] for row in image_rows),
+        "minimum_embedding_psnr_db": min(
+            row["embedding_psnr_db"] for row in sample_rows
+        ),
+        "mean_embedding_psnr_db": float(
+            np.mean([row["embedding_psnr_db"] for row in sample_rows])
+        ),
+        "source_expectations_met": sum(
+            row["recovery_success"] == row["expected_recovery"] for row in source_rows
+        ),
+        "source_cases": len(source_rows),
+        "control_false_positives": sum(row["authenticated"] for row in controls),
+        "control_cases": len(controls),
+        "tamper_mask_iou": tamper["mask_iou"],
+    }
+    report: dict[str, Any] = {
+        "schema_version": 1,
+        "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "environment": {
+            "python": platform.python_version(),
+            "os": platform.system(),
+            "numpy": np.__version__,
+            "scipy": scipy.__version__,
+            "pillow": PIL.__version__,
+        },
+        "config": {
+            "size": size,
+            "seed": seed,
+            "strength": strength,
+            "key_profile": "PUBLIC_DEMO_ONLY",
+        },
+        "summary": summary,
+        "samples": sample_rows,
+        "image_results": image_rows,
+        "source_results": source_rows,
+        "controls": controls,
+        "tamper": tamper,
+    }
+    atomic_write(
+        output / "benchmark.json",
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8"),
+    )
+    markdown_report = render_report(report)
+    atomic_write(output / "benchmark_report.md", markdown_report.encode("utf-8"))
+    csv_stream = io.StringIO(newline="")
+    fields = [
+        "sample",
+        "attack",
+        "ber",
+        "nc",
+        "coverage",
+        "recovery_success",
+        "p_value",
+        "attack_psnr_db",
+        "attack_ssim",
+        "extraction_ms",
+    ]
+    writer = csv.DictWriter(csv_stream, fieldnames=fields, extrasaction="ignore")
+    writer.writeheader()
+    writer.writerows(image_rows)
+    atomic_write(output / "benchmark.csv", csv_stream.getvalue().encode("utf-8"))
+    return report

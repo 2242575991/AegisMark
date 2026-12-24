@@ -1,0 +1,147 @@
+# AegisMark
+
+[中文](README.md) · [Algorithms](docs/ALGORITHMS.md) · [Measured benchmark](examples/benchmark_report.md) · [Collaboration](docs/COLLABORATION_PLAYBOOK.md)
+
+**Authenticated provenance for images, Python source and technical Markdown, with a separate lossless image tamper-localization channel.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.1.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
+
+Python ≥3.10 · NumPy / SciPy / Pillow · Apache-2.0 · No GPU or external service required.
+
+## Features
+
+| Channel | Implementation | Contract |
+|:--|:--|:--|
+| Blind image | Luminance, orthonormal Haar LL, 8×8 DCT, four mid-band QIM coefficients | Extraction needs the image, key and profile; no original pixels or metadata |
+| Provenance | 21-byte versioned payload, epoch, compact identifiers, 48-bit HMAC-SHA256 tag | Shared-key authentication, not a public-key signature or proof of legal ownership |
+| ECC | Extended Hamming(8,4) SEC-DED, odd repetition, rectangular interleaving, weighted votes | Corrects one error and detects two per word; no arbitrary-percentage guarantee |
+| Detection | Separate keyed 96-bit pilot; exact binomial tail with search correction | Requires valid MAC and corrected p <10⁻⁶ under the stated pilot null model |
+| Tamper guard | Signed coarse cell means and per-image nonce in block LSB carriers | Balanced edge coverage, masks, boxes and heatmaps; lossless storage required |
+| Python | ECC comment header and independent safe string-quote channel | Mandatory AST equality and compile validation; source is never executed |
+| Markdown | ECC frames using four zero-width Unicode symbols at word boundaries | Paragraph redundancy and at least three frames; one complete frame must survive |
+| Benchmark | Three original procedural fixtures × twelve transformations, source cases and controls | JSON, CSV, Markdown and actual example artifacts; failures remain visible |
+
+## Installation
+
+From the repository root:
+
+```powershell
+uv venv --python 3.11
+.venv\Scripts\Activate.ps1
+uv pip install -e '.[dev]'
+aegismark --version
+python -m pytest -q
+```
+
+Existing Anaconda installations can use:
+
+```powershell
+D:\anaconda\python.exe -m pip install -e '.[dev]'
+D:\anaconda\python.exe -m aegismark --help
+```
+
+On Linux/macOS: `python -m venv .venv`, `source .venv/bin/activate`, then `python -m pip install -e '.[dev]'`. Runtime dependencies are standard scientific packages. Only the Python 3.11 Windows environment used for the checked-in report has been locally verified; the CI matrix runs after publication.
+
+## Command line
+
+`KEY` below is a demonstration value. For normal use set `AEGISMARK_SECRET` or supply `--secret-file private-key.txt`, avoiding process-list exposure from `--secret`. Generate high-entropy keys with `secrets.token_hex(32)` and distribute them through your organization's secret-management system.
+
+```powershell
+aegismark image-embed --input in.png --output out.png --secret KEY --owner "SEU-CyberSec"
+aegismark image-extract --input out.png --secret KEY
+aegismark tamper-protect --input in.png --output protected.png --secret KEY
+aegismark tamper-detect --input tampered.png --secret KEY --heatmap heatmap.png --mask mask.png
+aegismark code-embed --input module.py --output module_marked.py --secret KEY --owner "SEU-CyberSec"
+aegismark code-extract --input module_marked.py --secret KEY
+aegismark text-embed --input document.md --output document_marked.md --secret KEY --owner "SEU-CyberSec"
+aegismark text-extract --input document_marked.md --secret KEY
+aegismark benchmark --output-dir examples/benchmark_results --report examples/benchmark_report.md
+```
+
+Commands emit JSON. Exit status: `0` success/verified, `1` absent provenance or detected tampering, `2` invalid input. Image output must use lossless `.png`; inputs accept JPEG/PNG, RGB/RGBA/grayscale L/LA. Alpha and dimensions are preserved. The text/code CLI reads UTF-8.
+
+The image profile defaults to `--strength 28`; extraction must use the same value. Complete 16×16 pixel blocks carry the watermark; leftover edges remain unchanged. Capacity requires ≥432 slots, for example 176×176, while ≥512×512 is recommended for redundancy. Extraction can register center/edge crops against nearby standard canvas sizes. For nonstandard original dimensions use `--reference-size WIDTH HEIGHT`: this reveals dimensions, not original pixels. Arbitrary rotations, offsets and resampling are outside the guaranteed profile.
+
+TamperGuard is independent of the robust image channel. The default `--block-size 32 --tolerance 1` must match at protection and verification. Balanced blocks cover all edge pixels. JPEG recompression can invalidate most packets. Feature tolerance permits small mean changes and may miss edits preserving coarse features.
+
+## Python SDK
+
+```python
+from PIL import Image
+from aegismark.image import BlindWatermarker, TamperGuard
+from aegismark.code import embed_code, extract_code, embed_text, extract_text
+
+key = "demo-only-key-use-a-secret-in-production"
+marker = BlindWatermarker(key, strength=28)
+marked = marker.embed(Image.open("in.png"), owner="SEU-CyberSec", asset_id="release-001")
+marked.save("out.png")
+evidence = marker.extract("out.png")
+assert evidence.detected
+print(evidence.to_dict())
+
+guard = TamperGuard(key)
+guard.protect("in.png").save("protected.png")
+localization = guard.detect("tampered.png")
+print(localization.boxes, localization.tampered_ratio)
+localization.heatmap("tampered.png").save("heatmap.png")
+
+code = embed_code('def answer():\n    return "42"\n', key, "SEU-CyberSec")
+assert extract_code(code, key).detected
+text = embed_text("A technical provenance document. " * 100, key, "SEU-CyberSec")
+assert extract_text(text, key).detected
+```
+
+Owner and explicit asset names map to the first four bytes of SHA-256. Without an asset name, a random four-byte ID is generated. These compact IDs are lookup hints: maintain a trusted external release registry with full hashes, names and versions. The authenticated epoch is the issuer's statement, not trusted timestamping.
+
+The code header always contains the complete payload. The structural channel requires at least **336 eligible string literals** to survive comment removal independently. Smaller files expose partial structural capacity through `code_capacity()`. AST equality preserves the parsed execution structure and literal values; line-number introspection, source inspection and formatter output may differ.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    P[Versioned provenance] --> A[HMAC authentication]
+    A --> E[SEC-DED / repetition / interleaving]
+    E --> I[Haar LL / DCT / QIM]
+    E --> C[Python header and quotes]
+    E --> T[Zero-width frames]
+    I --> D[Blind extraction and pilot test]
+    D --> V[Authenticated evidence]
+    C --> V
+    T --> V
+    G[Signed block features] --> M[Tamper mask and heatmap]
+```
+
+`crypto/` defines the wire format, HKDF and statistics; `ecc/` provides the codec; `image/` implements blind embedding and independent block authentication; `code/` handles Python/Markdown; `benchmark/` defines fixtures, transformations and reports; `cli.py` connects them through atomic file writes. See [ALGORITHMS.md](docs/ALGORITHMS.md) for equations and protocol details.
+
+## Verified benchmark
+
+The checked-in [Markdown report](examples/benchmark_report.md) and [JSON record](examples/benchmark_results/benchmark.json) are produced by actual execution on three 512×512 procedural fixtures. They are not a representative natural-image corpus. For numerical reproduction, install [requirements-benchmark.txt](requirements-benchmark.txt) in a separate Python 3.11 environment. The [strength comparison](examples/strength_comparison.md) retains all 72 measurements used to select the default profile.
+
+<!-- VERIFIED_METRICS_START -->
+- Image payload recovery: **36/36** (3 fixtures ? 12 transformations).
+- Embedding PSNR: **41.10?42.27 dB**; SSIM: **0.9550?0.9928**.
+- Maximum observed raw BER: **6.57%**; minimum NC: **0.8685**; every recovered image passes corrected pilot p <10??.
+- Aligned block-splice mask IoU: **1.00**, with **0** false-positive pixels.
+- Authenticated control positives: **0/6**; code/text expectations met: **8/8**, including two expected evidence-loss cases.
+<!-- VERIFIED_METRICS_END -->
+
+The image matrix includes identity, JPEG Q=85/65/50, Gaussian noise σ=3/6, median 3×3, 0.75× downsample/restore, actual center/edge cropping, and brightness/contrast ×1.1. The original image is never supplied to extraction. Raw pre-ECC BER excludes geometric erasures and reports coverage separately. NC uses bipolar bits: NC=1−2BER.
+
+The source matrix includes 30% truncation, paragraph deletion, comment removal and whitespace perturbation. It also records expected loss from stripping a short file's header or removing Unicode markers. Separate 31-repetition ECC stress tests at 15/20/25% seeded random flips do not establish the same tolerance for the default image profile, whose repetition is at most 11.
+
+## Development and collaboration
+
+```powershell
+python -m pytest -q
+python -m ruff check aegismark tests
+python -m ruff format --check aegismark tests
+python -m mypy aegismark
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), issue/PR templates and Windows/Linux CI are included. [COLLABORATION_PLAYBOOK.md](docs/COLLABORATION_PLAYBOOK.md) contains fifteen substantive tasks through May 2027 for three or more real collaborators. Contributor counts, merged PRs and remote hosting must come from real participation and publication; this initial local repository does not fabricate them.
+
+Affiliation supplied for the project: Master's student, School of Cyber Science and Engineering, Southeast University. Research direction: information hiding and digital watermarking. Public author/advisor names and the official competition title await confirmation because the supplied Chinese metadata was garbled. See [AUTHORS.md](AUTHORS.md) and the [competition checklist](docs/COMPETITION_CHECKLIST.md).
+
+## Security and license
+
+Watermarks assist provenance; they cannot prevent copying, license stripping or establish legal ownership. Anyone holding the shared key can issue payloads. Valid payloads can be transferred to other carriers. A binomial p-value and an HMAC check provide different evidence; a small control sample cannot empirically certify a population false-positive rate below 10⁻⁶. Read the [threat model](docs/THREAT_MODEL.md) before integration.
+
+Code and original procedural assets are [Apache-2.0](LICENSE). Dependencies retain their licenses. No third-party watermark implementation or image corpus is copied into the project.

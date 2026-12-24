@@ -31,7 +31,7 @@ _PACKET_BITS = _PACKET_BYTES * 8
 
 @dataclass
 class TamperResult:
-    """Pixel mask, connected block boxes and exact masked-area fraction."""
+    """Pixel mask, half-open (x0, y0, x1, y1) boxes and masked-area fraction."""
 
     mask: NDArray[np.bool_]
     boxes: list[tuple[int, int, int, int]]

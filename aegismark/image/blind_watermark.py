@@ -131,7 +131,7 @@ class BlindWatermarker:
     guaranteed. The profile needs at least 432 coefficient slots.
     """
 
-    def __init__(self, secret: Secret, strength: float = 36.0) -> None:
+    def __init__(self, secret: Secret, strength: float = 28.0) -> None:
         self._secret = secret_bytes(secret)
         if not math.isfinite(strength) or not 8 <= strength <= 120:
             raise ValueError("strength must be finite and between 8 and 120")
