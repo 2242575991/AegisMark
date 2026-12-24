@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aegismark"
+version = "0.1.0"
+description = "Blind multimodal watermarking and authenticated provenance for images, Python and Markdown"
+readme = "README_EN.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [{name = "AegisMark contributors"}]
+keywords = ["watermarking", "provenance", "DWT", "DCT", "QIM", "supply-chain"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Topic :: Scientific/Engineering :: Image Processing",
+]
+dependencies = ["numpy>=1.24,<3", "scipy>=1.10,<2", "Pillow>=10.2,<13"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4,<10", "pytest-cov>=4,<8", "ruff>=0.9,<1", "mypy>=1.13,<2", "types-Pillow>=10.2"]
+
+[project.scripts]
+aegismark = "aegismark.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["aegismark*"]
+
+[tool.setuptools.package-data]
+aegismark = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.10"
+check_untyped_defs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
