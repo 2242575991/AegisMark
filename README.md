@@ -117,6 +117,16 @@ aegismark repo-verify --input-dir signed_release --public-key ed25519_public.pem
 
 可信公钥应由独立渠道分发。省略回执的 `--public-key` 仅检验内嵌公钥下的签名一致性，返回 `key_trusted: false`；8 位十六进制指纹只是查找提示，实际匹配完整公钥。时间戳是发布者声明的水印时间，不是可信时间证明。私钥保持本地；`keygen` 原子写入各 PEM 文件并拒绝覆盖已有密钥。
 
+## 即插即用 CI 与协作（v0.3.0）
+
+仓库根目录的 [action.yml](action.yml) 提供 **AegisMark Provenance Verify** 复合 Action，支持可信公钥公开校验、共享密钥检查或双重验证。[.pre-commit-hooks.yaml](.pre-commit-hooks.yaml) 提供 `aegismark-repo-verify`，可在提交/推送前执行。完整配置、可信公钥分发和发布后的引用方式见 [CI 指南](docs/CI.md)。
+
+```powershell
+python scripts/seed_github_issues.py --repo YOUR_ORG/track1-aegismark --dry-run
+```
+
+默认只输出 [协作计划](docs/COLLABORATION_PLAYBOOK.md) 中全部 15 项任务的 Issue 草稿，不联网、不要求 `gh`。审阅后显式传入 `--apply` 才通过已认证的 `gh` 创建真实 Issue；稳定标记避免重复创建，领域和 A/B/C 工作线标签便于至少三位实验室同学认领。示例远程地址为发布后的占位符，本地验证不会创建远程 Issue。
+
 ## Python SDK
 
 ```python
@@ -164,11 +174,12 @@ flowchart LR
 
 ```text
 aegismark/
-  crypto/       二进制协议、域分离、导频统计
+  crypto/       二进制协议、域分离、导频统计、Ed25519 回执
   ecc/          扩展 Hamming、交织、重复与加权解码
   image/        盲 DWT-DCT-QIM、独立块认证
   code/         AST 等价变换、Unicode 文本帧、仓库扫描与认证清单
   report/       自包含 HTML 审计仪表盘
+  web/          本地双语交互 Studio 与有界 JSON API
   benchmark/    原创样例、固定变换矩阵、指标与报告
   cli.py        JSON CLI，原子文件写入
 tests/          协议、纠错、变换、定位、源码、文本、CLI 集成测试
@@ -195,8 +206,8 @@ docs/           算法、安全模型、演示与真实协作任务
 
 ```powershell
 python -m pytest -q
-python -m ruff check aegismark tests examples
-python -m ruff format --check aegismark tests
+python -m ruff check aegismark tests examples scripts
+python -m ruff format --check aegismark tests scripts
 python -m mypy aegismark
 ```
 

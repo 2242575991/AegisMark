@@ -1,0 +1,10 @@
+- id: aegismark-repo-verify
+  name: Verify AegisMark repository provenance
+  description: Verify signed release hashes or authenticated repository watermarks
+  entry: aegismark repo-verify --input-dir .
+  language: python
+  pass_filenames: false
+  always_run: true
+  require_serial: true
+  stages: [pre-commit, pre-push, manual]
+  minimum_pre_commit_version: '3.2.0'

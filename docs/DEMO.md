@@ -89,3 +89,13 @@ Visit `http://127.0.0.1:8765`. Click “一键加载演示样例 / Load Procedur
 4. Markdown: generate technical paragraphs, embed zero-width ECC frames and extract; inspect the authenticated identifiers.
 
 Switch languages in the header. Real uploads use the same live SDK routes. The prefilled secret is intentionally public. The local service stores neither keys nor uploads on disk; close it with Ctrl+C. `--port 0` selects an ephemeral port and prints its URL as JSON. The UI uses existing scientific dependencies and adds no web framework or browser asset downloads.
+
+## CI and collaboration drafts / CI 与协作草稿
+
+Inspect `action.yml` and `.pre-commit-hooks.yaml`, then follow [CI.md](CI.md) for a downstream configuration using the trusted public key. Show the 15 real collaboration drafts without creating issues:
+
+```powershell
+python scripts/seed_github_issues.py --repo YOUR_ORG/track1-aegismark --dry-run
+```
+
+The JSON includes all tasks, acceptance criteria and A/B/C workstream labels. After actual publication and review, explicit `--apply` can create the missing issues through authenticated `gh`; default mode remains local and requires no GitHub account.

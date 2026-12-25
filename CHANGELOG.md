@@ -8,6 +8,10 @@
   dual verification, while preserving secret-only provenance recovery semantics.
 - Add `aegismark studio`: loopback-only bilingual UI, four one-click procedural
   demos, live image/residual/tamper previews, AST badges and bounded JSON APIs.
+- Add a reusable composite GitHub Action, pre-commit hook, and dry-run-first
+  seeder for all 15 collaboration tasks, with idempotent explicit issue creation.
+- Regenerate the benchmark artifacts and offline dashboard for v0.3.0; cover
+  new SDK, CLI, HTTP and ecosystem contracts with integration tests.
 - Update academic authorship metadata and the citation/package version.
 
 ## v0.2.0 — 2026-12-25

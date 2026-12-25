@@ -113,6 +113,16 @@ Receipts recover the actual 21-byte watermark and sign its binding to the exact 
 
 Distribute trusted public keys independently. Omitting receipt `--public-key` checks consistency with its embedded key and reports `key_trusted: false`. The eight-hex fingerprint is a lookup hint; verification pins the complete key. Timestamps are issuer-declared watermark times, not trusted timestamps. Keep the private key local. Key generation atomically writes each PEM and refuses to overwrite existing keys.
 
+## Reusable CI and collaboration (v0.3.0)
+
+The root [action.yml](action.yml) provides **AegisMark Provenance Verify**, a composite GitHub Action for pinned public-key, symmetric or dual checks. [.pre-commit-hooks.yaml](.pre-commit-hooks.yaml) exposes `aegismark-repo-verify` for commit/push checks. See the [CI guide](docs/CI.md) for complete configuration, independent key distribution and remote references after publication.
+
+```powershell
+python scripts/seed_github_issues.py --repo YOUR_ORG/track1-aegismark --dry-run
+```
+
+Default mode prints drafts for all 15 actual [playbook tasks](docs/COLLABORATION_PLAYBOOK.md), without network access or `gh`. Only explicit `--apply` uses authenticated `gh` to create real issues. Stable markers avoid duplicates; domain and A/B/C workstream labels support three or more labmates claiming tasks. Remote names are publication placeholders; local validation creates no live issues.
+
 ## Python SDK
 
 ```python
@@ -182,8 +192,8 @@ The source matrix includes 30% truncation, paragraph deletion, comment removal a
 
 ```powershell
 python -m pytest -q
-python -m ruff check aegismark tests examples
-python -m ruff format --check aegismark tests
+python -m ruff check aegismark tests examples scripts
+python -m ruff format --check aegismark tests scripts
 python -m mypy aegismark
 ```
 

@@ -4,7 +4,8 @@ AegisMark supplies authenticated **issuer assertions** in several carriers. Inte
 
 ## What the APIs establish
 
-- A successful HMAC check establishes that a payload is consistent with the shared verification/issuance key. Every verifier with that key can also issue payloads. There is no public verification key, nonrepudiation or third-party identity enrollment.
+- A successful HMAC check establishes that a payload is consistent with the shared verification/issuance key. Every verifier with that key can also issue payloads. This shared-key channel alone supplies no public verification key or third-party identity enrollment.
+- Ed25519 receipts and signed manifests bind exact artifact/release SHA-256 to a signed watermark assertion. A separately pinned full public key enables verification without the embedding secret. An embedded public key proves signature consistency only; publisher enrollment and trusted timestamps remain external.
 - The robust image channel identifies a surviving payload after some incidental signal changes. It does not bind the complete current image to the issuer's original pixel bytes.
 - TamperGuard authenticates stored coarse features, coordinates, dimensions and an image nonce. It localizes feature changes and missing/invalid block packets at block resolution.
 - Python transformations preserve parsed execution structure and literal values, with mandatory AST/compile checks. No arbitrary source is run by the library or CLI.
@@ -34,3 +35,9 @@ The separate pilot's exact binomial tail is conditional on independent fair bits
 | Alpha-only changes | Alpha is deliberately excluded from both image channels |
 
 Images and source files are untrusted input. The CLI performs local reads/writes only, with atomic replacement of output files. It makes no outbound requests during watermark operations. Respect Pillow's input-size protections and your deployment's file-size, memory and runtime limits. Embedding changes source formatting and inserts invisible document symbols: preserve original releases and license notices in your normal version-control workflow.
+
+## v0.3.0 local Studio and CI
+
+Studio binds to 127.0.0.1 and restricts Host/Origin, JSON bodies (16 MiB), image pixel counts (1,048,576), source bytes (256 KiB) and Markdown paragraphs (128). Requests operate in memory and do not execute uploaded Python. Image robustness transforms and the optional splice are deliberate demonstrations; TamperGuard still requires lossless storage. The prefilled secret is public. Source limits and same-origin checks reduce local input exposure; the service is intended for a single user's local demos.
+
+Public-key repository verification requires both the signature and exact artifact index, including copied binary files. Dual verification also checks HMAC and recoverable watermarks. Secret-only checks retain their provenance-after-edits semantics and do not certify exact release integrity. User-supplied exclusions intentionally reduce the checked scope. CI must obtain its trust key from a publisher-controlled channel independent of the release checkout. Private signing keys are never needed by the verifier. The issue seeder performs no network I/O by default; only explicit `--apply` invokes authenticated `gh` to create issues and missing labels.
