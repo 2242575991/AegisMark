@@ -93,6 +93,16 @@ aegismark repo-verify --input-dir release --secret-file private-key.txt
 
 JSON 报告同时给出 `verified_watermarks`、`modified_but_provenance_intact`、`unmarked_or_stripped`、`skipped_files` 与逐文件结果。重新排版、保留完整结构通道的去注释，以及 Markdown 30% 尾部截断可能改变文件哈希但仍保留认证溯源。`ast_matches_manifest` 单独说明当前 Python 语义结构是否与发行版一致。已知且未修改的短文档列入未标记和跳过计数；除此之外的缺失、剥离、标识不匹配或清单认证失败返回退出码 `1`，输入错误返回 `2`。
 
+## 本地双语 Web Studio（v0.3.0）
+
+```powershell
+aegismark studio --open-browser
+```
+
+打开 `http://127.0.0.1:8765`，右上角切换中文 / English。四个标签均有“一键加载演示样例”：图像页生成 512×512 原创样例、嵌入并模拟 JPEG Q=65，展示原图、水印图、20 倍残差、变换后图像与提取证据；篡改页完成保护、区域拼接与红色热图；Python/Markdown 页展示双通道或零宽 ECC 提取，Python 同时显示 AST 等价标记。也可上传自己的图片或 UTF-8 文本。
+
+HTTP 服务完全基于 Python 标准库，不增加 Flask/FastAPI 等 Web 依赖；媒体处理使用现有 SDK 依赖。支持 `--host 127.0.0.1 --port 8765`；主机仅允许本地回环，Ctrl+C 停止。上传内容与密钥仅在内存中处理，请求体上限 16 MiB、图片上限 1,048,576 像素、源码上限 256 KiB、文本至多 128 段。请求检查 Host/Origin，不开放跨域调用；错误统一返回 JSON。
+
 ## Ed25519 公开验证（v0.3.0）
 
 ```powershell

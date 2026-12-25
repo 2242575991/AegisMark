@@ -89,6 +89,16 @@ The default `provenance_manifest.json` records paths, before/after SHA-256 hashe
 
 JSON separates `verified_watermarks`, `modified_but_provenance_intact`, `unmarked_or_stripped`, `skipped_files` and per-file evidence. Reformatting, comment removal on complete literal channels, and Markdown 30% tail truncation can retain provenance while changing hashes. `ast_matches_manifest` independently records current AST equality with the release. Known unchanged short files count as both unmarked and skipped; other missing/stripped evidence, mismatched identifiers or manifest authentication failures return `1`. Invalid inputs return `2`.
 
+## Local bilingual Web Studio (v0.3.0)
+
+```powershell
+aegismark studio --open-browser
+```
+
+Open `http://127.0.0.1:8765` and toggle 中文 / English. Every tab has **Load Procedural Demo Fixture**. The image demo generates a 512×512 original fixture, embeds a watermark and extracts after JPEG Q=65; compare source, marked image, 20× residual and attacked preview with live evidence. The tamper demo protects, splices and localizes a region in red. Python/Markdown demos show source-channel recovery, with an AST-equivalence badge for Python. Upload your own PNG/JPEG or UTF-8 source too.
+
+The HTTP service uses only the Python standard library, with existing SDK media dependencies and no Flask/FastAPI. Configure `--host 127.0.0.1 --port 8765`; hosts are loopback-only. Ctrl+C stops the server. Files and keys stay in memory. Limits: 16 MiB request body, 1,048,576 image pixels, 256 KiB source, 128 text paragraphs. Host/Origin checks prevent cross-origin API calls. Errors return JSON.
+
 ## Ed25519 public verification (v0.3.0)
 
 ```powershell

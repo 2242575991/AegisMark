@@ -1,0 +1,312 @@
+"""Exercise real loopback HTTP routes, procedural demos and input limits."""
+
+from __future__ import annotations
+
+import base64
+import http.client
+import io
+import json
+import threading
+from collections.abc import Iterator
+from typing import Any
+
+import pytest
+from PIL import Image
+
+from aegismark import __version__
+from aegismark.cli import main
+from aegismark.web.studio import (
+    ATTACKS,
+    MAX_BODY_BYTES,
+    MAX_IMAGE_PIXELS,
+    create_server,
+)
+
+KEY = "studio-test-secret"
+BASE = {"secret": KEY, "owner": "梁子恒", "asset_id": "demo", "strength": 28}
+
+
+@pytest.fixture(scope="module")
+def studio_port() -> Iterator[int]:
+    with create_server(port=0) as server:
+        worker = threading.Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        try:
+            yield server.server_address[1]
+        finally:
+            server.shutdown()
+            worker.join(timeout=5)
+            assert not worker.is_alive()
+
+
+def request(
+    port: int,
+    method: str,
+    route: str,
+    data: dict[str, Any] | None = None,
+    headers: dict[str, str] | None = None,
+) -> tuple[int, Any]:
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
+    try:
+        body = json.dumps(data).encode("utf-8") if data is not None else None
+        connection.request(
+            method, route, body, headers or {"Content-Type": "application/json"}
+        )
+        response = connection.getresponse()
+        raw = response.read().decode("utf-8")
+        assert response.getheader("Cache-Control") == "no-store"
+        if response.getheader("Content-Type", "").startswith("text/html"):
+            return response.status, raw
+        return response.status, json.loads(raw)
+    finally:
+        connection.close()
+
+
+def decoded(encoded: str) -> Image.Image:
+    with Image.open(io.BytesIO(base64.b64decode(encoded))) as image:
+        assert image.format == "PNG"
+        return image.copy()
+
+
+def test_health_bilingual_page_and_http_errors(studio_port: int) -> None:
+    assert request(studio_port, "GET", "/api/health") == (
+        200,
+        {"status": "ok", "version": __version__},
+    )
+    status, html = request(studio_port, "GET", "/")
+    assert status == 200 and "AegisMark Studio" in html
+    for label in [
+        "中文",
+        "一键加载演示样例",
+        "Load Procedural Demo Fixture",
+        __version__,
+    ]:
+        assert label in html
+    assert 'data-tab="image"' in html and 'data-tab="tamper"' in html
+    assert 'data-tab="code"' in html and 'data-tab="text"' in html
+    assert "https://" not in html and "http://" not in html
+    assert request(studio_port, "GET", "/unknown")[0] == 404
+    assert request(studio_port, "PUT", "/api/health")[0] == 501
+
+
+def test_image_live_demo_embed_jpeg_and_blind_extraction(studio_port: int) -> None:
+    status, result = request(
+        studio_port, "POST", "/api/image/embed", {**BASE, "demo": True}
+    )
+    assert status == 200 and result["detected"] and result["authenticated"]
+    assert result["psnr_db"] > 35 and 0.8 < result["ssim"] <= 1
+    assert len(bytes.fromhex(result["watermark_payload_hex"])) == 21
+    assert result["payload_bytes"] == 21
+    for key in ["original_b64", "image_b64", "residual_b64"]:
+        assert decoded(result[key]).size == (512, 512)
+    status, extracted = request(
+        studio_port,
+        "POST",
+        "/api/image/extract",
+        {
+            **BASE,
+            "image_b64": result["image_b64"],
+            "attack": "jpeg_65",
+            "watermark_payload_hex": result["watermark_payload_hex"],
+        },
+    )
+    assert status == 200 and extracted["detected"] and extracted["authenticated"]
+    assert extracted["owner_id"] == result["owner_id"]
+    assert extracted["asset_id"] == result["asset_id"]
+    assert extracted["p_value"] < 1e-6 and 0 <= extracted["ber"] < 0.2
+    assert decoded(extracted["image_b64"]).size == (512, 512)
+    status, wrong = request(
+        studio_port,
+        "POST",
+        "/api/image/extract",
+        {
+            **BASE,
+            "secret": "wrong",
+            "image_b64": result["image_b64"],
+        },
+    )
+    assert status == 200 and not wrong["authenticated"] and wrong["ber"] is None
+
+
+@pytest.mark.parametrize("attack", ATTACKS)
+def test_all_simulated_image_transformations(studio_port: int, attack: str) -> None:
+    # Unmarked input is allowed for extraction and must not claim authentication.
+    status, result = request(
+        studio_port,
+        "POST",
+        "/api/image/extract",
+        {
+            **BASE,
+            "demo": True,
+            "attack": attack,
+        },
+    )
+    assert status == 200 and result["attack"] == attack
+    assert result["detected"] is False
+    image = decoded(result["image_b64"])
+    assert image.size[0] < 512 if attack == "crop_10" else image.size == (512, 512)
+
+
+def test_tamper_clean_protection_and_region_splice(studio_port: int) -> None:
+    status, protected = request(
+        studio_port,
+        "POST",
+        "/api/tamper/protect",
+        {
+            **BASE,
+            "demo": True,
+        },
+    )
+    assert status == 200 and protected["tampered_ratio"] == 0
+    assert protected["boxes"] == []
+    status, clean = request(
+        studio_port,
+        "POST",
+        "/api/tamper/detect",
+        {
+            **BASE,
+            "image_b64": protected["image_b64"],
+        },
+    )
+    assert status == 200 and not clean["tampered"]
+    status, result = request(
+        studio_port,
+        "POST",
+        "/api/tamper/detect",
+        {
+            **BASE,
+            "image_b64": protected["image_b64"],
+            "simulate_splice": True,
+        },
+    )
+    assert status == 200 and result["tampered"]
+    assert result["boxes"] == [[160, 160, 288, 288]]
+    assert result["tampered_ratio"] == 0.0625
+    assert decoded(result["mask_b64"]).getbbox() == (160, 160, 288, 288)
+    assert decoded(result["heatmap_b64"]).size == (512, 512)
+
+
+@pytest.mark.parametrize("mode", ["code", "text"])
+def test_source_demos_and_extraction(studio_port: int, mode: str) -> None:
+    status, marked = request(
+        studio_port,
+        "POST",
+        f"/api/{mode}/embed",
+        {
+            **BASE,
+            "demo": True,
+        },
+    )
+    assert status == 200 and marked["authenticated"]
+    assert marked["source"] != marked["original_source"]
+    if mode == "code":
+        assert marked["ast_equivalent"] and marked["structural_complete"]
+    status, evidence = request(
+        studio_port,
+        "POST",
+        f"/api/{mode}/extract",
+        {
+            **BASE,
+            "source": marked["source"],
+        },
+    )
+    assert status == 200 and evidence["detected"]
+    assert evidence["owner_id"] == marked["owner_id"]
+    status, wrong = request(
+        studio_port,
+        "POST",
+        f"/api/{mode}/extract",
+        {
+            **BASE,
+            "source": marked["source"],
+            "secret": "wrong",
+        },
+    )
+    assert status == 200 and not wrong["authenticated"]
+
+
+@pytest.mark.parametrize(
+    "route,data",
+    [
+        ("image/embed", {**BASE, "image_b64": "invalid"}),
+        ("image/embed", {**BASE, "demo": True, "strength": "invalid"}),
+        ("image/embed", {**BASE, "demo": True, "strength": True}),
+        ("image/extract", {**BASE, "demo": True, "attack": "unsupported"}),
+        ("code/embed", {**BASE, "source": "def broken(:"}),
+        ("text/embed", {**BASE, "source": ""}),
+        ("tamper/protect", {**BASE, "demo": True, "block_size": 1.5}),
+        ("text/embed", {**BASE, "source": "word\n\n" * 150}),
+    ],
+)
+def test_invalid_inputs_return_json(
+    studio_port: int, route: str, data: dict[str, Any]
+) -> None:
+    status, error = request(studio_port, "POST", "/api/" + route, data)
+    assert status == 400 and isinstance(error["error"], str)
+    assert KEY not in error["error"]
+
+
+def test_body_cap_rejected_before_reading_body(studio_port: int) -> None:
+    status, error = request(
+        studio_port,
+        "POST",
+        "/api/image/embed",
+        headers={
+            "Content-Length": str(MAX_BODY_BYTES + 1),
+            "Content-Type": "application/json",
+        },
+    )
+    assert status == 413 and "exceeds" in error["error"]
+
+
+def test_pixel_limit_and_same_origin(studio_port: int) -> None:
+    stream = io.BytesIO()
+    Image.new("RGB", (1025, 1024)).save(stream, format="PNG")
+    assert 1025 * 1024 > MAX_IMAGE_PIXELS
+    status, error = request(
+        studio_port,
+        "POST",
+        "/api/image/embed",
+        {
+            **BASE,
+            "image_b64": base64.b64encode(stream.getvalue()).decode("ascii"),
+        },
+    )
+    assert status == 400 and "pixels" in error["error"]
+    assert (
+        request(
+            studio_port,
+            "POST",
+            "/api/code/extract",
+            BASE,
+            {
+                "Content-Type": "application/json",
+                "Origin": "https://example.org",
+            },
+        )[0]
+        == 403
+    )
+    assert request(studio_port, "GET", "/", headers={"Host": "example.org"})[0] == 403
+    assert (
+        request(
+            studio_port,
+            "POST",
+            "/api/code/extract",
+            BASE,
+            {
+                "Content-Type": "text/plain",
+            },
+        )[0]
+        == 415
+    )
+
+
+def test_studio_cli_without_secret(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen = []
+    monkeypatch.setattr(
+        "aegismark.web.studio.serve_studio", lambda *args: seen.append(args)
+    )
+    assert main(["studio", "--port", "0", "--open-browser"]) == 0
+    assert seen == [("127.0.0.1", 0, True)]
+    with pytest.raises(ValueError, match="127.0.0.1"):
+        create_server("0.0.0.0", 0)

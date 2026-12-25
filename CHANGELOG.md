@@ -6,6 +6,8 @@
   exact artifact SHA-256, full public-key pinning, and atomic PEM key generation.
 - Sign repository manifests with complete artifact indexes for public-only or
   dual verification, while preserving secret-only provenance recovery semantics.
+- Add `aegismark studio`: loopback-only bilingual UI, four one-click procedural
+  demos, live image/residual/tamper previews, AST badges and bounded JSON APIs.
 - Update academic authorship metadata and the citation/package version.
 
 ## v0.2.0 — 2026-12-25

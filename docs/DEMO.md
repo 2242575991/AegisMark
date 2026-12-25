@@ -74,3 +74,18 @@ aegismark repo-verify --input-dir demo_signed_release --public-key ed25519_publi
 ```
 
 For dual verification, append `--secret demo-repository-key` to the last command. Public verification rejects changed binary assets too. The two output directories must be fresh; key generation intentionally rejects existing PEM destinations. Keep the signing private key separate from release artifacts. Judges can receive only the public PEM through an authenticated channel.
+
+## One-command Studio / 一键交互演示
+
+```powershell
+aegismark studio --open-browser
+```
+
+Visit `http://127.0.0.1:8765`. Click “一键加载演示样例 / Load Procedural Demo Fixture” in each tab:
+
+1. Image: a 512×512 procedural harbor is marked, transformed with JPEG Q=65 and blindly extracted. Compare original, marked, 20× residual and attacked preview; inspect PSNR, SSIM, owner/asset IDs, pilot p and raw BER.
+2. Tamper: protect the same fixture, splice the aligned rectangle `[160,160,288,288]`, and inspect the red heatmap, mask, boxes and area ratio 0.0625. Uncheck simulated splice to verify the clean protected image.
+3. Python: generate 400 string literals, embed both channels and extract. The AST-equivalence badge records the embedding check. The displayed output is copyable and never executed.
+4. Markdown: generate technical paragraphs, embed zero-width ECC frames and extract; inspect the authenticated identifiers.
+
+Switch languages in the header. Real uploads use the same live SDK routes. The prefilled secret is intentionally public. The local service stores neither keys nor uploads on disk; close it with Ctrl+C. `--port 0` selects an ephemeral port and prints its URL as JSON. The UI uses existing scientific dependencies and adds no web framework or browser asset downloads.

@@ -137,11 +137,20 @@ def _parser() -> argparse.ArgumentParser:
         else:
             sub.add_argument("--public-key", type=Path)
             sub.add_argument("--receipt", type=Path, required=True)
+    studio = commands.add_parser("studio", help="open the local bilingual Web Studio")
+    studio.add_argument("--host", default="127.0.0.1")
+    studio.add_argument("--port", type=int, default=8765)
+    studio.add_argument("--open-browser", action="store_true")
     return parser
 
 
 def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     command = args.command
+    if command == "studio":
+        from aegismark.web.studio import serve_studio
+
+        serve_studio(args.host, args.port, args.open_browser)
+        return {"status": "stopped"}, 0
     if command == "benchmark":
         from aegismark.benchmark.runner import run_benchmark
 

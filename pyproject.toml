@@ -30,7 +30,7 @@ aegismark = "aegismark.cli:main"
 include = ["aegismark*"]
 
 [tool.setuptools.package-data]
-aegismark = ["py.typed"]
+aegismark = ["py.typed", "web/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
