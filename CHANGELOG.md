@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.4.0 — 2026-12-25
+
+- Add optional geometric orientation (`90°` / `180°` / `270°`), horizontal flip,
+  and bounded small-angle (`-3°…+3°`) rotation recovery to `BlindWatermarker.extract`,
+  `aegismark image-extract --allow-rotation`, and Web Studio `/api/image/extract`,
+  recording `recovered_transform` and multiplying the full planned candidate
+  hypothesis count into exact Bonferroni pilot `p_value` control.
+- Add `aegismark/image/batch_media.py` and CLI subcommands `image-batch-embed`
+  and `image-batch-verify` for recursive PNG/JPEG/WebP blind watermarking into
+  lossless PNG media releases, recording per-asset PSNR/SSIM and SHA-256 digests
+  with HMAC-SHA256 and optional `Ed25519` manifest signing (`media_batch`).
+- Add forensic batch media auditing distinguishing exact signed releases,
+  rotated or lossy-recompressed watermark survivors, and unmarked/forged assets.
+- Regenerate benchmark reports and offline visual audit dashboard for v0.4.0 and
+  expand integration tests in `tests/test_rotation_and_batch_media.py`.
+
 ## v0.3.0 — 2026-12-25
 
 - Add domain-separated Ed25519 receipts binding recovered watermark payloads to

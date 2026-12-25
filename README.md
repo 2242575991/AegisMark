@@ -5,7 +5,7 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 
 [English](README_EN.md) · [算法说明](docs/ALGORITHMS.md) · [实测报告](examples/benchmark_report.md) · [协作路线](docs/COLLABORATION_PLAYBOOK.md)
 
-**给图像、Python 源码和技术 Markdown 嵌入可验证的发布者标识，并为无损图像提供块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.3.0，适合研究、教学和受控部署验证。
+**给图像、Python 源码和技术 Markdown 嵌入可验证的发布者标识，并为无损图像提供块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.4.0，适合研究、教学和受控部署验证。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
@@ -22,6 +22,7 @@ Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开�
 | Markdown | 四种零宽字符编码；ECC 帧跨词边界分散；段落独立冗余 | 留存完整帧即可提取；删除零宽字符会去除水印 |
 | 离线审计 | 单文件 HTML、Base64 PNG、内联 SVG、筛选与排序 | 全部数据来自实时测量，无外部资源 |
 | 仓库溯源 | Python/Markdown 批量嵌入、AST 检查与认证清单 | 分开报告哈希完整性与编辑后溯源留存 |
+| 媒体批溯源 | PNG/JPEG/WebP 目录递归盲水印、PSNR/SSIM 记录与 Ed25519 清单 | 区分原样无损资产、旋转/重压缩幸存者与未标记/伪造图像 |
 | 基准 | 12 种图像变换 × 3 幅原创程序生成图；代码/文本变换、负对照、定位实验 | JSON、CSV、Markdown 和实际样例一起生成，保留失败项 |
 
 ## 安装
@@ -51,7 +52,7 @@ Linux/macOS 使用 `python -m venv .venv`、`source .venv/bin/activate`、`pytho
 
 ```powershell
 aegismark image-embed --input in.png --output out.png --secret KEY --owner "SEU-CyberSec"
-aegismark image-extract --input out.png --secret KEY
+aegismark image-extract --input out.png --secret KEY --allow-rotation
 
 aegismark tamper-protect --input in.png --output protected.png --secret KEY
 aegismark tamper-detect --input tampered.png --secret KEY --heatmap heatmap.png --mask mask.png
@@ -66,11 +67,21 @@ aegismark benchmark --output-dir examples/benchmark_results --report examples/be
 
 输出为 JSON。退出码 `0` 表示操作成功/验证通过，`1` 表示未检测到认证水印或发现篡改，`2` 表示输入/参数错误。图像输出统一为无损 `.png`；输入支持 JPEG、PNG、RGB、RGBA、L、LA，保留尺寸与 alpha。文本/代码 CLI 使用 UTF-8。
 
-图像默认 `--strength 28`，嵌入/提取必须一致。任意非整倍数尺寸会使用完整 16×16 像素块并保留边缘。最少需要 432 个系数载体，例如 176×176；建议 ≥512×512 以获得足够冗余。裁剪提取默认尝试邻近标准画布的中心/边缘注册。未知的非标准原始尺寸可提供 `--reference-size WIDTH HEIGHT`，仅包含尺寸，不包含原图像素。旋转或任意几何变换不保证恢复。
+图像默认 `--strength 28`，嵌入/提取必须一致。任意非整倍数尺寸会使用完整 16×16 像素块并保留边缘。最少需要 432 个系数载体，例如 176×176；建议 ≥512×512 以获得足够冗余。裁剪提取默认尝试邻近标准画布的中心/边缘注册。未知的非标准原始尺寸可提供 `--reference-size WIDTH HEIGHT`，仅包含尺寸，不包含原图像素。开启 `--allow-rotation`（或 SDK `allow_rotation=True`）后，提取器在正交 `90°/180°/270°`、水平翻转与有界小角度（默认 `±1°/±2°/±3°`）逆变换空间上联合搜索 96 位导频与 MAC，将全部计划假设总数严格乘入 Bonferroni 校正（维持 `p < 10⁻⁶` 误报上界），并在证据中记录 `recovered_transform`；任意无界透视或未知重采样仍不保证恢复。
 
 `tamper-protect` 与鲁棒图像水印是两个独立配置。篡改通道默认 `--block-size 32 --tolerance 1`，提取时使用同样参数；所有边缘均由平衡分块覆盖。JPEG 重压缩可能让大部分块失效，不能用于该通道的无损认证流程。
 
-## 离线可视化审计（v0.3.0）
+## 批量媒体目录溯源与审计（v0.4.0）
+
+```powershell
+aegismark image-batch-embed --input-dir raw_media --output-dir signed_media --secret-file private-key.txt --owner "SEU-CyberSec" --signing-key ed25519_private.pem
+aegismark image-batch-verify --input-dir signed_media --public-key ed25519_public.pem
+aegismark image-batch-verify --input-dir suspect_media --secret-file private-key.txt --allow-rotation
+```
+
+`image-batch-embed` 递归扫描目录中的 `.png` / `.jpg` / `.jpeg` / `.webp` 图像，输出无损 `.png` 并生成 `media_provenance_manifest.json`（可用 `--manifest` 自定义路径），逐资产记录 `psnr_db`、`ssim`、嵌入前后 `SHA-256` 及认证载荷，支持 HMAC-SHA256 与可选 `Ed25519` 签名。小于最小载体容量的图标自动以 `skipped_small` 记录。`image-batch-verify` 支持仅公钥的精确哈希放行校验、共享密钥盲水印审计或双重校验，分开统计原样验证、旋转/有损重压缩幸存资产（`rotated_or_recompressed_survivors`）与未标记/伪造文件（`unmarked_or_forged`）。
+
+## 离线可视化审计（v0.4.0）
 
 ```powershell
 aegismark html-report --output examples/visual_audit_dashboard.html --secret "aegismark-benchmark-demo-key" --owner "SEU-CyberSec" --strength 28
@@ -80,7 +91,7 @@ aegismark html-report --output examples/visual_audit_dashboard.html --secret "ae
 
 支持 `--secret-file` 或 `AEGISMARK_SECRET`；密钥不写入报告。PSNR/SSIM 在原始 512×512 图像上测量，裁剪改变尺寸的攻击质量显示为 `n/a`，原样变换 PSNR 显示为 `∞`。页内可下载完整运行 JSON。不同密钥的实测数值可能有所变化；本节演示密钥与默认 benchmark 的公开密钥不同。
 
-## 仓库批量溯源（v0.3.0）
+## 仓库批量溯源（v0.4.0）
 
 ```powershell
 aegismark repo-embed --input-dir src --output-dir release --secret-file private-key.txt --owner "SEU-CyberSec" --asset-prefix "release-v0.3" --exclude "docs/drafts/**"
@@ -93,7 +104,7 @@ aegismark repo-verify --input-dir release --secret-file private-key.txt
 
 JSON 报告同时给出 `verified_watermarks`、`modified_but_provenance_intact`、`unmarked_or_stripped`、`skipped_files` 与逐文件结果。重新排版、保留完整结构通道的去注释，以及 Markdown 30% 尾部截断可能改变文件哈希但仍保留认证溯源。`ast_matches_manifest` 单独说明当前 Python 语义结构是否与发行版一致。已知且未修改的短文档列入未标记和跳过计数；除此之外的缺失、剥离、标识不匹配或清单认证失败返回退出码 `1`，输入错误返回 `2`。
 
-## 本地双语 Web Studio（v0.3.0）
+## 本地双语 Web Studio（v0.4.0）
 
 ```powershell
 aegismark studio --open-browser
@@ -103,7 +114,7 @@ aegismark studio --open-browser
 
 HTTP 服务完全基于 Python 标准库，不增加 Flask/FastAPI 等 Web 依赖；媒体处理使用现有 SDK 依赖。支持 `--host 127.0.0.1 --port 8765`；主机仅允许本地回环，Ctrl+C 停止。上传内容与密钥仅在内存中处理，请求体上限 16 MiB、图片上限 1,048,576 像素、源码上限 256 KiB、文本至多 128 段。请求检查 Host/Origin，不开放跨域调用；错误统一返回 JSON。
 
-## Ed25519 公开验证（v0.3.0）
+## Ed25519 公开验证（v0.4.0）
 
 ```powershell
 aegismark keygen --private-key ed25519_private.pem --public-key ed25519_public.pem
@@ -117,7 +128,7 @@ aegismark repo-verify --input-dir signed_release --public-key ed25519_public.pem
 
 可信公钥应由独立渠道分发。省略回执的 `--public-key` 仅检验内嵌公钥下的签名一致性，返回 `key_trusted: false`；8 位十六进制指纹只是查找提示，实际匹配完整公钥。时间戳是发布者声明的水印时间，不是可信时间证明。私钥保持本地；`keygen` 原子写入各 PEM 文件并拒绝覆盖已有密钥。
 
-## 即插即用 CI 与协作（v0.3.0）
+## 即插即用 CI 与协作（v0.4.0）
 
 仓库根目录的 [action.yml](action.yml) 提供 **AegisMark Provenance Verify** 复合 Action，支持可信公钥公开校验、共享密钥检查或双重验证。[.pre-commit-hooks.yaml](.pre-commit-hooks.yaml) 提供 `aegismark-repo-verify`，可在提交/推送前执行。完整配置、可信公钥分发和发布后的引用方式见 [CI 指南](docs/CI.md)。
 

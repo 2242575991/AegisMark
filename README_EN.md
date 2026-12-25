@@ -4,7 +4,7 @@
 
 [中文](README.md) · [Algorithms](docs/ALGORITHMS.md) · [Measured benchmark](examples/benchmark_report.md) · [Collaboration](docs/COLLABORATION_PLAYBOOK.md)
 
-**Authenticated provenance for images, Python source and technical Markdown, with a separate lossless image tamper-localization channel.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.3.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, Python source and technical Markdown, with a separate lossless image tamper-localization channel.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.4.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
@@ -21,6 +21,7 @@ Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU 
 | Markdown | ECC frames using four zero-width Unicode symbols at word boundaries | Paragraph redundancy and at least three frames; one complete frame must survive |
 | Visual audit | Self-contained HTML, PNG data URIs, inline SVG and controls | Live measurements; works offline |
 | Repository | Batch Python/Markdown provenance, AST checks, authenticated release manifest | Distinguishes content integrity from provenance survival |
+| Media batch | Recursive PNG/JPEG/WebP blind watermarking, PSNR/SSIM ledger, Ed25519 manifest | Separates untouched PNGs, rotated/recompressed survivors and unmarked/forged files |
 | Benchmark | Three original procedural fixtures × twelve transformations, source cases and controls | JSON, CSV, Markdown and actual example artifacts; failures remain visible |
 
 ## Installation
@@ -50,7 +51,7 @@ On Linux/macOS: `python -m venv .venv`, `source .venv/bin/activate`, then `pytho
 
 ```powershell
 aegismark image-embed --input in.png --output out.png --secret KEY --owner "SEU-CyberSec"
-aegismark image-extract --input out.png --secret KEY
+aegismark image-extract --input out.png --secret KEY --allow-rotation
 aegismark tamper-protect --input in.png --output protected.png --secret KEY
 aegismark tamper-detect --input tampered.png --secret KEY --heatmap heatmap.png --mask mask.png
 aegismark code-embed --input module.py --output module_marked.py --secret KEY --owner "SEU-CyberSec"
@@ -62,11 +63,21 @@ aegismark benchmark --output-dir examples/benchmark_results --report examples/be
 
 Commands emit JSON. Exit status: `0` success/verified, `1` absent provenance or detected tampering, `2` invalid input. Image output must use lossless `.png`; inputs accept JPEG/PNG, RGB/RGBA/grayscale L/LA. Alpha and dimensions are preserved. The text/code CLI reads UTF-8.
 
-The image profile defaults to `--strength 28`; extraction must use the same value. Complete 16×16 pixel blocks carry the watermark; leftover edges remain unchanged. Capacity requires ≥432 slots, for example 176×176, while ≥512×512 is recommended for redundancy. Extraction can register center/edge crops against nearby standard canvas sizes. For nonstandard original dimensions use `--reference-size WIDTH HEIGHT`: this reveals dimensions, not original pixels. Arbitrary rotations, offsets and resampling are outside the guaranteed profile.
+The image profile defaults to `--strength 28`; extraction must use the same value. Complete 16×16 pixel blocks carry the watermark; leftover edges remain unchanged. Capacity requires ≥432 slots, for example 176×176, while ≥512×512 is recommended for redundancy. Extraction can register center/edge crops against nearby standard canvas sizes. For nonstandard original dimensions use `--reference-size WIDTH HEIGHT`: this reveals dimensions, not original pixels. Passing `--allow-rotation` (or `allow_rotation=True` in the SDK and Studio `/api/image/extract`) searches orthogonal `90°/180°/270°` orientations, horizontal flips and bounded small angles (`±1°/±2°/±3°` by default), strictly multiplying the total planned hypothesis count into the Bonferroni `p_value` bound (`< 10⁻⁶`) and recording `recovered_transform`; unbounded perspective warps and unknown resampling remain outside the guaranteed profile.
 
 TamperGuard is independent of the robust image channel. The default `--block-size 32 --tolerance 1` must match at protection and verification. Balanced blocks cover all edge pixels. JPEG recompression can invalidate most packets. Feature tolerance permits small mean changes and may miss edits preserving coarse features.
 
-## Offline visual audit (v0.3.0)
+## Batch media directory provenance (v0.4.0)
+
+```powershell
+aegismark image-batch-embed --input-dir raw_media --output-dir signed_media --secret-file private-key.txt --owner "SEU-CyberSec" --signing-key ed25519_private.pem
+aegismark image-batch-verify --input-dir signed_media --public-key ed25519_public.pem
+aegismark image-batch-verify --input-dir suspect_media --secret-file private-key.txt --allow-rotation
+```
+
+`image-batch-embed` recursively embeds blind watermarks into eligible `.png` / `.jpg` / `.jpeg` / `.webp` images, writes lossless `.png` outputs and records per-asset `psnr_db`, `ssim`, and before/after `SHA-256` digests in `media_provenance_manifest.json` (customizable via `--manifest`), authenticated with domain-separated HMAC-SHA256 and optional `Ed25519` signing. Undersized icons are preserved as `skipped_small`. `image-batch-verify` supports public-key-only exact release checks, secret-key blind provenance audits, or dual verification, reporting untouched assets, `rotated_or_recompressed_survivors`, and `unmarked_or_forged` files.
+
+## Offline visual audit (v0.4.0)
 
 ```powershell
 aegismark html-report --output examples/visual_audit_dashboard.html --secret "aegismark-benchmark-demo-key" --owner "SEU-CyberSec" --strength 28
@@ -76,7 +87,7 @@ Open the [single-file dashboard](examples/visual_audit_dashboard.html) offline f
 
 Use `--secret-file` or `AEGISMARK_SECRET` for normal keys; the secret is never serialized. Quality metrics use full 512×512 images. Geometry-changing crop PSNR/SSIM are `n/a`; identity PSNR is `∞`. Download the complete run JSON from the page. Key-dependent measurements can differ; the dashboard demo key differs from the default benchmark's public key.
 
-## Repository provenance (v0.3.0)
+## Repository provenance (v0.4.0)
 
 ```powershell
 aegismark repo-embed --input-dir src --output-dir release --secret-file private-key.txt --owner "SEU-CyberSec" --asset-prefix "release-v0.3" --exclude "docs/drafts/**"
@@ -89,7 +100,7 @@ The default `provenance_manifest.json` records paths, before/after SHA-256 hashe
 
 JSON separates `verified_watermarks`, `modified_but_provenance_intact`, `unmarked_or_stripped`, `skipped_files` and per-file evidence. Reformatting, comment removal on complete literal channels, and Markdown 30% tail truncation can retain provenance while changing hashes. `ast_matches_manifest` independently records current AST equality with the release. Known unchanged short files count as both unmarked and skipped; other missing/stripped evidence, mismatched identifiers or manifest authentication failures return `1`. Invalid inputs return `2`.
 
-## Local bilingual Web Studio (v0.3.0)
+## Local bilingual Web Studio (v0.4.0)
 
 ```powershell
 aegismark studio --open-browser
@@ -99,7 +110,7 @@ Open `http://127.0.0.1:8765` and toggle 中文 / English. Every tab has **Load P
 
 The HTTP service uses only the Python standard library, with existing SDK media dependencies and no Flask/FastAPI. Configure `--host 127.0.0.1 --port 8765`; hosts are loopback-only. Ctrl+C stops the server. Files and keys stay in memory. Limits: 16 MiB request body, 1,048,576 image pixels, 256 KiB source, 128 text paragraphs. Host/Origin checks prevent cross-origin API calls. Errors return JSON.
 
-## Ed25519 public verification (v0.3.0)
+## Ed25519 public verification (v0.4.0)
 
 ```powershell
 aegismark keygen --private-key ed25519_private.pem --public-key ed25519_public.pem
@@ -113,7 +124,7 @@ Receipts recover the actual 21-byte watermark and sign its binding to the exact 
 
 Distribute trusted public keys independently. Omitting receipt `--public-key` checks consistency with its embedded key and reports `key_trusted: false`. The eight-hex fingerprint is a lookup hint; verification pins the complete key. Timestamps are issuer-declared watermark times, not trusted timestamps. Keep the private key local. Key generation atomically writes each PEM and refuses to overwrite existing keys.
 
-## Reusable CI and collaboration (v0.3.0)
+## Reusable CI and collaboration (v0.4.0)
 
 The root [action.yml](action.yml) provides **AegisMark Provenance Verify**, a composite GitHub Action for pinned public-key, symmetric or dual checks. [.pre-commit-hooks.yaml](.pre-commit-hooks.yaml) exposes `aegismark-repo-verify` for commit/push checks. See the [CI guide](docs/CI.md) for complete configuration, independent key distribution and remote references after publication.
 

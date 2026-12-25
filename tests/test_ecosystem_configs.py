@@ -102,7 +102,7 @@ def test_action_runs_cli_with_safe_argument_passing(
 
 def test_citation_release_and_authors() -> None:
     citation = yaml.safe_load((ROOT / "CITATION.cff").read_text(encoding="utf-8"))
-    assert citation["version"] == __version__ == "0.3.0"
+    assert citation["version"] == __version__ == "0.4.0"
     assert citation["authors"][0]["family-names"] == "Liang"
     authors = (ROOT / "AUTHORS.md").read_text(encoding="utf-8")
     assert "coding-agent assistance" not in authors

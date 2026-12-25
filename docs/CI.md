@@ -1,8 +1,8 @@
-# Reusable provenance checks / 可复用溯源检查（v0.3.0）
+# Reusable provenance checks / 可复用溯源检查（v0.4.0）
 
 ## GitHub Action
 
-The root `action.yml` is a composite action, following the [GitHub composite-action format](https://docs.github.com/en/actions/tutorials/create-actions/create-a-composite-action). Publish this repository and its `v0.3.0` tag before using the remote reference below; replace `YOUR_ORG/track1-aegismark` with the real location. These examples do not imply an existing remote release or a completed hosted CI run.
+The root `action.yml` is a composite action, following the [GitHub composite-action format](https://docs.github.com/en/actions/tutorials/create-actions/create-a-composite-action). Publish this repository and its `v0.4.0` tag before using the remote reference below; replace `YOUR_ORG/track1-aegismark` with the real location. These examples do not imply an existing remote release or a completed hosted CI run.
 
 First create a signed release with `repo-embed --signing-key`. Store the full trusted public PEM as a repository/organization Actions variable named `AEGISMARK_PUBLIC_KEY_PEM`, controlled by the publisher. This keeps the trust key independent of the release being checked. The symmetric secret and signing private key are unnecessary for public verification.
 
@@ -29,7 +29,7 @@ jobs:
           key = Path(os.environ["RUNNER_TEMP"]) / "aegismark-public.pem"
           key.write_text(os.environ["TRUSTED_PUBLIC_KEY"], encoding="utf-8", newline="\n")
           PY
-      - uses: YOUR_ORG/track1-aegismark@v0.3.0
+      - uses: YOUR_ORG/track1-aegismark@v0.4.0
         with:
           input-dir: release
           public-key: ${{ runner.temp }}/aegismark-public.pem
@@ -56,7 +56,7 @@ After publication, add this to the downstream release repository's `.pre-commit-
 ```yaml
 repos:
   - repo: https://github.com/YOUR_ORG/track1-aegismark
-    rev: v0.3.0
+    rev: v0.4.0
     hooks:
       - id: aegismark-repo-verify
         args: [--public-key, /absolute/path/to/trusted-public.pem]

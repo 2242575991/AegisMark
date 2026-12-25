@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "package_version": "0.3.0",
-  "generated_utc": "2026-12-25T02:56:31.299796+00:00",
+  "package_version": "0.4.0",
+  "generated_utc": "2026-12-25T03:37:33.197849+00:00",
   "environment": {
     "python": "3.11.7",
     "os": "Windows",
@@ -70,7 +70,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": true,
       "attack_ssim": 1.0,
-      "extraction_ms": 9.014399998704903,
+      "extraction_ms": 9.403399992152117,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -93,6 +93,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -105,7 +106,7 @@
       "attack_psnr_db": 41.6867259240976,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9887766074046238,
-      "extraction_ms": 8.547600009478629,
+      "extraction_ms": 8.883000002242625,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -128,6 +129,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -140,7 +142,7 @@
       "attack_psnr_db": 39.55743599983983,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9822138674024393,
-      "extraction_ms": 8.684400003403425,
+      "extraction_ms": 8.761300006881356,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -163,6 +165,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -175,7 +178,7 @@
       "attack_psnr_db": 38.670880478916125,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.97656645923849,
-      "extraction_ms": 8.636600003228523,
+      "extraction_ms": 8.788299994193949,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -198,6 +201,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -210,7 +214,7 @@
       "attack_psnr_db": 38.54838635180582,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.949022476539549,
-      "extraction_ms": 8.693499999935739,
+      "extraction_ms": 8.81919999665115,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -233,6 +237,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -245,7 +250,7 @@
       "attack_psnr_db": 32.558978164185696,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.8262369375779761,
-      "extraction_ms": 9.38529999984894,
+      "extraction_ms": 8.937800012063235,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -268,6 +273,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -280,7 +286,7 @@
       "attack_psnr_db": 47.616088870421216,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9886807056490345,
-      "extraction_ms": 8.998300007078797,
+      "extraction_ms": 9.016199997859076,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -303,6 +309,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -315,7 +322,7 @@
       "attack_psnr_db": 43.119929547912506,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9910235284955864,
-      "extraction_ms": 8.70079999731388,
+      "extraction_ms": 9.09249999676831,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -338,6 +345,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -350,7 +358,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": false,
       "attack_ssim": null,
-      "extraction_ms": 621.967200000654,
+      "extraction_ms": 500.4186000005575,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -373,6 +381,7 @@
         13,
         13
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -385,7 +394,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": false,
       "attack_ssim": null,
-      "extraction_ms": 116.71729999943636,
+      "extraction_ms": 76.803200005088,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -408,6 +417,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -420,7 +430,7 @@
       "attack_psnr_db": 25.084663600612693,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9944887529422021,
-      "extraction_ms": 12.255800000275485,
+      "extraction_ms": 9.332399989943951,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -443,6 +453,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -455,7 +466,7 @@
       "attack_psnr_db": 36.399410460017535,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9982336566105822,
-      "extraction_ms": 10.514199995668605,
+      "extraction_ms": 8.904000002075918,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -478,6 +489,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -490,7 +502,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": true,
       "attack_ssim": 1.0,
-      "extraction_ms": 9.187400006339885,
+      "extraction_ms": 9.646999998949468,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -513,6 +525,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -525,7 +538,7 @@
       "attack_psnr_db": 37.47978221132633,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9863903021726937,
-      "extraction_ms": 12.54089998838026,
+      "extraction_ms": 9.343599987914786,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -548,6 +561,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -560,7 +574,7 @@
       "attack_psnr_db": 35.12666736570557,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9683395747656318,
-      "extraction_ms": 11.547500005690381,
+      "extraction_ms": 9.367499995278195,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -583,6 +597,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -595,7 +610,7 @@
       "attack_psnr_db": 34.0423929086641,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9544537672844592,
-      "extraction_ms": 11.705900004017167,
+      "extraction_ms": 9.100499999476597,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -618,6 +633,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -630,7 +646,7 @@
       "attack_psnr_db": 38.54838635180582,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9892291841335604,
-      "extraction_ms": 11.33049999771174,
+      "extraction_ms": 8.897100007743575,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -653,6 +669,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -665,7 +682,7 @@
       "attack_psnr_db": 32.55894525043279,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9588064379588951,
-      "extraction_ms": 12.165199994342402,
+      "extraction_ms": 8.845499993185513,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -688,6 +705,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -700,7 +718,7 @@
       "attack_psnr_db": 34.09867881732878,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9249293234003613,
-      "extraction_ms": 12.753499991958961,
+      "extraction_ms": 9.17400000616908,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -723,6 +741,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -735,7 +754,7 @@
       "attack_psnr_db": 46.36993519706627,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9963529305658196,
-      "extraction_ms": 11.723500007065013,
+      "extraction_ms": 8.702799997990951,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -758,6 +777,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -770,7 +790,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": false,
       "attack_ssim": null,
-      "extraction_ms": 456.25740000105,
+      "extraction_ms": 342.43390000483487,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -793,6 +813,7 @@
         13,
         13
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -805,7 +826,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": false,
       "attack_ssim": null,
-      "extraction_ms": 53.7458000035258,
+      "extraction_ms": 39.42870000901166,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -828,6 +849,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -840,7 +862,7 @@
       "attack_psnr_db": 26.723001357977108,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9918634593676285,
-      "extraction_ms": 11.887799992109649,
+      "extraction_ms": 8.639400009997189,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -863,6 +885,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -875,7 +898,7 @@
       "attack_psnr_db": 40.54950542914217,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.996009931161824,
-      "extraction_ms": 12.115699995774776,
+      "extraction_ms": 8.97340000665281,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -898,6 +921,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -910,7 +934,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": true,
       "attack_ssim": 0.9999999999999944,
-      "extraction_ms": 9.364699988509528,
+      "extraction_ms": 9.393899992574006,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -933,6 +957,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -945,7 +970,7 @@
       "attack_psnr_db": 39.59837979721018,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9871683997469127,
-      "extraction_ms": 12.027799995848909,
+      "extraction_ms": 8.681299994350411,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -968,6 +993,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -980,7 +1006,7 @@
       "attack_psnr_db": 36.17869943633198,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9755135104896464,
-      "extraction_ms": 11.018899996997789,
+      "extraction_ms": 8.745300001464784,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1003,6 +1029,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -1015,7 +1042,7 @@
       "attack_psnr_db": 34.868082042810265,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9692546993444879,
-      "extraction_ms": 11.949400010053068,
+      "extraction_ms": 9.153900013188832,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1038,6 +1065,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -1050,7 +1078,7 @@
       "attack_psnr_db": 38.54838635180582,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9551115967812099,
-      "extraction_ms": 12.439400001312606,
+      "extraction_ms": 9.363300006953068,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1073,6 +1101,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -1085,7 +1114,7 @@
       "attack_psnr_db": 32.5599290966302,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.8477218652492975,
-      "extraction_ms": 11.443600000347942,
+      "extraction_ms": 8.805300007225014,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1108,6 +1137,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -1120,7 +1150,7 @@
       "attack_psnr_db": 28.63635872621652,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9484241137477953,
-      "extraction_ms": 12.604499992448837,
+      "extraction_ms": 8.961200001067482,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1143,6 +1173,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -1155,7 +1186,7 @@
       "attack_psnr_db": 31.855374321647723,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9674885098863654,
-      "extraction_ms": 11.992699990514666,
+      "extraction_ms": 8.842499999445863,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1178,6 +1209,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -1190,7 +1222,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": false,
       "attack_ssim": null,
-      "extraction_ms": 447.50089998706244,
+      "extraction_ms": 336.2724999897182,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1213,6 +1245,7 @@
         13,
         13
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -1225,7 +1258,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": false,
       "attack_ssim": null,
-      "extraction_ms": 50.398799998220056,
+      "extraction_ms": 36.26870000152849,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1248,6 +1281,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -1260,7 +1294,7 @@
       "attack_psnr_db": 22.88980940097479,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9937850170966468,
-      "extraction_ms": 11.997499997960404,
+      "extraction_ms": 8.740699995541945,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1283,6 +1317,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     },
     {
@@ -1295,7 +1330,7 @@
       "attack_psnr_db": 33.21512857226825,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.997668859873285,
-      "extraction_ms": 11.609499997575767,
+      "extraction_ms": 8.427900000242516,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1318,6 +1353,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": ""
     }
   ],
@@ -1490,6 +1526,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": "payload authentication failed"
     },
     {
@@ -1512,6 +1549,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": "SEC-DED detected an uncorrectable two-bit error"
     },
     {
@@ -1534,6 +1572,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": "SEC-DED detected an uncorrectable two-bit error"
     },
     {
@@ -1556,6 +1595,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": "SEC-DED detected an uncorrectable two-bit error"
     },
     {
@@ -1578,6 +1618,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": "payload authentication failed"
     },
     {
@@ -1600,6 +1641,7 @@
         0,
         0
       ],
+      "recovered_transform": "identity",
       "reason": "SEC-DED detected an uncorrectable two-bit error"
     }
   ],
@@ -1619,6 +1661,6 @@
     "mask_iou": 1.0,
     "false_positive_pixels": 0,
     "clean_invalid_blocks": 0,
-    "protection_psnr_db": 58.00267242113514
+    "protection_psnr_db": 58.02018713542882
   }
 }

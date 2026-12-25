@@ -76,7 +76,7 @@ def test_verified_author_metadata_and_release_version() -> None:
         ):
             assert value in text, (name, value)
         assert "garbled" not in text and "pending author confirmation" not in text
-    assert __version__ == "0.3.0"
+    assert __version__ == "0.4.0"
     assert 'version = "' + __version__ + '"' in (ROOT / "pyproject.toml").read_text(
         encoding="utf-8"
     )

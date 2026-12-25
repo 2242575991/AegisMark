@@ -28,7 +28,7 @@ def cli(
 
 
 def test_version_and_help() -> None:
-    assert "0.3.0" in cli("--version").stdout
+    assert "0.4.0" in cli("--version").stdout
     assert "image-embed" in cli("--help").stdout
 
 
