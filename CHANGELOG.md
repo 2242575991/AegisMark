@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.4.1 — 2026-12-25
+
+- Add official package `[project.urls]` (`Homepage`, `LiveDemo`, `Repository`,
+  `Issues`, `Changelog`) in `pyproject.toml` and `repository-code` / `url`
+  citation fields in `CITATION.cff` for `https://github.com/2242575991/AegisMark`
+  and `https://2242575991.github.io/AegisMark/`.
+- Upgrade `README.md` and `README_EN.md` with live GitHub Actions CI, Release,
+  Apache-2.0, Python `3.10 | 3.11 | 3.12` and Visual Audit Portal badges, plus
+  replace pre-publication repository placeholders across documentation.
+- Add `.github/workflows/release.yml` to build `wheel` and `sdist`, generate
+  `dist/visual_audit_dashboard.html`, sign `dist/SHA256SUMS.txt` with a
+  self-bootstrapped `Ed25519` provenance receipt (`RELEASE_PROVENANCE_RECEIPT.json`),
+  self-verify via `aegismark receipt-verify`, and publish GitHub Releases via `gh`.
+- Add `scripts/build_pages_site.py`, `.github/workflows/pages.yml`, `docs/PAGES.md`,
+  and unit tests for building a zero-external-CDN bilingual static demo portal
+  embedding the interactive visual audit report.
+
 ## v0.4.0 — 2026-12-25
 
 - Add optional geometric orientation (`90°` / `180°` / `270°`), horizontal flip,
@@ -54,4 +71,4 @@
 - JSON CLI, atomic writes, original fixtures, full robustness reports and tests.
 - Chinese/English documentation, threat model, review templates and substantive collaboration roadmap.
 
-The project is initially local. Remote hosting, actual CI runs and future contributors are not implied by this release note.
+Hosted repository and automated CI/Releases run at `https://github.com/2242575991/AegisMark`. Future collaborator tasks follow `docs/COLLABORATION_PLAYBOOK.md`.

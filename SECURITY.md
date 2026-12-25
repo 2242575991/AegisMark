@@ -1,10 +1,10 @@
 # Security policy
 
-The current supported release is 0.3.x. This is an early research/engineering release, not an independently audited security product. See [THREAT_MODEL.md](docs/THREAT_MODEL.md) for the precise contracts.
+The current supported release is 0.4.x. This is an early research/engineering release, not an independently audited security product. See [THREAT_MODEL.md](docs/THREAT_MODEL.md) for the precise contracts.
 
 ## Reporting
 
-After the maintainer publishes on GitHub, use that repository's **Security → Report a vulnerability** private reporting feature if enabled. On other hosts, use the maintainer's published private security contact. No private reporting endpoint exists in this local-only bootstrap, and no unverified contact address is invented here. The publication checklist requires configuring a private channel before public deployment.
+Use [`https://github.com/2242575991/AegisMark/security`](https://github.com/2242575991/AegisMark/security) (**Security → Report a vulnerability**) if private vulnerability reporting is enabled, or contact the maintainer privately at `2242575991@qq.com`.
 
 If no private channel is available, open a minimal public issue requesting a private contact, without sensitive details. Do not include live keys, private images/source, personal data or an operational exploit. A report should identify the affected version, expected versus observed behavior, environment and a minimal harmless fixture. No response-time SLA is promised before real maintainers are assigned.
 

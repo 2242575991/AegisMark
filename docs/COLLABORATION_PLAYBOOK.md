@@ -34,4 +34,4 @@
 
 ## 生成可认领的 GitHub Issues
 
-发布仓库后，先运行 `python scripts/seed_github_issues.py --repo YOUR_ORG/track1-aegismark --dry-run`，核对本表全部 15 项任务与验收条件；默认模式同样是 dry-run，不产生网络请求。真实发布时使用已认证的 `gh` 并显式传入 `--apply`。脚本用稳定标记跳过已存在的开放/关闭 Issue，创建缺少的领域标签和 A/B/C 工作线标签，不预填认领人。三位同学分别认领三条工作线后再跨线复核。配置和使用边界见 [CI 指南](CI.md)。
+发布仓库后，先运行 `python scripts/seed_github_issues.py --repo 2242575991/AegisMark --dry-run`，核对本表全部 15 项任务与验收条件；默认模式同样是 dry-run，不产生网络请求。真实发布时使用已认证的 `gh` 并显式传入 `--apply`。脚本用稳定标记跳过已存在的开放/关闭 Issue，创建缺少的领域标签和 A/B/C 工作线标签，不预填认领人。三位同学分别认领三条工作线后再跨线复核。配置和使用边界见 [CI 指南](CI.md)。

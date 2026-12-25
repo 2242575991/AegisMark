@@ -20,6 +20,7 @@ IGNORED = {
     "build",
     "dist",
     "dist_check",
+    "_site",
 }
 
 
@@ -76,10 +77,29 @@ def test_verified_author_metadata_and_release_version() -> None:
         ):
             assert value in text, (name, value)
         assert "garbled" not in text and "pending author confirmation" not in text
-    assert __version__ == "0.4.0"
-    assert 'version = "' + __version__ + '"' in (ROOT / "pyproject.toml").read_text(
-        encoding="utf-8"
-    )
-    assert "version: " + __version__ in (ROOT / "CITATION.cff").read_text(
-        encoding="utf-8"
-    )
+    assert __version__ == "0.4.1"
+    pyproject_text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'version = "' + __version__ + '"' in pyproject_text
+    for url_key, expected_url in (
+        ("Homepage", "https://github.com/2242575991/AegisMark"),
+        ("LiveDemo", "https://2242575991.github.io/AegisMark/"),
+        ("Repository", "https://github.com/2242575991/AegisMark.git"),
+        ("Issues", "https://github.com/2242575991/AegisMark/issues"),
+        ("Changelog", "https://github.com/2242575991/AegisMark/releases"),
+    ):
+        assert f'{url_key} = "{expected_url}"' in pyproject_text
+    citation_text = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    assert "version: " + __version__ in citation_text
+    assert 'repository-code: "https://github.com/2242575991/AegisMark"' in citation_text
+    assert 'url: "https://2242575991.github.io/AegisMark/"' in citation_text
+    for doc_path in (
+        ROOT / "README.md",
+        ROOT / "README_EN.md",
+        ROOT / "docs/CI.md",
+        ROOT / "docs/COMPETITION_CHECKLIST.md",
+        ROOT / "docs/COLLABORATION_PLAYBOOK.md",
+        ROOT / "docs/DEMO.md",
+    ):
+        doc_text = doc_path.read_text(encoding="utf-8")
+        assert "YOUR_ORG/track1-aegismark" not in doc_text, str(doc_path)
+        assert "Pending publication" not in doc_text, str(doc_path)

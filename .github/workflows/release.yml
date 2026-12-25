@@ -1,0 +1,177 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional existing tag to publish (empty runs build and Ed25519 verification only)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install AegisMark and build backend
+        run: |
+          python -m pip install --upgrade pip 'setuptools>=68' wheel
+          python -m pip install -e '.[dev]'
+          aegismark --version
+
+      - name: Build wheel and source distribution
+        run: |
+          rm -rf dist build
+          python - <<'PY'
+          from pathlib import Path
+          from setuptools.build_meta import build_sdist, build_wheel
+
+          dist = Path("dist")
+          dist.mkdir(parents=True, exist_ok=True)
+          sdist_name = build_sdist(str(dist))
+          wheel_name = build_wheel(str(dist))
+          assert (dist / sdist_name).is_file(), sdist_name
+          assert (dist / wheel_name).is_file(), wheel_name
+          print(f"Built {wheel_name} and {sdist_name}")
+          PY
+          ls -lh dist/*.whl dist/*.tar.gz
+
+      - name: Generate offline visual audit dashboard
+        run: |
+          python - <<'PY'
+          import os
+          import secrets
+          from pathlib import Path
+
+          secret_path = Path(os.environ["RUNNER_TEMP"]) / "aegismark-release-secret.txt"
+          secret_path.write_text(
+              secrets.token_hex(32) + "\n",
+              encoding="utf-8",
+              newline="\n",
+          )
+          PY
+          python -m aegismark html-report \
+            --output dist/visual_audit_dashboard.html \
+            --secret-file "${RUNNER_TEMP}/aegismark-release-secret.txt" \
+            --owner "SEU-CyberSec" \
+            --strength 28
+
+      - name: Sign release bundle with Ed25519 receipt and self-verify
+        env:
+          RELEASE_REF: ${{ github.ref_name }}
+        run: |
+          python -m aegismark keygen \
+            --private-key "${RUNNER_TEMP}/release_ed25519_private.pem" \
+            --public-key "${RUNNER_TEMP}/release_ed25519_public.pem"
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          from aegismark.crypto import create_payload
+          from aegismark.crypto.asymmetric import (
+              sign_provenance_receipt,
+              verify_provenance_receipt,
+          )
+
+          dist = Path("dist")
+          temp = Path(os.environ["RUNNER_TEMP"])
+          secret = (temp / "aegismark-release-secret.txt").read_bytes().strip()
+          private_pem = (temp / "release_ed25519_private.pem").read_bytes()
+          public_pem = (temp / "release_ed25519_public.pem").read_bytes()
+          ref_name = os.environ.get("RELEASE_REF", "release")
+
+          artifacts = sorted(
+              path
+              for path in dist.iterdir()
+              if path.is_file()
+              and path.name not in {"SHA256SUMS.txt", "RELEASE_PROVENANCE_RECEIPT.json"}
+          )
+          assert len(artifacts) >= 3, [p.name for p in artifacts]
+          checksum_lines = [
+              f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}"
+              for path in artifacts
+          ]
+          sums_path = dist / "SHA256SUMS.txt"
+          sums_path.write_text(
+              "\n".join(checksum_lines) + "\n",
+              encoding="utf-8",
+              newline="\n",
+          )
+          sums_sha256 = hashlib.sha256(sums_path.read_bytes()).hexdigest()
+
+          owner = "SEU-CyberSec"
+          payload = create_payload(secret, owner, f"AegisMark-{ref_name}")
+          receipt = sign_provenance_receipt(
+              private_pem,
+              modality="repository",
+              owner=owner,
+              artifact_sha256=sums_sha256,
+              watermark_payload=payload,
+              secret=secret,
+          )
+          verified = verify_provenance_receipt(
+              receipt,
+              sums_sha256,
+              public_pem,
+              secret,
+          )
+          assert verified["verification_passed"] and verified["key_trusted"], verified
+          assert verified["watermark_authenticated"], verified
+
+          receipt_path = dist / "RELEASE_PROVENANCE_RECEIPT.json"
+          receipt_path.write_text(
+              json.dumps(receipt, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+              newline="\n",
+          )
+          PY
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          python -m aegismark receipt-verify \
+            --input dist/SHA256SUMS.txt \
+            --receipt dist/RELEASE_PROVENANCE_RECEIPT.json \
+            --public-key "${RUNNER_TEMP}/release_ed25519_public.pem"
+          ls -lh dist/
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aegismark-release-dist
+          path: dist/*
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          RELEASE_TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          if gh release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${RELEASE_TAG}" dist/* --repo "${GITHUB_REPOSITORY}" --clobber
+          else
+            gh release create "${RELEASE_TAG}" dist/* \
+              --repo "${GITHUB_REPOSITORY}" \
+              --generate-notes \
+              --title "AegisMark ${RELEASE_TAG}"
+          fi

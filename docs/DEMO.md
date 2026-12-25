@@ -95,7 +95,7 @@ Switch languages in the header. Real uploads use the same live SDK routes. The p
 Inspect `action.yml` and `.pre-commit-hooks.yaml`, then follow [CI.md](CI.md) for a downstream configuration using the trusted public key. Show the 15 real collaboration drafts without creating issues:
 
 ```powershell
-python scripts/seed_github_issues.py --repo YOUR_ORG/track1-aegismark --dry-run
+python scripts/seed_github_issues.py --repo 2242575991/AegisMark --dry-run
 ```
 
 The JSON includes all tasks, acceptance criteria and A/B/C workstream labels. After actual publication and review, explicit `--apply` can create the missing issues through authenticated `gh`; default mode remains local and requires no GitHub account.

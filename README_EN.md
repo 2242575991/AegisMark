@@ -2,9 +2,21 @@
 
 **Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security Toolkit**
 
-[中文](README.md) · [Algorithms](docs/ALGORITHMS.md) · [Measured benchmark](examples/benchmark_report.md) · [Collaboration](docs/COLLABORATION_PLAYBOOK.md)
+[![CI](https://github.com/2242575991/AegisMark/actions/workflows/ci.yml/badge.svg)](https://github.com/2242575991/AegisMark/actions/workflows/ci.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/2242575991/AegisMark?display_name=tag&sort=semver)](https://github.com/2242575991/AegisMark/releases)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Python 3.10 | 3.11 | 3.12](https://img.shields.io/badge/Python-3.10_%7C_3.11_%7C_3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Live Visual Audit](https://img.shields.io/badge/Live_Demo-Visual_Audit_Portal-0f6b58)](https://2242575991.github.io/AegisMark/)
 
-**Authenticated provenance for images, Python source and technical Markdown, with a separate lossless image tamper-localization channel.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.4.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
+[中文](README.md) · [Live Visual Audit Portal](https://2242575991.github.io/AegisMark/) · [Algorithms](docs/ALGORITHMS.md) · [Measured benchmark](examples/benchmark_report.md) · [Pages guide](docs/PAGES.md) · [Collaboration](docs/COLLABORATION_PLAYBOOK.md)
+
+> **Quick Experience & Visual Audit Entry Points**
+> - **Online Demo Portal (GitHub Pages)**: [`https://2242575991.github.io/AegisMark/`](https://2242575991.github.io/AegisMark/) — zero-external-CDN bilingual architecture showcase embedding the complete interactive visual audit report (see [`docs/PAGES.md`](docs/PAGES.md)).
+> - **Checked-in Offline HTML Dashboard**: open [`examples/visual_audit_dashboard.html`](examples/visual_audit_dashboard.html) directly in any browser for 20× luminance residual galleries, tamper masks/overlays, filterable inline SVG charts, and the sortable 36-case robustness matrix with zero network requests.
+> - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
+> - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
+
+**Authenticated provenance for images, Python source and technical Markdown, with a separate lossless image tamper-localization channel.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.4.1 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
@@ -43,7 +55,7 @@ D:\anaconda\python.exe -m pip install -e '.[dev]'
 D:\anaconda\python.exe -m aegismark --help
 ```
 
-On Linux/macOS: `python -m venv .venv`, `source .venv/bin/activate`, then `python -m pip install -e '.[dev]'`. Runtime dependencies are standard scientific packages. Only the Python 3.11 Windows environment used for the checked-in report has been locally verified; the CI matrix runs after publication.
+On Linux/macOS: `python -m venv .venv`, `source .venv/bin/activate`, then `python -m pip install -e '.[dev]'`. Runtime dependencies are standard scientific packages, verified continuously across Linux and Windows on Python 3.10, 3.11 and 3.12 via GitHub Actions CI.
 
 ## Command line
 
@@ -124,15 +136,16 @@ Receipts recover the actual 21-byte watermark and sign its binding to the exact 
 
 Distribute trusted public keys independently. Omitting receipt `--public-key` checks consistency with its embedded key and reports `key_trusted: false`. The eight-hex fingerprint is a lookup hint; verification pins the complete key. Timestamps are issuer-declared watermark times, not trusted timestamps. Keep the private key local. Key generation atomically writes each PEM and refuses to overwrite existing keys.
 
-## Reusable CI and collaboration (v0.4.0)
+## Reusable CI, signed releases and collaboration (v0.4.1)
 
-The root [action.yml](action.yml) provides **AegisMark Provenance Verify**, a composite GitHub Action for pinned public-key, symmetric or dual checks. [.pre-commit-hooks.yaml](.pre-commit-hooks.yaml) exposes `aegismark-repo-verify` for commit/push checks. See the [CI guide](docs/CI.md) for complete configuration, independent key distribution and remote references after publication.
+The root [action.yml](action.yml) provides **AegisMark Provenance Verify** (`2242575991/AegisMark@v0.4.1`), a composite GitHub Action for pinned public-key, symmetric or dual checks. [.pre-commit-hooks.yaml](.pre-commit-hooks.yaml) exposes `aegismark-repo-verify` for commit/push checks. [.github/workflows/release.yml](.github/workflows/release.yml) builds `wheel` / `sdist` and `visual_audit_dashboard.html`, bootstraps an `Ed25519` signed `RELEASE_PROVENANCE_RECEIPT.json` over `SHA256SUMS.txt`, self-verifies via `aegismark receipt-verify`, and publishes official GitHub Releases. See the [CI guide](docs/CI.md) and [Pages portal guide](docs/PAGES.md).
 
 ```powershell
-python scripts/seed_github_issues.py --repo YOUR_ORG/track1-aegismark --dry-run
+python scripts/build_pages_site.py --output-dir _site
+python scripts/seed_github_issues.py --repo 2242575991/AegisMark --dry-run
 ```
 
-Default mode prints drafts for all 15 actual [playbook tasks](docs/COLLABORATION_PLAYBOOK.md), without network access or `gh`. Only explicit `--apply` uses authenticated `gh` to create real issues. Stable markers avoid duplicates; domain and A/B/C workstream labels support three or more labmates claiming tasks. Remote names are publication placeholders; local validation creates no live issues.
+Default seeder mode prints drafts for all 15 actual [playbook tasks](docs/COLLABORATION_PLAYBOOK.md), without network access or `gh`. Only explicit `--apply` uses authenticated `gh` to create real issues on `2242575991/AegisMark`. Stable markers avoid duplicates; domain and A/B/C workstream labels support three or more labmates claiming tasks.
 
 ## Python SDK
 
@@ -208,7 +221,7 @@ python -m ruff format --check aegismark tests scripts
 python -m mypy aegismark
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), issue/PR templates and Windows/Linux CI are included. [COLLABORATION_PLAYBOOK.md](docs/COLLABORATION_PLAYBOOK.md) contains fifteen substantive tasks through May 2027 for three or more real collaborators. Contributor counts, merged PRs and remote hosting must come from real participation and publication; this initial local repository does not fabricate them.
+[CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), issue/PR templates and Windows/Linux GitHub Actions CI are active on [`2242575991/AegisMark`](https://github.com/2242575991/AegisMark). [COLLABORATION_PLAYBOOK.md](docs/COLLABORATION_PLAYBOOK.md) contains fifteen substantive tasks through May 2027 for three or more real collaborators; contributor counts and merged PRs reflect genuine reviewed participation only.
 
 Author and maintainer: **Ziheng Liang（梁子恒）**, Master's Student, School of Cyber Science and Engineering, Southeast University（东南大学网络空间安全学院）; **2242575991@qq.com**. Academic advisor: **Prof. Liquan Chen（陈立全 教授）**, School of Cyber Science and Engineering, Southeast University; **Lqchen@seu.edu.cn**. Research direction: **Information Hiding & Digital Watermarking（信息隐藏与数字水印）**.
 

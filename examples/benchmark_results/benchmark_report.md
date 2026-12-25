@@ -1,6 +1,6 @@
 # AegisMark — Reproducible Multimodal Benchmark
 
-Generated: 2026-12-25T03:37:33.197849+00:00. AegisMark 0.4.0.
+Generated: 2026-12-25T09:11:20.318121+00:00. AegisMark 0.4.1.
 
 ## Protocol
 
@@ -76,7 +76,7 @@ Image recovery: **36/36**. Minimum embedding PSNR: **41.097 dB**.
 
 ## Tamper localization
 
-Block mask IoU: **1.0000**; false-positive pixels: **0**; clean invalid blocks: **0**; protected-image PSNR: **58.02 dB**. The aligned block-splice example is saved with its pixel mask and red overlay.
+Block mask IoU: **1.0000**; false-positive pixels: **0**; clean invalid blocks: **0**; protected-image PSNR: **58.01 dB**. The aligned block-splice example is saved with its pixel mask and red overlay.
 
 ## Controls and interpretation
 

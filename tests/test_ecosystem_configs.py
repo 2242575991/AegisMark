@@ -102,11 +102,42 @@ def test_action_runs_cli_with_safe_argument_passing(
 
 def test_citation_release_and_authors() -> None:
     citation = yaml.safe_load((ROOT / "CITATION.cff").read_text(encoding="utf-8"))
-    assert citation["version"] == __version__ == "0.4.0"
+    assert citation["version"] == __version__ == "0.4.1"
+    assert citation["repository-code"] == "https://github.com/2242575991/AegisMark"
+    assert citation["url"] == "https://2242575991.github.io/AegisMark/"
     assert citation["authors"][0]["family-names"] == "Liang"
     authors = (ROOT / "AUTHORS.md").read_text(encoding="utf-8")
     assert "coding-agent assistance" not in authors
     assert "梁子恒" in authors and "陈立全 教授" in authors
+
+
+def test_release_and_pages_workflows_are_valid_and_self_verifying() -> None:
+    release_wf = yaml.safe_load(
+        (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+    )
+    triggers = release_wf.get("on") or release_wf.get(True)
+    assert triggers["push"]["tags"] == ["v*"]
+    assert "workflow_dispatch" in triggers
+    assert release_wf["permissions"] == {"contents": "write"}
+    steps = release_wf["jobs"]["release"]["steps"]
+    joined_runs = "\n".join(step.get("run", "") for step in steps)
+    assert "build_sdist" in joined_runs and "build_wheel" in joined_runs
+    assert "dist/visual_audit_dashboard.html" in joined_runs
+    assert "RELEASE_PROVENANCE_RECEIPT.json" in joined_runs
+    assert "SHA256SUMS.txt" in joined_runs
+    assert "receipt-verify" in joined_runs
+    assert "gh release create" in joined_runs
+
+    pages_wf = yaml.safe_load(
+        (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")
+    )
+    pages_triggers = pages_wf.get("on") or pages_wf.get(True)
+    assert "workflow_dispatch" in pages_triggers
+    assert "push" not in pages_triggers
+    pages_runs = "\n".join(
+        step.get("run", "") for step in pages_wf["jobs"]["build-site"]["steps"]
+    )
+    assert "scripts/build_pages_site.py" in pages_runs
 
 
 @pytest.mark.parametrize("extra", [[], ["--dry-run"]])

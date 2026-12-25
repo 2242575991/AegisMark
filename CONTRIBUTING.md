@@ -1,6 +1,6 @@
 # Contributing / 参与贡献
 
-欢迎报告可复现实验、修复实现、补充跨平台验证与改进文档。先在 Issue 说明具体目标；从 [15 项任务](docs/COLLABORATION_PLAYBOOK.md) 选择一个可独立验收的任务。维护者在远程仓库发布后将任务建为真实 Issue；本文不冒充已有平台记录。
+欢迎报告可复现实验、修复实现、补充跨平台验证与改进文档。先在 [GitHub Issues](https://github.com/2242575991/AegisMark/issues) 说明具体目标；从 [15 项任务](docs/COLLABORATION_PLAYBOOK.md) 选择一个可独立验收的任务。
 
 ## Local workflow
 
@@ -8,8 +8,8 @@
 git switch -c feat/issue-01-corpus
 python -m pip install -e '.[dev]'
 python -m pytest -q
-python -m ruff check aegismark tests
-python -m ruff format --check aegismark tests
+python -m ruff check aegismark tests examples scripts
+python -m ruff format --check aegismark tests scripts
 python -m mypy aegismark
 ```
 

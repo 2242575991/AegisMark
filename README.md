@@ -3,9 +3,21 @@
 **多模态数字水印与开源软件供应链溯源鉴权工具箱**
 Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security Toolkit
 
-[English](README_EN.md) · [算法说明](docs/ALGORITHMS.md) · [实测报告](examples/benchmark_report.md) · [协作路线](docs/COLLABORATION_PLAYBOOK.md)
+[![CI](https://github.com/2242575991/AegisMark/actions/workflows/ci.yml/badge.svg)](https://github.com/2242575991/AegisMark/actions/workflows/ci.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/2242575991/AegisMark?display_name=tag&sort=semver)](https://github.com/2242575991/AegisMark/releases)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Python 3.10 | 3.11 | 3.12](https://img.shields.io/badge/Python-3.10_%7C_3.11_%7C_3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Live Visual Audit](https://img.shields.io/badge/Live_Demo-Visual_Audit_Portal-0f6b58)](https://2242575991.github.io/AegisMark/)
 
-**给图像、Python 源码和技术 Markdown 嵌入可验证的发布者标识，并为无损图像提供块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.4.0，适合研究、教学和受控部署验证。
+[English](README_EN.md) · [在线可视化审计门户](https://2242575991.github.io/AegisMark/) · [算法说明](docs/ALGORITHMS.md) · [实测报告](examples/benchmark_report.md) · [静态站点指南](docs/PAGES.md) · [协作路线](docs/COLLABORATION_PLAYBOOK.md)
+
+> **一键体验与可视化审计入口**
+> - **在线演示门户（GitHub Pages）**：[`https://2242575991.github.io/AegisMark/`](https://2242575991.github.io/AegisMark/)（零外部 CDN 双语架构门户 + 内嵌完整交互式视觉审计仪表盘；构建与镜像部署见 [`docs/PAGES.md`](docs/PAGES.md)）
+> - **仓库内置离线单文件审计报告**：克隆后直接用浏览器打开 [`examples/visual_audit_dashboard.html`](examples/visual_audit_dashboard.html)（含 20× 亮度残差热图、篡改定位叠加、可筛选 SVG 图与 36 项鲁棒性排序矩阵，100% 离线可用）
+> - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
+> - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验四大模态实时水印与篡改定位
+
+**给图像、Python 源码和技术 Markdown 嵌入可验证的发布者标识，并为无损图像提供块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.4.1，适合研究、教学和受控部署验证。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
@@ -128,15 +140,16 @@ aegismark repo-verify --input-dir signed_release --public-key ed25519_public.pem
 
 可信公钥应由独立渠道分发。省略回执的 `--public-key` 仅检验内嵌公钥下的签名一致性，返回 `key_trusted: false`；8 位十六进制指纹只是查找提示，实际匹配完整公钥。时间戳是发布者声明的水印时间，不是可信时间证明。私钥保持本地；`keygen` 原子写入各 PEM 文件并拒绝覆盖已有密钥。
 
-## 即插即用 CI 与协作（v0.4.0）
+## 即插即用 CI、自动化签名发布与协作（v0.4.1）
 
-仓库根目录的 [action.yml](action.yml) 提供 **AegisMark Provenance Verify** 复合 Action，支持可信公钥公开校验、共享密钥检查或双重验证。[.pre-commit-hooks.yaml](.pre-commit-hooks.yaml) 提供 `aegismark-repo-verify`，可在提交/推送前执行。完整配置、可信公钥分发和发布后的引用方式见 [CI 指南](docs/CI.md)。
+仓库根目录的 [action.yml](action.yml) 提供 **AegisMark Provenance Verify** 复合 Action（可直接引用 `2242575991/AegisMark@v0.4.1`），支持可信公钥公开校验、共享密钥检查或双重验证。[.pre-commit-hooks.yaml](.pre-commit-hooks.yaml) 提供 `aegismark-repo-verify`，可在提交/推送前执行。[.github/workflows/release.yml](.github/workflows/release.yml) 在推送 `v*` 标签时自动构建 `wheel` / `sdist` 与离线视觉审计报告，自举调用 AegisMark 生成 `Ed25519` 签名回执 `RELEASE_PROVENANCE_RECEIPT.json` 并执行 `aegismark receipt-verify` 自校验后发布至 GitHub Releases。完整配置见 [CI 指南](docs/CI.md) 与 [静态门户指南](docs/PAGES.md)。
 
 ```powershell
-python scripts/seed_github_issues.py --repo YOUR_ORG/track1-aegismark --dry-run
+python scripts/build_pages_site.py --output-dir _site
+python scripts/seed_github_issues.py --repo 2242575991/AegisMark --dry-run
 ```
 
-默认只输出 [协作计划](docs/COLLABORATION_PLAYBOOK.md) 中全部 15 项任务的 Issue 草稿，不联网、不要求 `gh`。审阅后显式传入 `--apply` 才通过已认证的 `gh` 创建真实 Issue；稳定标记避免重复创建，领域和 A/B/C 工作线标签便于至少三位实验室同学认领。示例远程地址为发布后的占位符，本地验证不会创建远程 Issue。
+`seed_github_issues.py` 默认只输出 [协作计划](docs/COLLABORATION_PLAYBOOK.md) 中全部 15 项任务的 Issue 草稿，不联网、不要求 `gh`。审阅后显式传入 `--apply` 才通过已认证的 `gh` 在 `2242575991/AegisMark` 创建真实 Issue；稳定标记避免重复创建，领域和 A/B/C 工作线标签便于至少三位实验室同学认领。
 
 ## Python SDK
 

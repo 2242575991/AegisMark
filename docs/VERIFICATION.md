@@ -1,14 +1,12 @@
-# AegisMark v0.4.0 — Local verification record
+# AegisMark v0.4.1 — Verification record
 
-Verified on 2026-12-25 with `D:\anaconda\python.exe` on Windows.
-This record describes observed local execution. Hosted CI results are recorded
-when the public repository is published.
+Verified on 2026-12-25 with `D:\anaconda\python.exe` on Windows and hosted GitHub Actions CI on `https://github.com/2242575991/AegisMark`.
 
 ## Environment and commands
 
 Python **3.11.7**, NumPy **1.26.4**, SciPy
 **1.11.4**, Pillow **10.2.0**, cryptography **42.0.2**; pytest **7.4.0**,
-Ruff **0.17.8**, mypy **1.20.2**. Editable installation reports AegisMark **0.4.0**.
+Ruff **0.17.8**, mypy **1.20.2**. Editable installation reports AegisMark **0.4.1**.
 
 ```powershell
 D:\anaconda\python.exe -m pip install -e ".[dev]"
@@ -24,14 +22,14 @@ D:\anaconda\python.exe -m pip wheel --no-deps . -w dist_check
 
 | Gate | Observed result |
 |:--|:--|
-| Editable install | AegisMark 0.4.0 installed successfully |
+| Editable install | AegisMark 0.4.1 installed successfully |
 | Ruff lint | All checks passed, including examples |
-| Ruff format | 45 files already formatted |
+| Ruff format | 47 files already formatted |
 | mypy | No issues in 29 source files |
-| pytest | **216 passed**, 0 failed, 0 skipped, in **128.17 s** |
+| pytest | **220 passed**, 0 failed, 0 skipped, in **133.97 s** |
 | Default benchmark | **36/36** image recoveries; **8/8** source expectations met |
-| HTML report | **36/36** image recoveries; **1,441,132 bytes**, below 2.5 MB |
-| Wheel | aegismark-0.4.0-py3-none-any.whl built; archive entries inspected; isolated wheel import/Studio smoke passed |
+| HTML report | **36/36** image recoveries; **1,441,244 bytes**, below 2.5 MB |
+| Wheel & sdist | aegismark-0.4.1-py3-none-any.whl & aegismark-0.4.1.tar.gz built; isolated wheel import/Studio smoke & static Pages portal build passed |
 | UTF-8 scan | Source/documentation/config/UI files decoded; no placeholder or replacement corruption |
 
 The generated Python carrier fixtures retain their quote spelling. Only their
