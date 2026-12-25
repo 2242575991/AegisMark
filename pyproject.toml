@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aegismark"
-version = "0.2.0"
+version = "0.3.0"
 description = "Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security Toolkit"
 readme = "README_EN.md"
 requires-python = ">=3.10"
@@ -18,7 +18,7 @@ classifiers = [
   "Topic :: Security",
   "Topic :: Scientific/Engineering :: Image Processing",
 ]
-dependencies = ["numpy>=1.24,<3", "scipy>=1.10,<2", "Pillow>=10.2,<13"]
+dependencies = ["numpy>=1.24,<3", "scipy>=1.10,<2", "Pillow>=10.2,<13", "cryptography>=41.0,<47"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7.4,<10", "pytest-cov>=4,<8", "ruff>=0.9,<1", "mypy>=1.13,<2", "types-Pillow>=10.2"]

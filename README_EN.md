@@ -4,9 +4,9 @@
 
 [中文](README.md) · [Algorithms](docs/ALGORITHMS.md) · [Measured benchmark](examples/benchmark_report.md) · [Collaboration](docs/COLLABORATION_PLAYBOOK.md)
 
-**Authenticated provenance for images, Python source and technical Markdown, with a separate lossless image tamper-localization channel.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.2.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, Python source and technical Markdown, with a separate lossless image tamper-localization channel.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.3.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
 
-Python ≥3.10 · NumPy / SciPy / Pillow · Apache-2.0 · No GPU or external service required.
+Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
 ## Features
 
@@ -66,7 +66,7 @@ The image profile defaults to `--strength 28`; extraction must use the same valu
 
 TamperGuard is independent of the robust image channel. The default `--block-size 32 --tolerance 1` must match at protection and verification. Balanced blocks cover all edge pixels. JPEG recompression can invalidate most packets. Feature tolerance permits small mean changes and may miss edits preserving coarse features.
 
-## Offline visual audit (v0.2.0)
+## Offline visual audit (v0.3.0)
 
 ```powershell
 aegismark html-report --output examples/visual_audit_dashboard.html --secret "aegismark-benchmark-demo-key" --owner "SEU-CyberSec" --strength 28
@@ -76,10 +76,10 @@ Open the [single-file dashboard](examples/visual_audit_dashboard.html) offline f
 
 Use `--secret-file` or `AEGISMARK_SECRET` for normal keys; the secret is never serialized. Quality metrics use full 512×512 images. Geometry-changing crop PSNR/SSIM are `n/a`; identity PSNR is `∞`. Download the complete run JSON from the page. Key-dependent measurements can differ; the dashboard demo key differs from the default benchmark's public key.
 
-## Repository provenance (v0.2.0)
+## Repository provenance (v0.3.0)
 
 ```powershell
-aegismark repo-embed --input-dir src --output-dir release --secret-file private-key.txt --owner "SEU-CyberSec" --asset-prefix "release-v0.2" --exclude "docs/drafts/**"
+aegismark repo-embed --input-dir src --output-dir release --secret-file private-key.txt --owner "SEU-CyberSec" --asset-prefix "release-v0.3" --exclude "docs/drafts/**"
 aegismark repo-verify --input-dir release --secret-file private-key.txt
 ```
 
@@ -88,6 +88,20 @@ Embedding copies regular files and marks UTF-8 `.py` / `.md` sources. Every Pyth
 The default `provenance_manifest.json` records paths, before/after SHA-256 hashes, owner/asset identifiers, embedded channels and AST hashes, authenticated with a domain-separated full HMAC-SHA256 tag. Use `--manifest PATH` for a custom location on both commands. Verification automatically discovers the default manifest and never trusts an unauthenticated baseline.
 
 JSON separates `verified_watermarks`, `modified_but_provenance_intact`, `unmarked_or_stripped`, `skipped_files` and per-file evidence. Reformatting, comment removal on complete literal channels, and Markdown 30% tail truncation can retain provenance while changing hashes. `ast_matches_manifest` independently records current AST equality with the release. Known unchanged short files count as both unmarked and skipped; other missing/stripped evidence, mismatched identifiers or manifest authentication failures return `1`. Invalid inputs return `2`.
+
+## Ed25519 public verification (v0.3.0)
+
+```powershell
+aegismark keygen --private-key ed25519_private.pem --public-key ed25519_public.pem
+aegismark receipt-sign --input out.png --secret-file private-key.txt --signing-key ed25519_private.pem --owner "SEU-CyberSec" --output receipt.json
+aegismark receipt-verify --input out.png --receipt receipt.json --public-key ed25519_public.pem
+aegismark repo-embed --input-dir src --output-dir signed_release --secret-file private-key.txt --owner "SEU-CyberSec" --signing-key ed25519_private.pem
+aegismark repo-verify --input-dir signed_release --public-key ed25519_public.pem
+```
+
+Receipts recover the actual 21-byte watermark and sign its binding to the exact artifact SHA-256, owner and public key. Signing leaves the artifact intact. Use the original image `--strength` where needed. Adding `--secret-file` to receipt verification also blindly recovers and compares the payload. Signed manifests index every copied regular file, including binary assets. Public verification requires valid Ed25519 and exact hashes; added, missing or modified files fail. Dual verification additionally requires HMAC and watermark recovery. Secret-only repository checks retain the existing provenance-after-edits behavior.
+
+Distribute trusted public keys independently. Omitting receipt `--public-key` checks consistency with its embedded key and reports `key_trusted: false`. The eight-hex fingerprint is a lookup hint; verification pins the complete key. Timestamps are issuer-declared watermark times, not trusted timestamps. Keep the private key local. Key generation atomically writes each PEM and refuses to overwrite existing keys.
 
 ## Python SDK
 

@@ -22,6 +22,4 @@ Research direction / 研究方向：**信息隐藏与数字水印（Information 
 
 Cite the software using [CITATION.cff](CITATION.cff). Source code and original
 procedural benchmark assets are licensed under [Apache-2.0](LICENSE).
-The project uses coding-agent assistance; maintenance, review and release
-responsibility remain with the maintainer. Reviewed contributions are credited
-in [CONTRIBUTORS.md](CONTRIBUTORS.md).
+Reviewed contributions are credited in [CONTRIBUTORS.md](CONTRIBUTORS.md).

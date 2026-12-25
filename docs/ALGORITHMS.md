@@ -45,7 +45,7 @@ The image repetition factor is the largest odd value ≤11 fitting the available
    c_marked = Δ * q
    ```
 
-   Even lattice indices carry zero and odd indices carry one. Default Δ=36 in orthonormal DCT units.
+   Even lattice indices carry zero and odd indices carry one. Default Δ=28 in orthonormal DCT units.
 5. Inverse DCT gives a changed LL band. Its difference contributes half as much to each pixel of the original 2×2 Haar cell. Add that luminance difference to all three RGB channels, preserving chrominance before clipping and rounding. Alpha is unchanged.
 6. Reproject at most four times to compensate for quantization/clipping, checking blind extraction after each pass. Fail explicitly if verification does not converge. This profile may not work on every severely clipped or flat carrier.
 
@@ -77,3 +77,13 @@ Detection verifies the packet, compares stored and current features with toleran
 Python safe string tokens are evaluated with `ast.literal_eval`; strings are respelled using escaped single/double quotes to encode zero/one. f-strings and bytes are excluded. The full payload needs 336 eligible literals. An additional base64url header stores a triply repeated ECC frame. It is placed after shebang/encoding lines. Mandatory `ast.dump(ast.parse(...), include_attributes=False)` equality and `compile()` validation gate every output. The SDK never imports or executes supplied source. Line tables, introspection, formatting, comment tools and type-checker directives are not an execution-equivalence guarantee.
 
 Markdown uses U+200B/U+200C/U+200D/U+FEFF as a two-bit alphabet. An eight-symbol sync prefix precedes 504 encoded symbols. At least three complete frames are spread over word boundaries; longer documents receive paragraph-local frames. Each frame authenticates the same provenance payload, not the visible document. Truncation succeeds only if one complete frame remains. Zero-width sanitization or existing shaping characters can remove/interfere with the channel; source text is never normalized on embedding.
+
+## Ed25519 receipt protocol (v0.3.0)
+
+`cryptography` supplies Ed25519 key generation, signing and verification. Private keys use unencrypted PKCS8 PEM; public keys use SubjectPublicKeyInfo PEM. The display fingerprint is the first eight lowercase hex characters of SHA-256 over public SPKI DER. Verification compares full SPKI DER against a supplied trusted key, never just the fingerprint.
+
+A receipt contains `schema_version: 1`, `modality`, `owner`, `owner_id`, `asset_id`, `timestamp_utc`, `artifact_sha256`, `watermark_payload_hex`, `public_key_fingerprint`, `public_key_pem`, and `ed25519_signature_b64`. Excluding the signature field, serialize sorted JSON using `separators=(",", ":")`, `ensure_ascii=False`, `allow_nan=False`, UTF-8, then sign `b"AEGISMARK-ED25519-RECEIPT-V1\x00" + canonical_json`. The signature is standard Base64. IDs and UTC timestamp must agree with the embedded payload fields. Artifact signing requires an already authenticated watermark and a matching owner; verification can additionally re-extract that exact payload with the embedding secret.
+
+Repository signatures use a receipt with modality `repository` and a fresh authenticated repository-level payload, with the asset prefix (or `repository`) as asset name. Its artifact digest is SHA-256 of canonical manifest JSON including the existing HMAC block, excluding only `ed25519_attestation`. The manifest contains an `artifacts` index of all copied regular files and their exact release hashes; the Python/Markdown `files` entries retain the existing watermark and AST metadata. HMAC covers manifest fields excluding `authentication` and `ed25519_attestation`. Public-only verification authenticates the manifest and compares its complete artifact index. Dual verification requires both authentication methods and exact integrity. Secret-only checks continue to report recoverable provenance after incidental edits.
+
+An embedded public key proves signature consistency only. Establish issuer identity by distributing/pinning a full public key independently. The short IDs/fingerprint and issuer-declared timestamp do not establish identity, trusted time, or legal ownership. Signatures bind the released bytes; they do not improve the watermark's signal robustness.

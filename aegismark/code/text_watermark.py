@@ -106,7 +106,11 @@ def extract_text(text: str, secret: Secret) -> SourceDetection:
             decoded = _CODEC.decode(bits)
             provenance = verify_payload(decoded.data, secret)
             return SourceDetection(
-                True, provenance, "zero-width-frames", decoded.corrected_words
+                True,
+                provenance,
+                "zero-width-frames",
+                decoded.corrected_words,
+                watermark_payload=decoded.data,
             )
         except (AuthenticationError, DecodeError):
             continue

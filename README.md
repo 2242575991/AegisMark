@@ -5,9 +5,9 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 
 [English](README_EN.md) · [算法说明](docs/ALGORITHMS.md) · [实测报告](examples/benchmark_report.md) · [协作路线](docs/COLLABORATION_PLAYBOOK.md)
 
-**给图像、Python 源码和技术 Markdown 嵌入可验证的发布者标识，并为无损图像提供块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.2.0，适合研究、教学和受控部署验证。
+**给图像、Python 源码和技术 Markdown 嵌入可验证的发布者标识，并为无损图像提供块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.3.0，适合研究、教学和受控部署验证。
 
-Python ≥ 3.10；依赖 NumPy、SciPy、Pillow；Apache-2.0 开源。
+Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
 ## 功能
 
@@ -70,7 +70,7 @@ aegismark benchmark --output-dir examples/benchmark_results --report examples/be
 
 `tamper-protect` 与鲁棒图像水印是两个独立配置。篡改通道默认 `--block-size 32 --tolerance 1`，提取时使用同样参数；所有边缘均由平衡分块覆盖。JPEG 重压缩可能让大部分块失效，不能用于该通道的无损认证流程。
 
-## 离线可视化审计（v0.2.0）
+## 离线可视化审计（v0.3.0）
 
 ```powershell
 aegismark html-report --output examples/visual_audit_dashboard.html --secret "aegismark-benchmark-demo-key" --owner "SEU-CyberSec" --strength 28
@@ -80,10 +80,10 @@ aegismark html-report --output examples/visual_audit_dashboard.html --secret "ae
 
 支持 `--secret-file` 或 `AEGISMARK_SECRET`；密钥不写入报告。PSNR/SSIM 在原始 512×512 图像上测量，裁剪改变尺寸的攻击质量显示为 `n/a`，原样变换 PSNR 显示为 `∞`。页内可下载完整运行 JSON。不同密钥的实测数值可能有所变化；本节演示密钥与默认 benchmark 的公开密钥不同。
 
-## 仓库批量溯源（v0.2.0）
+## 仓库批量溯源（v0.3.0）
 
 ```powershell
-aegismark repo-embed --input-dir src --output-dir release --secret-file private-key.txt --owner "SEU-CyberSec" --asset-prefix "release-v0.2" --exclude "docs/drafts/**"
+aegismark repo-embed --input-dir src --output-dir release --secret-file private-key.txt --owner "SEU-CyberSec" --asset-prefix "release-v0.3" --exclude "docs/drafts/**"
 aegismark repo-verify --input-dir release --secret-file private-key.txt
 ```
 
@@ -92,6 +92,20 @@ aegismark repo-verify --input-dir release --secret-file private-key.txt
 输出默认包含 `provenance_manifest.json`，可用 `--manifest PATH` 指定其他位置。清单以域分离的完整 HMAC-SHA256 认证，记录相对路径、前后 SHA-256、发布者/资产标识、载体通道和 AST 哈希。验证时自动发现默认清单，也支持显式路径；认证失败的清单不会用作可信基线。
 
 JSON 报告同时给出 `verified_watermarks`、`modified_but_provenance_intact`、`unmarked_or_stripped`、`skipped_files` 与逐文件结果。重新排版、保留完整结构通道的去注释，以及 Markdown 30% 尾部截断可能改变文件哈希但仍保留认证溯源。`ast_matches_manifest` 单独说明当前 Python 语义结构是否与发行版一致。已知且未修改的短文档列入未标记和跳过计数；除此之外的缺失、剥离、标识不匹配或清单认证失败返回退出码 `1`，输入错误返回 `2`。
+
+## Ed25519 公开验证（v0.3.0）
+
+```powershell
+aegismark keygen --private-key ed25519_private.pem --public-key ed25519_public.pem
+aegismark receipt-sign --input out.png --secret-file private-key.txt --signing-key ed25519_private.pem --owner "SEU-CyberSec" --output receipt.json
+aegismark receipt-verify --input out.png --receipt receipt.json --public-key ed25519_public.pem
+aegismark repo-embed --input-dir src --output-dir signed_release --secret-file private-key.txt --owner "SEU-CyberSec" --signing-key ed25519_private.pem
+aegismark repo-verify --input-dir signed_release --public-key ed25519_public.pem
+```
+
+回执从已有水印中恢复真实的 21 字节载荷，再将载荷、完整文件 SHA-256、发布者和公钥进行域分离 Ed25519 签名；签发不会修改输入文件。图片可用 `--strength` 指定原来的嵌入参数。校验时加 `--secret-file` 可同时执行盲提取并逐字节比对载荷。签名清单覆盖所有复制的普通文件，包括二进制资产；公开验证检查签名和完整 SHA-256 索引，新增、缺失或修改的文件均失败。双重验证还要求 HMAC 与水印通过；只使用共享密钥时保留原来的编辑后溯源检查语义。
+
+可信公钥应由独立渠道分发。省略回执的 `--public-key` 仅检验内嵌公钥下的签名一致性，返回 `key_trusted: false`；8 位十六进制指纹只是查找提示，实际匹配完整公钥。时间戳是发布者声明的水印时间，不是可信时间证明。私钥保持本地；`keygen` 原子写入各 PEM 文件并拒绝覆盖已有密钥。
 
 ## Python SDK
 

@@ -132,7 +132,11 @@ def extract_code(source: str, secret: Secret) -> SourceDetection:
             )
             provenance = verify_payload(decoded.data, secret)
             return SourceDetection(
-                True, provenance, "comment-header", decoded.corrected_words
+                True,
+                provenance,
+                "comment-header",
+                decoded.corrected_words,
+                watermark_payload=decoded.data,
             )
         except (ValueError, binascii.Error, AuthenticationError, DecodeError):
             continue
@@ -148,7 +152,11 @@ def extract_code(source: str, secret: Secret) -> SourceDetection:
             decoded = WatermarkCodec(1).decode(np.array(bits, dtype=np.uint8))
             provenance = verify_payload(decoded.data, secret)
             return SourceDetection(
-                True, provenance, "structural-quotes", decoded.corrected_words
+                True,
+                provenance,
+                "structural-quotes",
+                decoded.corrected_words,
+                watermark_payload=decoded.data,
             )
     except (SyntaxError, tokenize.TokenError, AuthenticationError, DecodeError):
         pass

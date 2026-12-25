@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.0 — 2026-12-25
+
+- Add domain-separated Ed25519 receipts binding recovered watermark payloads to
+  exact artifact SHA-256, full public-key pinning, and atomic PEM key generation.
+- Sign repository manifests with complete artifact indexes for public-only or
+  dual verification, while preserving secret-only provenance recovery semantics.
+- Update academic authorship metadata and the citation/package version.
+
 ## v0.2.0 — 2026-12-25
 
 - Restore verified UTF-8 Chinese author/advisor metadata, bilingual measured

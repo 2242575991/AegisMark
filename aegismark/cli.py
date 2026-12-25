@@ -23,14 +23,19 @@ from aegismark.image import BlindWatermarker, TamperGuard
 from aegismark.io_utils import atomic_write, save_png
 
 
-def _secret(args: argparse.Namespace) -> Secret:
+def _optional_secret(args: argparse.Namespace) -> Secret | None:
     if args.secret_file is not None:
         value = Path(args.secret_file).read_bytes().rstrip(b"\r\n")
     elif args.secret is not None:
         value = args.secret.encode("utf-8")
     else:
         value = os.environ.get("AEGISMARK_SECRET", "").encode("utf-8")
-    if not value:
+    return value or None
+
+
+def _secret(args: argparse.Namespace) -> Secret:
+    value = _optional_secret(args)
+    if value is None:
         raise ValueError("provide --secret, --secret-file or AEGISMARK_SECRET")
     return value
 
@@ -91,6 +96,9 @@ def _parser() -> argparse.ArgumentParser:
             sub.add_argument("--output-dir", required=True, type=Path)
             sub.add_argument("--owner", required=True)
             sub.add_argument("--asset-prefix", default="")
+            sub.add_argument("--signing-key", type=Path)
+        else:
+            sub.add_argument("--public-key", type=Path)
     dashboard = commands.add_parser(
         "html-report", help="generate an offline visual audit"
     )
@@ -112,6 +120,23 @@ def _parser() -> argparse.ArgumentParser:
     benchmark.add_argument(
         "--report", type=Path, help="also write a standalone Markdown report"
     )
+    keygen = commands.add_parser("keygen", help="generate an Ed25519 PEM key pair")
+    keygen.add_argument("--private-key", type=Path, required=True)
+    keygen.add_argument("--public-key", type=Path, required=True)
+    for name in ("receipt-sign", "receipt-verify"):
+        sub = commands.add_parser(name, help="detached public-key provenance receipts")
+        sub.add_argument("--input", required=True, type=Path)
+        keys = sub.add_mutually_exclusive_group()
+        keys.add_argument("--secret")
+        keys.add_argument("--secret-file", type=Path)
+        sub.add_argument("--strength", type=float, default=28)
+        if name == "receipt-sign":
+            sub.add_argument("--signing-key", type=Path, required=True)
+            sub.add_argument("--owner", required=True)
+            sub.add_argument("--output", type=Path, required=True)
+        else:
+            sub.add_argument("--public-key", type=Path)
+            sub.add_argument("--receipt", type=Path, required=True)
     return parser
 
 
@@ -126,6 +151,71 @@ def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
 
             atomic_write(args.report, render_report(report).encode("utf-8"))
         return {"output_dir": str(args.output_dir), "summary": report["summary"]}, 0
+    if command == "keygen":
+        from aegismark.crypto.asymmetric import generate_ed25519_keypair
+
+        if args.private_key.resolve() == args.public_key.resolve():
+            raise ValueError("private and public key destinations must differ")
+        if args.private_key.exists() or args.public_key.exists():
+            raise ValueError(
+                "key destination already exists; keys are never overwritten"
+            )
+        private, public, key_id = generate_ed25519_keypair()
+        atomic_write(args.private_key, private)
+        atomic_write(args.public_key, public)
+        return {
+            "key_id": key_id,
+            "private_key": str(args.private_key),
+            "public_key": str(args.public_key),
+        }, 0
+    if command.startswith("receipt-"):
+        from aegismark.crypto.asymmetric import (
+            sign_artifact_receipt,
+            verify_artifact_receipt,
+        )
+
+        if command == "receipt-sign":
+            if args.output.resolve() in {
+                args.input.resolve(),
+                args.signing_key.resolve(),
+            }:
+                raise ValueError("receipt output must not overwrite artifact or key")
+            receipt = sign_artifact_receipt(
+                args.input,
+                _secret(args),
+                args.signing_key.read_bytes(),
+                args.owner,
+                args.strength,
+            )
+            atomic_write(
+                args.output,
+                (json.dumps(receipt, ensure_ascii=False, indent=2) + "\n").encode(
+                    "utf-8"
+                ),
+            )
+            return {"output": str(args.output), **receipt}, 0
+        receipt = json.loads(args.receipt.read_text(encoding="utf-8"))
+        if not isinstance(receipt, dict):
+            raise ValueError("receipt must be a JSON object")
+        receipt_result = verify_artifact_receipt(
+            args.input,
+            receipt,
+            args.public_key.read_bytes() if args.public_key else None,
+            _optional_secret(args),
+            args.strength,
+        )
+        return receipt_result, 0 if receipt_result["verification_passed"] else 1
+    if command == "repo-verify":
+        from aegismark.code.repo_scanner import verify_repository
+
+        report = verify_repository(
+            args.input_dir,
+            _optional_secret(args),
+            args.manifest,
+            args.exclude,
+            args.public_key.read_bytes() if args.public_key else None,
+        )
+        return report, 0 if report["verification_passed"] else 1
     secret = _secret(args)
     if command == "html-report":
         from aegismark.report import generate_html_report
@@ -143,6 +233,7 @@ def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
                 args.asset_prefix,
                 args.manifest,
                 args.exclude,
+                signing_key=args.signing_key.read_bytes() if args.signing_key else None,
             )
             return {
                 "output_dir": str(args.output_dir),

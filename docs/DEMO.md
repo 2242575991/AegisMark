@@ -28,11 +28,11 @@ files receive provenance, while images are copied unchanged. Exclude the already
 marked Markdown fixture so the demo embeds the original document once.
 
 ```powershell
-aegismark repo-embed --input-dir examples/benchmark_results/fixtures --output-dir demo_release --secret "demo-repository-key" --owner "SEU-CyberSec" --asset-prefix "release-v0.2" --exclude "*marked.md"
+aegismark repo-embed --input-dir examples/benchmark_results/fixtures --output-dir demo_release --secret "demo-repository-key" --owner "SEU-CyberSec" --asset-prefix "release-v0.3" --exclude "*marked.md"
 aegismark repo-verify --input-dir demo_release --secret "demo-repository-key"
 ```
 
-The signed `demo_release/provenance_manifest.json` records content hashes and AST
+The HMAC-authenticated `demo_release/provenance_manifest.json` records content hashes and AST
 checks. After whitespace edits or truncating the marked Markdown by 30%, rerun
 verification and inspect `modified_but_provenance_intact`. A complete quote
 channel (at least 336 eligible literals) can survive comment removal. Short files
@@ -60,3 +60,17 @@ To refresh README metrics from the default benchmark without encoding loss, run:
 ```powershell
 python examples/update_readme_metrics.py
 ```
+
+## Public verification / Ed25519 公开验证
+
+Generate a new keypair, sign an existing marked fixture, and verify without sharing the embedding secret:
+
+```powershell
+aegismark keygen --private-key ed25519_private.pem --public-key ed25519_public.pem
+aegismark receipt-sign --input examples/benchmark_results/fixtures/harbor_marked.png --secret aegismark-public-benchmark-key-v1 --signing-key ed25519_private.pem --owner SEU-CyberSec --output demo_receipt.json
+aegismark receipt-verify --input examples/benchmark_results/fixtures/harbor_marked.png --receipt demo_receipt.json --public-key ed25519_public.pem
+aegismark repo-embed --input-dir examples/benchmark_results/fixtures --output-dir demo_signed_release --secret demo-repository-key --owner SEU-CyberSec --signing-key ed25519_private.pem --exclude "*marked.md"
+aegismark repo-verify --input-dir demo_signed_release --public-key ed25519_public.pem
+```
+
+For dual verification, append `--secret demo-repository-key` to the last command. Public verification rejects changed binary assets too. The two output directories must be fresh; key generation intentionally rejects existing PEM destinations. Keep the signing private key separate from release artifacts. Judges can receive only the public PEM through an authenticated channel.

@@ -22,7 +22,11 @@ from aegismark import __version__
 from aegismark.code.ast_watermark import code_capacity, embed_code, extract_code
 from aegismark.code.common import SourceDetection
 from aegismark.code.text_watermark import embed_text, extract_text
-from aegismark.crypto.payload import Secret, derive_key
+from aegismark.crypto.asymmetric import (
+    sign_provenance_receipt,
+    verify_provenance_receipt,
+)
+from aegismark.crypto.payload import Secret, create_payload, derive_key
 from aegismark.errors import AegisMarkError
 from aegismark.io_utils import atomic_write
 
@@ -168,6 +172,7 @@ def embed_repository(
     asset_prefix: str = "",
     manifest_path: str | Path | None = None,
     exclude: Sequence[str] = (),
+    signing_key: str | bytes | None = None,
 ) -> dict[str, Any]:
     """Copy a release, watermark UTF-8 Python/Markdown, and authenticate its index.
 
@@ -192,6 +197,7 @@ def embed_repository(
         raise ValueError("manifest destination already exists")
     plans: list[tuple[Path, Path, bytes | None]] = []
     entries: list[dict[str, Any]] = []
+    artifacts: list[dict[str, str]] = []
     for path in _files(root, exclude):
         relative = path.relative_to(root)
         if relative.as_posix() == MANIFEST_NAME:
@@ -205,6 +211,14 @@ def embed_repository(
                 path, relative.as_posix(), secret, owner, asset_prefix
             )
             entries.append(entry)
+        if signing_key is not None:
+            data = path.read_bytes() if data is None else data
+            artifacts.append(
+                {
+                    "path": relative.as_posix(),
+                    "sha256_after": hashlib.sha256(data).hexdigest(),
+                }
+            )
         plans.append((path, target, data))
     body: dict[str, Any] = {
         "schema_version": 1,
@@ -213,7 +227,20 @@ def embed_repository(
         "asset_prefix": asset_prefix,
         "files": entries,
     }
+    if signing_key is not None:
+        body["artifacts"] = artifacts
     body["authentication"] = {"algorithm": "HMAC-SHA256", "tag": _tag(body, secret)}
+    if signing_key is not None:
+        body["ed25519_attestation"] = sign_provenance_receipt(
+            signing_key,
+            modality="repository",
+            owner=owner,
+            artifact_sha256=hashlib.sha256(_canonical(body)).hexdigest(),
+            watermark_payload=create_payload(
+                secret, owner, asset_prefix or "repository"
+            ),
+            secret=secret,
+        )
     output.mkdir(parents=True, exist_ok=True)
     for source, target, data in plans:
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -232,21 +259,48 @@ def embed_repository(
 
 
 def _load_manifest(
-    path: Path, secret: Secret
-) -> tuple[dict[str, Any] | None, str | None]:
+    path: Path,
+    secret: Secret | None,
+    public_key: str | bytes | None,
+) -> tuple[dict[str, Any] | None, str | None, dict[str, Any]]:
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise ValueError("manifest must be a JSON object")
-    authentication = data.get("authentication", {})
-    body = {key: value for key, value in data.items() if key != "authentication"}
-    if (
-        not isinstance(authentication, dict)
-        or authentication.get("algorithm") != "HMAC-SHA256"
-        or not isinstance(authentication.get("tag"), str)
-        or re.fullmatch(r"[0-9a-f]{64}", authentication["tag"]) is None
-        or not hmac.compare_digest(authentication["tag"], _tag(body, secret))
-    ):
-        return None, "manifest authentication failed; baseline not trusted"
+    unsigned = {k: v for k, v in data.items() if k != "ed25519_attestation"}
+    body = {k: v for k, v in unsigned.items() if k != "authentication"}
+    evidence: dict[str, Any] = {"hmac_verified": None, "signature_verified": None}
+    errors = []
+    if secret is not None:
+        authentication = data.get("authentication", {})
+        valid = (
+            isinstance(authentication, dict)
+            and authentication.get("algorithm") == "HMAC-SHA256"
+            and isinstance(authentication.get("tag"), str)
+            and re.fullmatch(r"[0-9a-f]{64}", authentication["tag"]) is not None
+            and hmac.compare_digest(authentication["tag"], _tag(body, secret))
+        )
+        evidence["hmac_verified"] = valid
+        if not valid:
+            errors.append("manifest authentication failed; baseline not trusted")
+    if public_key is not None:
+        attestation = data.get("ed25519_attestation")
+        checked = verify_provenance_receipt(
+            attestation if isinstance(attestation, dict) else {},
+            hashlib.sha256(_canonical(unsigned)).hexdigest(),
+            public_key,
+        )
+        valid = checked["verification_passed"] and (
+            isinstance(attestation, dict)
+            and attestation.get("modality") == "repository"
+            and attestation.get("owner") == body.get("owner")
+        )
+        evidence["signature_verified"] = bool(valid)
+        if not valid:
+            errors.append("manifest Ed25519 verification failed: " + checked["reason"])
+        if "artifacts" not in body:
+            errors.append("signed manifest is missing its complete artifact index")
+    if errors:
+        return None, "; ".join(errors), evidence
     if body.get("schema_version") != 1 or not isinstance(body.get("files"), list):
         raise ValueError("unsupported manifest schema")
     seen: set[str] = set()
@@ -280,14 +334,39 @@ def _load_manifest(
         ):
             raise ValueError("manifest entry is missing provenance identifiers")
         seen.add(name)
-    return body, None
+    if "artifacts" in body:
+        if not isinstance(body["artifacts"], list):
+            raise ValueError("manifest artifacts must be a list")
+        indexed: dict[str, str] = {}
+        for artifact in body["artifacts"]:
+            if not isinstance(artifact, dict):
+                raise ValueError("invalid artifact index entry")
+            name, digest = artifact.get("path"), artifact.get("sha256_after")
+            if not isinstance(name, str) or not isinstance(digest, str):
+                raise ValueError("invalid artifact index path/hash")
+            relative = PurePosixPath(name)
+            if (
+                relative.is_absolute()
+                or not relative.parts
+                or ".." in relative.parts
+                or "\\" in name
+                or ":" in name
+                or name != relative.as_posix()
+                or name in indexed
+                or not re.fullmatch(r"[0-9a-f]{64}", digest)
+            ):
+                raise ValueError("invalid or duplicate relative artifact path/hash")
+            indexed[name] = digest
+        if any(indexed.get(e["path"]) != e["sha256_after"] for e in body["files"]):
+            raise ValueError("watermark file hashes disagree with the artifact index")
+    return body, None, evidence
 
 
 def _verify_file(
     relative: str,
     path: Path | None,
     baseline: dict[str, Any] | None,
-    secret: Secret,
+    secret: Secret | None,
 ) -> dict[str, Any]:
     modality = _MODALITIES[Path(relative).suffix.lower()]
     result = SourceDetection(False, None, "none", reason="file is missing")
@@ -299,7 +378,9 @@ def _verify_file(
         try:
             source = raw.decode("utf-8")
             result = (
-                extract_code(source, secret)
+                SourceDetection(False, None, "not-checked")
+                if secret is None
+                else extract_code(source, secret)
                 if modality == "python"
                 else extract_text(source, secret)
             )
@@ -320,11 +401,17 @@ def _verify_file(
         if baseline and baseline["status"] == "embedded"
         else None
     )
-    verified = result.detected and provenance_matches is not False
+    verified = (
+        bool(hash_matches)
+        if secret is None
+        else result.detected and provenance_matches is not False
+    )
     if path is None:
         status = "missing"
     elif baseline and baseline["status"] == "skipped_short" and hash_matches:
         status = "skipped_short"
+    elif secret is None:
+        status = "signed_hash_verified" if verified else "hash_mismatch"
     elif not verified:
         status = "provenance_mismatch" if result.detected else "unmarked_or_stripped"
     elif hash_matches is False:
@@ -348,9 +435,10 @@ def _verify_file(
 
 def verify_repository(
     input_dir: str | Path,
-    secret: Secret,
+    secret: Secret | None = None,
     manifest_path: str | Path | None = None,
     exclude: Sequence[str] = (),
+    public_key: str | bytes | None = None,
 ) -> dict[str, Any]:
     """Report exact release integrity and independent authenticated provenance.
 
@@ -359,23 +447,57 @@ def verify_repository(
     Missing listed files and mismatched authenticated identifiers fail verification.
     """
     root = _root(input_dir)
-    derive_key(secret, "repo-manifest/v1")
+    if secret is None and public_key is None:
+        raise ValueError("provide a secret or a trusted Ed25519 public key")
+    if secret is not None:
+        derive_key(secret, "repo-manifest/v1")
     manifest = Path(manifest_path).resolve() if manifest_path else root / MANIFEST_NAME
     body = None
     error = None
+    evidence: dict[str, Any] = {"hmac_verified": None, "signature_verified": None}
     if manifest_path is not None or manifest.exists():
-        body, error = _load_manifest(manifest, secret)
+        body, error, evidence = _load_manifest(manifest, secret, public_key)
+    elif public_key is not None:
+        error = "public-key verification requires a signed provenance manifest"
+        evidence["signature_verified"] = False
     expected = {entry["path"]: entry for entry in body["files"]} if body else {}
     expected = {
         name: entry
         for name, entry in expected.items()
         if not _excluded(Path(name), exclude)
     }
-    actual = {
+    all_files = {
         path.relative_to(root).as_posix(): path
         for path in _files(root, exclude)
+        if path.resolve() != manifest
+    }
+    actual = {
+        name: path
+        for name, path in all_files.items()
         if path.suffix.lower() in _MODALITIES
     }
+    integrity = []
+    if body and "artifacts" in body:
+        index = {
+            a["path"]: a["sha256_after"]
+            for a in body["artifacts"]
+            if not _excluded(Path(a["path"]), exclude)
+        }
+        for name in sorted(index.keys() | all_files.keys()):
+            current = (
+                hashlib.sha256(all_files[name].read_bytes()).hexdigest()
+                if name in all_files
+                else None
+            )
+            integrity.append(
+                {
+                    "path": name,
+                    "sha256_expected": index.get(name),
+                    "sha256_current": current,
+                    "hash_matches": current is not None and current == index.get(name),
+                }
+            )
+    exact_passed = bool(body is not None) and all(a["hash_matches"] for a in integrity)
     rows = [
         _verify_file(name, actual.get(name), expected.get(name), secret)
         for name in sorted(actual.keys() | expected.keys())
@@ -385,7 +507,7 @@ def verify_repository(
     )
     return {
         "total_files": len(rows),
-        "verified_watermarks": sum(row["verified"] for row in rows),
+        "verified_watermarks": sum(row["verified"] and row["detected"] for row in rows),
         "modified_but_provenance_intact": sum(
             row["status"] == "modified_provenance_intact" for row in rows
         ),
@@ -395,6 +517,17 @@ def verify_repository(
         "manifest_authenticated": body is not None if manifest.exists() else None,
         "manifest_error": error,
         "manifest": str(manifest) if manifest.exists() else None,
-        "verification_passed": error is None and failures == 0,
+        **evidence,
+        "verification_method": "dual"
+        if public_key is not None and secret is not None
+        else "ed25519-sha256"
+        if public_key is not None
+        else "hmac-watermark",
+        "artifact_integrity": integrity,
+        "verified_artifacts": sum(a["hash_matches"] for a in integrity),
+        "release_integrity_passed": exact_passed if integrity or public_key else None,
+        "verification_passed": error is None
+        and failures == 0
+        and (public_key is None or exact_passed),
         "files": rows,
     }

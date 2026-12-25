@@ -16,6 +16,7 @@ class SourceDetection:
     channel: str
     corrected_words: int = 0
     reason: str = ""
+    watermark_payload: bytes | None = None
 
     @property
     def detected(self) -> bool:

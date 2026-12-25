@@ -91,6 +91,7 @@ class ImageDetection:
     canvas_size: tuple[int, int] = (0, 0)
     offset: tuple[int, int] = (0, 0)
     reason: str = ""
+    watermark_payload: bytes | None = field(default=None, repr=False)
     raw_bits: NDArray[np.uint8] = field(
         default_factory=lambda: np.empty(0, dtype=np.uint8), repr=False
     )
@@ -266,6 +267,7 @@ class BlindWatermarker:
                 result.raw_bits, result.raw_weights
             )
             result.provenance = verify_payload(decoded.data, self._secret)
+            result.watermark_payload = decoded.data
             result.authenticated = True
             result.corrected_words = decoded.corrected_words
         except (AuthenticationError, DecodeError) as exc:
