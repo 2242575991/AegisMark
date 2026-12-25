@@ -1,5 +1,5 @@
 # Reference runtime used for the checked-in Windows/Python 3.11 benchmark.
 # Install in a separate environment; pyproject.toml specifies supported ranges.
-numpy==1.26.4
+numpy==2.2.6
 scipy==1.11.4
 Pillow==10.2.0
