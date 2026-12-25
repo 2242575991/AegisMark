@@ -43,7 +43,7 @@ _FIELDS = frozenset(
         "ed25519_signature_b64",
     }
 )
-_MODALITIES = frozenset({"image", "python", "markdown", "repository"})
+_MODALITIES = frozenset({"image", "python", "markdown", "repository", "media_batch"})
 
 
 def canonical_json(data: Mapping[str, Any]) -> bytes:
@@ -231,7 +231,7 @@ def _artifact_payload(
     from aegismark.image import BlindWatermarker
 
     suffix = path.suffix.lower()
-    if suffix in {".png", ".jpg", ".jpeg", ".tif", ".tiff"}:
+    if suffix in {".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff"}:
         modality = "image"
         from PIL import Image
 

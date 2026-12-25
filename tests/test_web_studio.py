@@ -126,6 +126,26 @@ def test_image_live_demo_embed_jpeg_and_blind_extraction(studio_port: int) -> No
         },
     )
     assert status == 200 and not wrong["authenticated"] and wrong["ber"] is None
+    for attack, expected_transform in [
+        ("rot_90", "rot90"),
+        ("flip_h", "flip_h"),
+        ("rot_2", "angle_+2.0deg"),
+    ]:
+        status, rotated = request(
+            studio_port,
+            "POST",
+            "/api/image/extract",
+            {
+                **BASE,
+                "image_b64": result["image_b64"],
+                "attack": attack,
+                "allow_rotation": True,
+                "watermark_payload_hex": result["watermark_payload_hex"],
+            },
+        )
+        assert status == 200 and rotated["detected"] and rotated["authenticated"]
+        assert rotated["recovered_transform"] == expected_transform
+        assert rotated["p_value"] < 1e-6 and 0 <= rotated["ber"] < 0.2
 
 
 @pytest.mark.parametrize("attack", ATTACKS)
@@ -232,6 +252,8 @@ def test_source_demos_and_extraction(studio_port: int, mode: str) -> None:
         ("image/embed", {**BASE, "demo": True, "strength": "invalid"}),
         ("image/embed", {**BASE, "demo": True, "strength": True}),
         ("image/extract", {**BASE, "demo": True, "attack": "unsupported"}),
+        ("image/extract", {**BASE, "demo": True, "allow_rotation": "yes"}),
+        ("image/extract", {**BASE, "demo": True, "rotation_angles": [True]}),
         ("code/embed", {**BASE, "source": "def broken(:"}),
         ("text/embed", {**BASE, "source": ""}),
         ("tamper/protect", {**BASE, "demo": True, "block_size": 1.5}),

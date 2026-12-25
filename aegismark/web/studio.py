@@ -42,7 +42,7 @@ from aegismark.code import (
 )
 from aegismark.crypto.payload import PAYLOAD_SIZE, verify_payload
 from aegismark.ecc import WatermarkCodec
-from aegismark.image import BlindWatermarker, TamperGuard
+from aegismark.image import DEFAULT_ROTATION_ANGLES, BlindWatermarker, TamperGuard
 from aegismark.report.html_dashboard import residual_heatmap
 
 HTML = files("aegismark.web").joinpath("studio.html").read_text(encoding="utf-8")
@@ -59,6 +59,11 @@ ATTACKS = (
     "median_3",
     "resize_75",
     "crop_10",
+    "rot_90",
+    "rot_180",
+    "rot_270",
+    "flip_h",
+    "rot_2",
 )
 Json = dict[str, Any]
 
@@ -84,6 +89,29 @@ def _integer(data: Json, name: str, default: int) -> int:
     if type(value) is not int:
         raise ValueError(f"{name} must be an integer")
     return value
+
+
+def _boolean(data: Json, name: str, default: bool = False) -> bool:
+    value = data.get(name, default)
+    if not isinstance(value, bool):
+        raise ValueError(f"{name} must be a boolean")
+    return value
+
+
+def _rotation_angles(data: Json) -> tuple[float, ...]:
+    if "rotation_angles" not in data:
+        return DEFAULT_ROTATION_ANGLES
+    raw_angles = data["rotation_angles"]
+    if not isinstance(raw_angles, list) or len(raw_angles) > 32:
+        raise ValueError("rotation_angles must be a list of at most 32 numbers")
+    parsed: list[float] = []
+    for item in raw_angles:
+        if isinstance(item, bool) or not isinstance(item, (int, float)):
+            raise ValueError("rotation_angles must contain finite numbers")
+        if not math.isfinite(item):
+            raise ValueError("rotation_angles must contain finite numbers")
+        parsed.append(float(item))
+    return tuple(parsed)
 
 
 def _png(image: Image.Image) -> str:
@@ -148,6 +176,8 @@ def _image_extract(data: Json) -> Json:
     source = _image(data)
     secret = _string(data, "secret")
     attack = _string(data, "attack", "none")
+    allow_rotation = _boolean(data, "allow_rotation", False)
+    angles = _rotation_angles(data)
     if attack not in ATTACKS:
         raise ValueError("unsupported attack")
     if attack.startswith("jpeg_"):
@@ -160,10 +190,27 @@ def _image_extract(data: Json) -> Json:
         attacked = resize_restore(source)
     elif attack == "crop_10":
         attacked = center_crop(source)
+    elif attack == "rot_90":
+        attacked = source.transpose(Image.Transpose.ROTATE_90)
+    elif attack == "rot_180":
+        attacked = source.transpose(Image.Transpose.ROTATE_180)
+    elif attack == "rot_270":
+        attacked = source.transpose(Image.Transpose.ROTATE_270)
+    elif attack == "flip_h":
+        attacked = source.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    elif attack == "rot_2":
+        fill: tuple[int, int, int] | tuple[int, int, int, int] = (
+            (128, 128, 128, 255) if source.mode == "RGBA" else (128, 128, 128)
+        )
+        attacked = source.rotate(
+            2.0, resample=Image.Resampling.BICUBIC, expand=False, fillcolor=fill
+        )
     else:
         attacked = source
     marker = BlindWatermarker(secret, _number(data, "strength", 28))
-    evidence = marker.extract(attacked)
+    evidence = marker.extract(
+        attacked, allow_rotation=allow_rotation, rotation_angles=angles
+    )
     payload = evidence.watermark_payload
     reference = "recovered_authenticated_payload" if payload is not None else None
     if "watermark_payload_hex" in data:
@@ -179,6 +226,7 @@ def _image_extract(data: Json) -> Json:
     return {
         "image_b64": _png(attacked),
         "attack": attack,
+        "allow_rotation": allow_rotation,
         "ber": ber,
         "nc": nc,
         "coverage": coverage,

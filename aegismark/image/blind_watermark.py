@@ -9,6 +9,7 @@ Extraction uses the image and key only; no original image or PNG metadata.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -32,6 +33,7 @@ from aegismark.errors import AuthenticationError, CapacityError, DecodeError
 ImageSource = Image.Image | str | Path
 FloatArray = NDArray[np.float64]
 PILOT_SIZE = 96
+DEFAULT_ROTATION_ANGLES: tuple[float, ...] = (-3.0, -2.0, -1.0, 1.0, 2.0, 3.0)
 _U = np.array([1, 2, 2, 1])
 _V = np.array([2, 1, 2, 3])
 
@@ -76,6 +78,82 @@ def _inverse(coefficients: FloatArray) -> FloatArray:
     return blocks.transpose(0, 2, 1, 3).reshape(rows * 8, columns * 8)
 
 
+def _angle_label(angle: float) -> str:
+    text = f"{angle:+.3f}".rstrip("0")
+    if text.endswith("."):
+        text += "0"
+    return f"angle_{text}deg"
+
+
+def _neutral_fill(
+    mode: str,
+) -> int | tuple[int, int] | tuple[int, int, int] | tuple[int, int, int, int]:
+    if mode == "L":
+        return 128
+    if mode == "LA":
+        return (128, 255)
+    if mode == "RGBA":
+        return (128, 128, 128, 255)
+    return (128, 128, 128)
+
+
+def _unexpanded_size(size: tuple[int, int], angle: float) -> tuple[int, int] | None:
+    """Estimate original dimensions prior to an expand=True small-angle rotation.
+
+    Matching parity with the expanded canvas aligns the center crop to zero
+    half-pixel offset, preserving 2x2 Haar cell phase without original pixels.
+    """
+    width, height = size
+    radians = abs(math.radians(angle))
+    cos_a, sin_a = math.cos(radians), math.sin(radians)
+    denominator = cos_a * cos_a - sin_a * sin_a
+    if denominator <= 0.1:
+        return None
+    est_w = (cos_a * (width - 1.0) - sin_a * (height - 1.0)) / denominator
+    est_h = (cos_a * (height - 1.0) - sin_a * (width - 1.0)) / denominator
+    unexp_w = int(round((est_w - (width % 2)) / 2.0)) * 2 + (width % 2)
+    unexp_h = int(round((est_h - (height % 2)) / 2.0)) * 2 + (height % 2)
+    if unexp_w < 16 or unexp_h < 16 or unexp_w >= width or unexp_h >= height:
+        return None
+    return unexp_w, unexp_h
+
+
+def _center_crop(image: Image.Image, target_size: tuple[int, int]) -> Image.Image:
+    target_w, target_h = target_size
+    left = (image.width - target_w) // 2
+    top = (image.height - target_h) // 2
+    return image.crop((left, top, left + target_w, top + target_h))
+
+
+def _unrotate_builder(
+    image: Image.Image,
+    angle: float,
+    fill: int | tuple[int, int] | tuple[int, int, int] | tuple[int, int, int, int],
+) -> Callable[[], Image.Image]:
+    cached: list[Image.Image] = []
+
+    def _build() -> Image.Image:
+        if not cached:
+            cached.append(
+                image.rotate(
+                    -angle,
+                    resample=Image.Resampling.BICUBIC,
+                    expand=False,
+                    fillcolor=fill,
+                )
+            )
+        return cached[0]
+
+    return _build
+
+
+def _crop_builder(
+    fn: Callable[[], Image.Image],
+    target_size: tuple[int, int],
+) -> Callable[[], Image.Image]:
+    return lambda: _center_crop(fn(), target_size)
+
+
 @dataclass
 class ImageDetection:
     """Authentication and pilot evidence, plus raw bits for reproducible BER."""
@@ -90,6 +168,7 @@ class ImageDetection:
     attempts: int = 1
     canvas_size: tuple[int, int] = (0, 0)
     offset: tuple[int, int] = (0, 0)
+    recovered_transform: str = "identity"
     reason: str = ""
     watermark_payload: bytes | None = field(default=None, repr=False)
     raw_bits: NDArray[np.uint8] = field(
@@ -118,6 +197,7 @@ class ImageDetection:
             "attempts": self.attempts,
             "canvas_size": list(self.canvas_size),
             "offset": list(self.offset),
+            "recovered_transform": self.recovered_transform,
             "reason": self.reason,
         }
 
@@ -127,9 +207,9 @@ class BlindWatermarker:
 
     ``strength`` is the distance between adjacent integer QIM levels in the
     orthonormal DCT of Haar LL. Embed and extract must use the same strength.
-    Standard center/edge crops can be registered by a bounded canvas search;
-    arbitrary rotations, perspective changes and unknown resampling are not
-    guaranteed. The profile needs at least 432 coefficient slots.
+    Standard center/edge crops and optional orthogonal/flip/small-angle
+    rotations can be registered with exact Bonferroni multiple-testing control.
+    The profile needs at least 432 coefficient slots.
     """
 
     def __init__(self, secret: Secret, strength: float = 28.0) -> None:
@@ -224,6 +304,7 @@ class BlindWatermarker:
         self,
         source: Image.Image,
         geometry: tuple[int, int, int, int],
+        transform_name: str = "identity",
     ) -> ImageDetection:
         left, top, width, height = geometry
         cropped_width, cropped_height = width // 16 * 16, height // 16 * 16
@@ -259,6 +340,7 @@ class BlindWatermarker:
             repetition,
             canvas_size=(width, height),
             offset=(left, top),
+            recovered_transform=transform_name,
             raw_bits=bits[PILOT_SIZE:].copy(),
             raw_weights=weights[PILOT_SIZE:].copy(),
         )
@@ -314,39 +396,174 @@ class BlindWatermarker:
                             geometries.append(entry)
         return geometries
 
+    @staticmethod
+    def _normalize_angles(rotation_angles: tuple[float, ...]) -> list[float]:
+        angles: list[float] = []
+        for raw_angle in rotation_angles:
+            if isinstance(raw_angle, bool) or not isinstance(raw_angle, (int, float)):
+                raise ValueError("rotation_angles must contain finite numbers")
+            angle = float(raw_angle)
+            if not math.isfinite(angle) or abs(angle) > 45.0:
+                raise ValueError(
+                    "rotation_angles must be finite and within [-45, 45] degrees"
+                )
+            if angle != 0.0 and angle not in angles:
+                angles.append(angle)
+        return angles
+
+    def _candidate_plan(
+        self,
+        image: Image.Image,
+        *,
+        search_crops: bool,
+        reference_size: tuple[int, int] | None,
+        allow_rotation: bool,
+        angles: list[float],
+    ) -> list[tuple[str, Callable[[], Image.Image], list[tuple[int, int, int, int]]]]:
+        width, height = image.size
+        if not allow_rotation:
+            geoms = (
+                self._geometries(image.size, reference_size)
+                if search_crops
+                else [(0, 0, width, height)]
+            )
+            return [("identity", lambda: image, geoms)]
+
+        if reference_size is not None and (
+            reference_size[0] <= 0 or reference_size[1] <= 0
+        ):
+            raise ValueError(
+                "reference_size must enclose input with at most 50% padding"
+            )
+
+        plan: list[
+            tuple[str, Callable[[], Image.Image], list[tuple[int, int, int, int]]]
+        ] = []
+        orthogonal: list[tuple[str, tuple[int, int], Callable[[], Image.Image]]] = [
+            ("identity", (width, height), lambda: image),
+            (
+                "rot90",
+                (height, width),
+                lambda: image.transpose(Image.Transpose.ROTATE_270),
+            ),
+            (
+                "rot180",
+                (width, height),
+                lambda: image.transpose(Image.Transpose.ROTATE_180),
+            ),
+            (
+                "rot270",
+                (height, width),
+                lambda: image.transpose(Image.Transpose.ROTATE_90),
+            ),
+            (
+                "flip_h",
+                (width, height),
+                lambda: image.transpose(Image.Transpose.FLIP_LEFT_RIGHT),
+            ),
+        ]
+        for label, cand_size, builder in orthogonal:
+            cw, ch = cand_size
+            if not search_crops:
+                if reference_size is not None and reference_size != cand_size:
+                    continue
+                plan.append((label, builder, [(0, 0, cw, ch)]))
+            elif reference_size is None:
+                plan.append((label, builder, self._geometries(cand_size, None)))
+            else:
+                rw, rh = reference_size
+                if cw <= rw <= cw * 1.5 and ch <= rh <= ch * 1.5:
+                    plan.append(
+                        (label, builder, self._geometries(cand_size, reference_size))
+                    )
+
+        fill = _neutral_fill(image.mode)
+        for angle in angles:
+            label = _angle_label(angle)
+            unrotate = _unrotate_builder(image, angle, fill)
+            if reference_size is None:
+                plan.append((label, unrotate, [(0, 0, width, height)]))
+                if search_crops:
+                    unexp = _unexpanded_size((width, height), angle)
+                    if unexp is not None and unexp != (width, height):
+                        plan.append(
+                            (
+                                label,
+                                _crop_builder(unrotate, unexp),
+                                [(0, 0, unexp[0], unexp[1])],
+                            )
+                        )
+            else:
+                rw, rh = reference_size
+                if width <= rw <= width * 1.5 and height <= rh <= height * 1.5:
+                    geoms = (
+                        self._geometries((width, height), reference_size)
+                        if search_crops
+                        else [(0, 0, width, height)]
+                    )
+                    plan.append((label, unrotate, geoms))
+                elif rw < width <= rw * 1.5 and rh < height <= rh * 1.5:
+                    plan.append(
+                        (
+                            label,
+                            _crop_builder(unrotate, reference_size),
+                            [(0, 0, rw, rh)],
+                        )
+                    )
+
+        if reference_size is not None and not plan:
+            raise ValueError(
+                "reference_size must enclose input with at most 50% padding"
+            )
+        return plan
+
     def extract(
         self,
         source: ImageSource,
         *,
         search_crops: bool = True,
         reference_size: tuple[int, int] | None = None,
+        allow_rotation: bool = False,
+        rotation_angles: tuple[float, ...] = DEFAULT_ROTATION_ANGLES,
     ) -> ImageDetection:
-        """Blindly extract with optional crop registration using size hints.
+        """Blindly extract with optional crop and geometric orientation search.
 
         A size hint contains no original pixels. Without a hint, the bounded
         search tries nearby standard canvases with center and edge placement.
-        Bonferroni adjustment covers all planned pilot comparisons, including
-        early stopping. ``raw_bits`` are observations, not re-encoded payloads.
+        When ``allow_rotation`` is enabled, exact 90/180/270-degree rotations,
+        horizontal flips, and ``rotation_angles`` inverse rotations are tested.
+        Bonferroni adjustment multiplies every pilot p-value by the total
+        planned candidate hypothesis count, preserving the < 1e-6 guarantee.
         """
+        angles = self._normalize_angles(rotation_angles)
         image = load_image(source)
-        geometries = (
-            self._geometries(image.size, reference_size)
-            if search_crops
-            else [(0, 0, *image.size)]
+        plan = self._candidate_plan(
+            image,
+            search_crops=search_crops,
+            reference_size=reference_size,
+            allow_rotation=allow_rotation,
+            angles=angles,
         )
+        total_hypotheses = sum(len(geoms) for _, _, geoms in plan)
         candidates: list[ImageDetection] = []
-        for attempt, geometry in enumerate(geometries, 1):
-            try:
-                result = self._read_candidate(image, geometry)
-            except CapacityError:
-                continue
-            result.p_value = min(1.0, result.p_value * len(geometries))
-            result.attempts = attempt
-            candidates.append(result)
-            if result.detected:
-                return result
+        attempt = 0
+        for transform_name, builder, geometries in plan:
+            transformed: Image.Image | None = None
+            for geometry in geometries:
+                attempt += 1
+                if transformed is None:
+                    transformed = builder()
+                try:
+                    result = self._read_candidate(transformed, geometry, transform_name)
+                except CapacityError:
+                    continue
+                result.p_value = min(1.0, result.p_value * total_hypotheses)
+                result.attempts = attempt
+                candidates.append(result)
+                if result.detected:
+                    return result
         if not candidates:
             raise CapacityError("image is too small for this watermark profile")
         best = min(candidates, key=lambda item: item.p_value)
-        best.attempts = len(geometries)
+        best.attempts = total_hypotheses
         return best

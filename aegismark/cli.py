@@ -19,7 +19,12 @@ from aegismark.code import (
 )
 from aegismark.crypto.payload import Secret
 from aegismark.errors import AegisMarkError
-from aegismark.image import BlindWatermarker, TamperGuard
+from aegismark.image import (
+    DEFAULT_ROTATION_ANGLES,
+    MEDIA_MANIFEST_NAME,
+    BlindWatermarker,
+    TamperGuard,
+)
 from aegismark.io_utils import atomic_write, save_png
 
 
@@ -71,12 +76,24 @@ def _parser() -> argparse.ArgumentParser:
             sub.add_argument("--owner", required=True)
             sub.add_argument("--asset-id")
             sub.add_argument("--timestamp", type=int)
-        if name.startswith("image-"):
+        if name in {"image-embed", "image-extract"}:
             sub.add_argument("--strength", type=float, default=28)
         if name == "image-extract":
             sub.add_argument("--no-crop-search", action="store_true")
             sub.add_argument(
                 "--reference-size", type=int, nargs=2, metavar=("WIDTH", "HEIGHT")
+            )
+            sub.add_argument(
+                "--allow-rotation",
+                action="store_true",
+                help="search orthogonal orientations, horizontal flip and small angles",
+            )
+            sub.add_argument(
+                "--rotation-angles",
+                type=float,
+                nargs="+",
+                metavar="DEG",
+                help="custom small-angle candidates in degrees",
             )
         if name.startswith("tamper-"):
             sub.add_argument("--block-size", type=int, default=32)
@@ -84,6 +101,34 @@ def _parser() -> argparse.ArgumentParser:
         if name == "tamper-detect":
             sub.add_argument("--heatmap", type=Path)
             sub.add_argument("--mask", type=Path)
+    for name in ("image-batch-embed", "image-batch-verify"):
+        sub = commands.add_parser(name, help="batch media directory provenance")
+        sub.add_argument("--input-dir", required=True, type=Path)
+        keys = sub.add_mutually_exclusive_group()
+        keys.add_argument("--secret", help="demo use; prefer env var or --secret-file")
+        keys.add_argument("--secret-file", type=Path)
+        sub.add_argument("--manifest", type=Path)
+        sub.add_argument("--exclude", action="append", default=[], metavar="GLOB")
+        if name == "image-batch-embed":
+            sub.add_argument("--output-dir", required=True, type=Path)
+            sub.add_argument("--owner", required=True)
+            sub.add_argument("--asset-prefix", default="")
+            sub.add_argument("--strength", type=float, default=28)
+            sub.add_argument("--signing-key", type=Path)
+        else:
+            sub.add_argument("--public-key", type=Path)
+            sub.add_argument("--strength", type=float, default=None)
+            sub.add_argument(
+                "--allow-rotation",
+                action="store_true",
+                help="recover rotated or flipped media assets during verification",
+            )
+            sub.add_argument(
+                "--rotation-angles",
+                type=float,
+                nargs="+",
+                metavar="DEG",
+            )
     for name in ("repo-embed", "repo-verify"):
         sub = commands.add_parser(name, help="batch repository provenance")
         sub.add_argument("--input-dir", required=True, type=Path)
@@ -214,6 +259,25 @@ def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
             args.strength,
         )
         return receipt_result, 0 if receipt_result["verification_passed"] else 1
+    if command == "image-batch-verify":
+        from aegismark.image.batch_media import verify_media_directory
+
+        angles = (
+            tuple(args.rotation_angles)
+            if args.rotation_angles is not None
+            else DEFAULT_ROTATION_ANGLES
+        )
+        report = verify_media_directory(
+            args.input_dir,
+            _optional_secret(args),
+            args.manifest,
+            args.exclude,
+            args.public_key.read_bytes() if args.public_key else None,
+            strength=args.strength,
+            allow_rotation=args.allow_rotation,
+            rotation_angles=angles,
+        )
+        return report, 0 if report["verification_passed"] else 1
     if command == "repo-verify":
         from aegismark.code.repo_scanner import verify_repository
 
@@ -230,6 +294,37 @@ def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
         from aegismark.report import generate_html_report
 
         return generate_html_report(args.output, secret, args.owner, args.strength), 0
+    if command == "image-batch-embed":
+        from aegismark.image.batch_media import embed_media_directory
+
+        manifest = embed_media_directory(
+            args.input_dir,
+            args.output_dir,
+            secret,
+            args.owner,
+            strength=args.strength,
+            asset_prefix=args.asset_prefix,
+            manifest_path=args.manifest,
+            exclude=args.exclude,
+            signing_key=args.signing_key.read_bytes() if args.signing_key else None,
+        )
+        embedded_rows = [
+            row for row in manifest["files"] if row["status"] == "embedded"
+        ]
+        psnrs = [row["psnr_db"] for row in embedded_rows if row["psnr_db"] is not None]
+        ssims = [row["ssim"] for row in embedded_rows if row["ssim"] is not None]
+        return {
+            "output_dir": str(args.output_dir),
+            "manifest": str(args.manifest or args.output_dir / MEDIA_MANIFEST_NAME),
+            "total_files": len(manifest["files"]),
+            "embedded_files": len(embedded_rows),
+            "skipped_files": sum(
+                row["status"] == "skipped_small" for row in manifest["files"]
+            ),
+            "signed": "ed25519_attestation" in manifest,
+            "minimum_psnr_db": min(psnrs) if psnrs else None,
+            "mean_ssim": sum(ssims) / len(ssims) if ssims else None,
+        }, 0
     if command.startswith("repo-"):
         from aegismark.code.repo_scanner import embed_repository, verify_repository
 
@@ -259,7 +354,7 @@ def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
             }, 0
         report = verify_repository(args.input_dir, secret, args.manifest, args.exclude)
         return report, 0 if report["verification_passed"] else 1
-    if command.startswith("image-"):
+    if command in {"image-embed", "image-extract"}:
         marker = BlindWatermarker(secret, args.strength)
         if command == "image-embed":
             marked = marker.embed(args.input, args.owner, args.asset_id, args.timestamp)
@@ -267,8 +362,17 @@ def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
             result = marker.extract(args.output)
             return {"output": str(args.output), **result.to_dict()}, 0
         size_hint = tuple(args.reference_size) if args.reference_size else None
+        angles = (
+            tuple(args.rotation_angles)
+            if args.rotation_angles is not None
+            else DEFAULT_ROTATION_ANGLES
+        )
         result = marker.extract(
-            args.input, search_crops=not args.no_crop_search, reference_size=size_hint
+            args.input,
+            search_crops=not args.no_crop_search,
+            reference_size=size_hint,
+            allow_rotation=args.allow_rotation,
+            rotation_angles=angles,
         )
         return result.to_dict(), 0 if result.detected else 1
     if command.startswith("tamper-"):
