@@ -18,7 +18,7 @@ classifiers = [
   "Topic :: Security",
   "Topic :: Scientific/Engineering :: Image Processing",
 ]
-dependencies = ["numpy>=1.24,<3", "scipy>=1.10,<2", "Pillow>=10.2,<13", "cryptography>=41.0,<47"]
+dependencies = ["numpy>=1.24,<3", "scipy>=1.10,<2", "Pillow>=10.2,<13", "cryptography>=41.0,<52"]
 
 [project.urls]
 Homepage = "https://github.com/2242575991/AegisMark"
