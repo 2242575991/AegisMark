@@ -681,6 +681,21 @@ def render_dashboard(report: dict[str, Any], fixtures: str | Path) -> str:
         f"<td>{_escape(row['jsonld_receipt_preserved'])}</td></tr>"
         for row in report.get("inspect_results", [])
     )
+    office_evidence = "".join(
+        f"<tr><td>{_escape(row['format'])}</td><td>{_escape(row['algorithm'])}</td>"
+        f"<td>{_escape(row['change'])}</td>"
+        f"<td>{_escape(row['verification_passed'])}</td>"
+        f"<td>{_escape(row['expected_verification'])}</td>"
+        f"<td>{_escape(row['document_parts_preserved'])}</td></tr>"
+        for row in report.get("office_results", [])
+    )
+    audit_evidence = "".join(
+        f"<tr><td>{_escape(row['change'])}</td><td>{row['verified']}</td>"
+        f"<td>{row['tampered']}</td><td>{row['unsigned']}</td>"
+        f"<td>{row['exit_code']}</td><td>{row['expected_exit_code']}</td>"
+        f"<td>{_escape(row['serial_parallel_identical'])}</td></tr>"
+        for row in report.get("audit_results", [])
+    )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -816,7 +831,7 @@ Missing and completely stripped provenance both fail verification.</p>
 <tbody>{pdf_evidence}</tbody></table></div></section>
 <section class="panel" id="universal-inspector">
 <h2>09 · Universal forensic inspector</h2>
-<p class="muted">Seven content-detected modalities, independent of file extensions.
+<p class="muted">Ten content-detected modalities, independent of file extensions.
 Each row states its verification scope. C2PA-inspired JSON-LD preserves receipts
 and trust states; this export is not a C2PA manifest.
 Measured verified {summary.get("inspect_verified", "n/a")}/\
@@ -824,6 +839,27 @@ Measured verified {summary.get("inspect_verified", "n/a")}/\
 <div class="table-wrap"><table><thead><tr><th>Modality</th><th>Format</th>
 <th>Scope</th><th>Verified</th><th>JSON-LD receipt preserved</th></tr></thead>
 <tbody>{inspect_evidence}</tbody></table></div></section>
+<section class="panel" id="office-provenance"><h2>10 · OOXML Office provenance</h2>
+<p class="muted">DOCX, XLSX and PPTX use a signed, sorted SHA-256 inventory of
+every original package member. Document XML and media bytes are preserved;
+only content types is augmented and its original bytes are signed.
+Measured Office expectations {summary.get("office_expectations_met", "n/a")}/\
+{summary.get("office_cases", "n/a")}.
+ZIP compression and metadata are outside this member-level binding.</p>
+<div class="table-wrap"><table><thead><tr><th>Format</th><th>Authentication</th>
+<th>Change</th><th>Verified</th><th>Expected</th><th>Document parts preserved</th>
+</tr></thead><tbody>{office_evidence}</tbody></table></div></section>
+<section class="panel" id="directory-auditor"><h2>11 · Parallel directory audit</h2>
+<p class="muted">Recursive inspection of all ten modalities produces deterministic
+JSON, HTML and Markdown compliance reports. Unsigned, tampered, unverified and
+unreadable artifacts remain distinct. CI flags select failure policies.
+Measured audit expectations {summary.get("audit_expectations_met", "n/a")}/\
+{summary.get("audit_cases", "n/a")}. Each file retains its verification scope;
+identity-only provenance does not establish exact content integrity.</p>
+<div class="table-wrap"><table><thead><tr><th>Directory change</th><th>Verified</th>
+<th>Tampered</th><th>Unsigned</th><th>CI exit</th><th>Expected exit</th>
+<th>Serial/parallel identical</th></tr></thead><tbody>{audit_evidence}</tbody>
+</table></div></section>
 <section class="panel"><div class="row-heading"><h2>Reproduction
 record</h2><button id="download-json" type="button">Download run
 JSON</button></div>

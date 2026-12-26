@@ -1,0 +1,15 @@
+{
+  "version": "0.8.0",
+  "check": "modeled Node DOM plus real loopback HTTP API, not rendered-browser inspection",
+  "bilingual_controls": true,
+  "wav_pdf_office_demos": true,
+  "office_formats": [
+    "docx",
+    "xlsx",
+    "pptx"
+  ],
+  "office_download_extensions": true,
+  "wrong_keys_rejected": true,
+  "server_stopped": true,
+  "exit_code": 0
+}

@@ -613,3 +613,154 @@ def test_pdf_studio_ed25519_keys_and_ui(studio_port: int) -> None:
         assert value in html
     assert "?" * 4 not in html
     assert "iframe" not in html and "<object" not in html
+
+
+@pytest.mark.parametrize("format", ["docx", "xlsx", "pptx"])
+@pytest.mark.parametrize("algorithm", ["hmac", "ed25519"])
+def test_office_studio_demos_and_key_trust(studio_port, format, algorithm) -> None:
+    from aegismark.crypto.asymmetric import generate_ed25519_keypair
+
+    private, public, _ = generate_ed25519_keypair()
+    keys = (
+        {"secret": KEY}
+        if algorithm == "hmac"
+        else {
+            "signing_key_pem": private.decode(),
+            "public_key_pem": public.decode(),
+            "secret": "",
+        }
+    )
+    status, marked = request(
+        studio_port,
+        "POST",
+        "/api/office/embed",
+        {**BASE, **keys, "demo": True, "format": format, "timestamp": 0},
+    )
+    assert (
+        status == 200
+        and marked["verification_passed"]
+        and marked["document_parts_preserved"]
+    )
+    assert marked["format"] == format and "PRIVATE KEY" not in json.dumps(marked)
+    original = base64.b64decode(marked["original_b64"])
+    raw = base64.b64decode(marked["office_b64"])
+    import zipfile
+
+    with (
+        zipfile.ZipFile(io.BytesIO(original)) as before,
+        zipfile.ZipFile(io.BytesIO(raw)) as after,
+    ):
+        for name in before.namelist():
+            if name != "[Content_Types].xml":
+                assert before.read(name) == after.read(name)
+    verification = (
+        {"secret": KEY} if algorithm == "hmac" else {"public_key_pem": public.decode()}
+    )
+    for operation in ("extract", "verify"):
+        status, evidence = request(
+            studio_port,
+            "POST",
+            "/api/office/" + operation,
+            {"office_b64": marked["office_b64"], **verification},
+        )
+        assert (
+            status == 200
+            and evidence["verification_passed"]
+            and evidence["format"] == format
+        )
+    status, blind = request(
+        studio_port, "POST", "/api/office/extract", {"office_b64": marked["office_b64"]}
+    )
+    assert status == 200 and blind["detected"] and not blind["key_trusted"]
+    assert blind["content_matches"] and not blind["verification_passed"]
+    status, wrong = request(
+        studio_port,
+        "POST",
+        "/api/office/verify",
+        {"office_b64": marked["office_b64"], "secret": "wrong"},
+    )
+    assert status == 200 and not wrong["verification_passed"]
+
+
+@pytest.mark.parametrize("format", ["docx", "xlsx", "pptx"])
+@pytest.mark.parametrize("change", ["modified", "added", "removed", "stripped"])
+def test_office_studio_uploads_and_member_tampering(
+    studio_port, format, change
+) -> None:
+    import zipfile
+
+    from aegismark.office import embed_office, make_minimal_office
+
+    original = make_minimal_office(format)
+    raw = embed_office(original, KEY, "Publisher", timestamp=0)
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        parts = {name: archive.read(name) for name in archive.namelist()}
+    name = {
+        "docx": "word/document.xml",
+        "xlsx": "xl/worksheets/sheet1.xml",
+        "pptx": "ppt/slides/slide1.xml",
+    }[format]
+    if change == "modified":
+        parts[name] += b" "
+    elif change == "added":
+        parts["extra.bin"] = b"extra"
+    elif change == "removed":
+        del parts[name]
+    else:
+        with zipfile.ZipFile(io.BytesIO(original)) as archive:
+            parts = {name: archive.read(name) for name in archive.namelist()}
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w") as archive:
+        for name, data in parts.items():
+            archive.writestr(name, data)
+    status, result = request(
+        studio_port,
+        "POST",
+        "/api/office/verify",
+        {
+            **BASE,
+            "office_b64": "data:application/octet-stream;base64,"
+            + base64.b64encode(stream.getvalue()).decode(),
+        },
+    )
+    assert status == 200 and not result["verification_passed"]
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {},
+        {"office_b64": "%%%"},
+        {"office_b64": "bm90IGEgemlw"},
+        {"demo": True, "format": "doc"},
+        {"demo": True, "format": []},
+        {"demo": True, "owner": 1},
+        {"demo": True, "secret": 1},
+        {"demo": True, "timestamp": True},
+        {"demo": True, "timestamp": -1},
+        {"demo": True, "public_key_pem": 1},
+        {"demo": True, "signing_key_pem": 1},
+        {"demo": True, "signing_key_pem": "invalid"},
+    ],
+)
+def test_office_studio_invalid_requests(studio_port, data) -> None:
+    status, result = request(studio_port, "POST", "/api/office/embed", {**BASE, **data})
+    assert status == 400 and result["error"] and KEY not in result["error"]
+
+
+def test_office_studio_bilingual_controls_and_downloads(studio_port) -> None:
+    status, html = request(studio_port, "GET", "/")
+    assert status == 200 and 'data-tab="office"' in html
+    for value in (
+        "Office 文档",
+        "Office documents",
+        "office-format",
+        "office-public-key",
+        "office-signing-key",
+        ".docx,.xlsx,.pptx",
+        "office/embed",
+        "officeCard(",
+        "Verify Office integrity",
+        "application/vnd.openxmlformats-officedocument.",
+    ):
+        assert value in html

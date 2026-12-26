@@ -364,6 +364,39 @@ def render_report(report: dict[str, Any]) -> str:
             f"{row['verification_passed']} | {row['expected_verification']} | "
             f"{row['total_files']} |"
         )
+    lines += [
+        "",
+        "## Office packages and directory auditing",
+        "",
+        "Office checks bind uncompressed package members and preserve document XML. "
+        "ZIP metadata and compression are outside the binding. Expected rejections "
+        "remain visible below.",
+        "",
+        "| Format | Authentication | Change | Passed | Expected | Parts preserved |",
+        "|:--|:--|:--|:--:|:--:|:--:|",
+    ]
+    for row in report.get("office_results", []):
+        lines.append(
+            f"| {row['format']} | {row['algorithm']} | {row['change']} | "
+            f"{row['verification_passed']} | {row['expected_verification']} | "
+            f"{row['document_parts_preserved']} |"
+        )
+    lines += [
+        "",
+        "| Directory change | Verified | Tampered | Unsigned | Exit | Expected |",
+        "|:--|--:|--:|--:|--:|--:|",
+    ]
+    for row in report.get("audit_results", []):
+        lines.append(
+            f"| {row['change']} | {row['verified']} | {row['tampered']} | "
+            f"{row['unsigned']} | {row['exit_code']} | {row['expected_exit_code']} |"
+        )
+    lines += [
+        "",
+        "Each audit row retains its verification scope. Identity-only watermark "
+        "evidence does not establish exact content integrity. Full per-file "
+        "evidence and serial/parallel equivalence are recorded in benchmark.json.",
+    ]
     tamper = report["tamper"]
     lines += [
         "",
@@ -670,6 +703,17 @@ def run_benchmark(
         jsonld_receipts_preserved=sum(
             row["jsonld_receipt_preserved"] and row["jsonld_trust_preserved"]
             for row in report["inspect_results"]
+        ),
+        office_cases=len(report["office_results"]),
+        office_expectations_met=sum(
+            row["verification_passed"] == row["expected_verification"]
+            for row in report["office_results"]
+        ),
+        audit_cases=len(report["audit_results"]),
+        audit_expectations_met=sum(
+            row["exit_code"] == row["expected_exit_code"]
+            and row["serial_parallel_identical"]
+            for row in report["audit_results"]
         ),
     )
     atomic_write(

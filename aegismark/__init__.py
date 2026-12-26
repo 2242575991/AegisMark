@@ -4,4 +4,4 @@ Image, audio, vector, PDF, bundle, code and text APIs live in their subpackages.
 Importing the package performs no I/O or logging setup and never executes source.
 """
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"

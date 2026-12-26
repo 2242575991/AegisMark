@@ -12,6 +12,7 @@ import io
 import json
 import sys
 import wave
+import zipfile
 from importlib.metadata import version
 from importlib.resources import files
 from pathlib import Path
@@ -32,21 +33,31 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
     import aegismark
     from aegismark.audio import embed_audio
     from aegismark.audio.wav_watermark import MIN_SAMPLES
+    from aegismark.audit import audit_directory, audit_exit_code, render_audit_json
     from aegismark.bundle import create_bundle
     from aegismark.cli import main as cli_main
     from aegismark.code import embed_code, embed_text
     from aegismark.crypto.asymmetric import generate_ed25519_keypair
     from aegismark.image import BlindWatermarker
     from aegismark.inspect import inspect_artifact, to_c2pa_jsonld
+    from aegismark.office import (
+        OFFICE_FORMATS,
+        embed_office,
+        make_minimal_office,
+        verify_office,
+    )
     from aegismark.pdf import embed_pdf, make_minimal_pdf, verify_pdf
     from aegismark.sbom import attest_sbom, generate_sbom
     from aegismark.vector import embed_svg
 
-    assert aegismark.__version__ == version("aegismark") == "0.7.0"
+    assert aegismark.__version__ == version("aegismark") == "0.8.0"
     assert 'data-tab="pdf"' in files("aegismark.web").joinpath("studio.html").read_text(
         encoding="utf-8"
     )
     assert files("aegismark").joinpath("py.typed").is_file()
+    assert 'data-tab="office"' in files("aegismark.web").joinpath(
+        "studio.html"
+    ).read_text(encoding="utf-8")
     key = "public-wheel-smoke-fixture"
     owner, epoch = "Wheel smoke publisher", 1_700_000_000
     private, public, _ = generate_ed25519_keypair()
@@ -62,6 +73,30 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         assert verify_pdf(marked, **verification)["verification_passed"]
         assert not verify_pdf(marked + b"\n", **verification)["verification_passed"]
         assert not verify_pdf(original, **verification)["verification_passed"]
+        for format in OFFICE_FORMATS:
+            original_office = make_minimal_office(format)
+            office = embed_office(
+                original_office, owner=owner, timestamp=epoch, **signing
+            )
+            assert verify_office(office, **verification)["verification_passed"]
+            assert not verify_office(original_office, **verification)[
+                "verification_passed"
+            ]
+            with zipfile.ZipFile(io.BytesIO(office)) as archive:
+                parts = {name: archive.read(name) for name in archive.namelist()}
+            target = {
+                "docx": "word/document.xml",
+                "xlsx": "xl/worksheets/sheet1.xml",
+                "pptx": "ppt/slides/slide1.xml",
+            }[format]
+            parts[target] += b" "
+            changed = io.BytesIO()
+            with zipfile.ZipFile(changed, "w") as archive:
+                for name, data in parts.items():
+                    archive.writestr(name, data)
+            assert not verify_office(changed.getvalue(), **verification)[
+                "verification_passed"
+            ]
     modalities = set()
     with TemporaryDirectory(prefix=".wheel-smoke-", dir=wheel.parent) as temporary:
         root = Path(temporary)
@@ -109,6 +144,10 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
             timestamp=epoch,
         )
         (root / "sbom.bin").write_text(json.dumps(sbom), encoding="utf-8")
+        for format in OFFICE_FORMATS:
+            (root / (format + ".bin")).write_bytes(
+                embed_office(make_minimal_office(format), key, owner, timestamp=epoch)
+            )
         manifest = root / "bundle.bin"
         create_bundle(root, owner, secret=key, timestamp=epoch, output=manifest)
         for name in (
@@ -120,6 +159,7 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
             "audio",
             "sbom",
             "bundle",
+            *OFFICE_FORMATS,
         ):
             report = inspect_artifact(root / (name + ".bin"), key)
             assert report["verification_passed"], report
@@ -131,9 +171,31 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
             cli_main(["inspect", str(root / "document.bin"), "--secret", key, "--json"])
             == 0
         )
+        assert (
+            cli_main(
+                ["office", "verify", "--input", str(root / "docx.bin"), "--secret", key]
+            )
+            == 0
+        )
+        serial = audit_directory(root, key, workers=1, excludes=("inventory/**",))
+        parallel = audit_directory(root, key, workers=4, excludes=("inventory/**",))
+        assert render_audit_json(serial) == render_audit_json(parallel)
+        assert serial["summary"]["status_counts"]["verified"] == 11, serial
+        assert (
+            audit_exit_code(serial, fail_on_tampered=True, fail_on_unsigned=True) == 0
+        )
         (inventory / "original.txt").write_text("changed", encoding="utf-8")
         assert not inspect_artifact(manifest, key)["verification_passed"]
-    assert modalities == {"image", "svg", "audio", "pdf", "source", "sbom", "bundle"}
+    assert modalities == {
+        "image",
+        "svg",
+        "audio",
+        "pdf",
+        "source",
+        "sbom",
+        "bundle",
+        *OFFICE_FORMATS,
+    }
     origins = {
         name: module.__file__
         for name, module in sys.modules.items()
@@ -152,6 +214,9 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         "pdf_algorithms": ["HMAC-SHA256", "Ed25519"],
         "jsonld_receipts_preserved": True,
         "packaged_studio_pdf_tab": True,
+        "packaged_studio_office_tab": True,
+        "office_algorithms": ["HMAC-SHA256", "Ed25519"],
+        "audit_serial_parallel_identical": True,
         "tamper_rejected": True,
     }
 

@@ -46,7 +46,7 @@ async function main() {
     roots.push(element);
   };
   for (const id of ['language', 'panels', 'owner', 'asset', 'secret', 'strength']) initial(id);
-  for (const mode of ['image', 'tamper', 'code', 'text', 'svg', 'audio', 'pdf']) initial('tab-' + mode);
+  for (const mode of ['image', 'tamper', 'code', 'text', 'svg', 'audio', 'pdf', 'office']) initial('tab-' + mode);
   const walk = () => {
     const all = [];
     const visit = node => { all.push(node); node.children.forEach(visit); };
@@ -118,6 +118,32 @@ async function main() {
   await pdfAction('verify').dispatch('click');
   pdfEvidence = byId('evidence-pdf').children.find(element => element.tagName === 'details').children.find(element => element.tagName === 'pre');
   assert.equal(JSON.parse(pdfEvidence.textContent).verification_passed, false);
-  console.log('Studio DOM/API regression passed: bilingual controls, demo, exact receipt, wrong key.');
+  byId('secret').value = 'public-ui-regression-key';
+  await byId('tab-office').dispatch('click');
+  assert.equal(byId('panel-office').hidden, false);
+  byId('office-public-key');
+  byId('office-signing-key');
+  const officeAction = name => walk().find(element => element.dataset.mode === 'office' && element.dataset.action === name);
+  for (const format of ['docx', 'xlsx', 'pptx']) {
+    byId('office-format').value = format;
+    await officeAction('demo').dispatch('click');
+    assert.equal(byId('status-office').className, 'status', byId('status-office').textContent);
+    const getEvidence = () => JSON.parse(byId('evidence-office').children.find(element => element.tagName === 'details').children.find(element => element.tagName === 'pre').textContent);
+    assert.equal(getEvidence().verification_passed, true);
+    assert.equal(getEvidence().format, format);
+    assert.equal(getEvidence().document_parts_preserved, true);
+    assert.equal(byId('gallery-office').children.length, 2);
+    assert.ok(byId('gallery-office').children[1].download.endsWith('.' + format));
+    await byId('language').dispatch('click');
+    byId('office-format');
+    byId('office-signing-key');
+    await officeAction('verify').dispatch('click');
+    assert.equal(getEvidence().verification_passed, true);
+    byId('secret').value = 'wrong-ui-regression-key';
+    await officeAction('verify').dispatch('click');
+    assert.equal(getEvidence().verification_passed, false);
+    byId('secret').value = 'public-ui-regression-key';
+  }
+  console.log('Studio DOM/API regression passed: bilingual controls, WAV/PDF/Office demos, exact receipts, wrong keys and Office downloads.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

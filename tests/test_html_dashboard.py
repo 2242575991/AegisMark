@@ -294,9 +294,11 @@ def test_pdf_and_inspector_sections_contain_live_evidence(
         == 12
     )
     assert (
-        report["summary"]["inspect_cases"] == report["summary"]["inspect_verified"] == 7
+        report["summary"]["inspect_cases"]
+        == report["summary"]["inspect_verified"]
+        == 10
     )
-    assert report["summary"]["jsonld_receipts_preserved"] == 7
+    assert report["summary"]["jsonld_receipts_preserved"] == 10
     assert {r["modality"] for r in report["inspect_results"]} == {
         "image",
         "svg",
@@ -305,6 +307,9 @@ def test_pdf_and_inspector_sections_contain_live_evidence(
         "source",
         "sbom",
         "bundle",
+        "docx",
+        "xlsx",
+        "pptx",
     }
     assert all(
         r["verification_passed"] == r["expected_verification"]
@@ -324,7 +329,7 @@ def test_pdf_dashboard_does_not_hide_failed_expectations(live_dashboard) -> None
     document = render_dashboard(changed, directory / "fixtures")
     assert (
         "Measured expectations 11/12" in document
-        and "Measured verified 6/7" in document
+        and "Measured verified 6/10" in document
     )
     assert _embedded_record(document)["pdf_results"][0]["verification_passed"] is False
 
@@ -344,3 +349,60 @@ def test_legacy_dashboard_has_no_fabricated_pdf_measurements(live_dashboard) -> 
     document = render_dashboard(changed, directory / "fixtures")
     assert "Measured expectations n/a/n/a" in document
     assert "Measured verified n/a/n/a" in document
+
+
+@pytest.mark.parametrize("section", ["office-provenance", "directory-auditor"])
+def test_office_and_directory_audit_live_evidence(live_dashboard, section) -> None:
+    document, report, _ = live_dashboard
+    assert section in DashboardParser(document).ids
+    assert (
+        report["summary"]["office_cases"]
+        == report["summary"]["office_expectations_met"]
+        == 48
+    )
+    assert (
+        report["summary"]["audit_cases"]
+        == report["summary"]["audit_expectations_met"]
+        == 3
+    )
+    assert all(row["document_parts_preserved"] for row in report["office_results"])
+    assert all(
+        row["exit_code"] == row["expected_exit_code"] for row in report["audit_results"]
+    )
+    assert report["audit_sample"]["summary"]["status_counts"]["verified"] == 10
+    assert set(report["audit_sample"]["summary"]["modalities"]) == {
+        "image",
+        "source",
+        "svg",
+        "audio",
+        "pdf",
+        "sbom",
+        "bundle",
+        "docx",
+        "xlsx",
+        "pptx",
+    }
+
+
+def test_office_dashboard_retains_failed_and_missing_measurements(
+    live_dashboard,
+) -> None:
+    _, report, directory = live_dashboard
+    changed = copy.deepcopy(report)
+    changed["office_results"][0]["verification_passed"] = False
+    changed["summary"]["office_expectations_met"] = 47
+    changed["summary"]["audit_expectations_met"] = 2
+    document = render_dashboard(changed, directory / "fixtures")
+    assert "Measured Office expectations 47/48" in document
+    assert "Measured audit expectations 2/3" in document
+    assert not _embedded_record(document)["office_results"][0]["verification_passed"]
+    for key in (
+        "office_cases",
+        "office_expectations_met",
+        "audit_cases",
+        "audit_expectations_met",
+    ):
+        changed["summary"].pop(key)
+    document = render_dashboard(changed, directory / "fixtures")
+    assert "Measured Office expectations n/a/n/a" in document
+    assert "Measured audit expectations n/a/n/a" in document

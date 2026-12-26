@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.8.0 — 2026-12-27
+
+- Add pure-Python DOCX, XLSX and PPTX provenance using stdlib ZIP/XML packaging
+  and existing Ed25519/HMAC-SHA256 signatures. Bind the sorted SHA-256/size
+  inventory of every original member, preserve document XML/media, and sign
+  the original content-types stream while adding one provenance override.
+  Reject changed, added or removed parts, malformed receipts and wrong keys.
+- Add deterministic minimal Office fixtures, blind extraction, Office CLI
+  embed/extract/verify and an eighth bilingual Studio tab with all three
+  Office formats, bounded uploads and optional Ed25519 PEM keys. Extend content
+  inspection and receipt-preserving JSON-LD from seven to ten modalities.
+- Add a recursive parallel directory auditor with stable relative paths,
+  coverage and per-file verification scopes. Produce deterministic JSON, HTML
+  and Markdown; distinguish verified, tampered, unsigned, unverified, error,
+  unsupported and skipped evidence. Add independent CI policy flags.
+- Expand the complete pytest suite beyond 1,050 cases, including every-byte
+  document XML changes, all-member inventories, malformed OPC/JSON, key trust,
+  CLI exit codes, live HTTP routes, parallel determinism and report escaping.
+  Refresh live Office, ten-modality inspector and audit evidence in the offline
+  dashboard and Pages builder. Runtime dependency families remain unchanged.
+
 ## v0.7.0 — 2026-12-26
 
 - Add append-only PDF provenance using stdlib COS trailer scanning and existing

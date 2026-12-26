@@ -36,6 +36,9 @@ _MEDIA = {
     "cyclonedx": "application/vnd.cyclonedx+json",
     "spdx": "application/spdx+json",
     "bundle": "application/json",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 }
 
 
@@ -62,7 +65,7 @@ def _python(source: str) -> bool:
 
 
 def detect_format(raw: bytes) -> dict[str, str]:
-    """Identify seven modalities from magic or parsed structure, never suffixes."""
+    """Identify ten modalities from magic or parsed structure, never suffixes."""
     if not isinstance(raw, bytes) or len(raw) > MAX_INSPECT_BYTES:
         raise ValueError(f"artifact must be bytes, at most {MAX_INSPECT_BYTES} bytes")
     if raw.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -73,6 +76,10 @@ def detect_format(raw: bytes) -> dict[str, str]:
         modality, format = "audio", "wav"
     elif raw.startswith(b"%PDF-"):
         modality, format = "pdf", "pdf"
+    elif raw.startswith(b"PK\x03\x04"):
+        from aegismark.office import detect_office_format
+
+        modality = format = detect_office_format(raw)
     else:
         try:
             source = raw.decode("utf-8-sig")
@@ -118,7 +125,7 @@ def detect_format(raw: bytes) -> dict[str, str]:
 
 
 def detect_modality(raw: bytes) -> str:
-    """Return the seven-format modality name for a byte stream."""
+    """Return the ten-format modality name for a byte stream."""
     return detect_format(raw)["modality"]
 
 
@@ -228,7 +235,11 @@ def inspect_artifact(
     }
     modality = identity["modality"]
     try:
-        if modality == "pdf":
+        if modality in {"docx", "xlsx", "pptx"}:
+            from aegismark.office import verify_office
+
+            result.update(verify_office(raw, secret, public_key=public_key))
+        elif modality == "pdf":
             from aegismark.pdf import verify_pdf
 
             result.update(
@@ -344,7 +355,7 @@ def inspect_artifact(
         OSError,
         RecursionError,
     ) as exc:
-        result.update(verification_passed=False, reason=str(exc))
+        result.update(verification_passed=False, inspection_error=True, reason=str(exc))
     return result
 
 
@@ -385,6 +396,7 @@ def to_c2pa_jsonld(report: dict[str, Any]) -> dict[str, Any]:
         "pcm_sha256",
         "document_sha256",
         "artifact_sha256",
+        "inventory_sha256",
     ):
         if isinstance(statement.get(field), str) and re.fullmatch(
             r"[0-9a-f]{64}", statement[field]

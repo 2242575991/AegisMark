@@ -15,9 +15,9 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 > - **在线演示门户（GitHub Pages）**：[`https://2242575991.github.io/AegisMark/`](https://2242575991.github.io/AegisMark/)（零外部 CDN 双语架构门户 + 内嵌完整交互式视觉审计仪表盘；构建与镜像部署见 [`docs/PAGES.md`](docs/PAGES.md)）
 > - **仓库内置离线单文件审计报告**：克隆后直接用浏览器打开 [`examples/visual_audit_dashboard.html`](examples/visual_audit_dashboard.html)（含 20× 亮度残差热图、篡改定位叠加、可筛选 SVG 图与 60 项鲁棒性排序矩阵，100% 离线可用）
 > - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
-> - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验六类模态实时水印与篡改定位
+> - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验图像、源码、SVG、WAV、PDF 和 Office 水印与篡改定位
 
-**给图像、SVG 矢量图、WAV 音频、PDF 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供七模态通用取证与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.7.0，适合研究、教学和受控部署验证。
+**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.8.0，适合研究、教学和受控部署验证。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
@@ -40,10 +40,39 @@ Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开�
 | WAV 音频 | 16 位 PCM、中频 FFT 扩频 QIM、既有纠错、完整 HMAC-SHA256 或 Ed25519 | 盲溯源可容忍轻微噪声与幅度变化；签名 PCM 回执校验精确内容 |
 | 统一清单 | 混合资产 SHA-256 清单，以 Ed25519/HMAC 签名 | 在已签名排除策略下报告修改、删除、新增；包含 PDF 原始字节 |
 | PDF | 追加注释与关联交叉引用修订，不改写原始字节 | HMAC-SHA256/Ed25519 绑定原文档、发布者、资产与时间；无新增 PDF 依赖 |
-| 通用取证 | 七模态按内容识别，输出人类摘要、JSON 与 C2PA 风格 JSON-LD | 保留原始回执、身份与摘要声明、密钥信任及验证范围 |
+| Office | DOCX/XLSX/PPTX，标准库 ZIP/XML 与既有 Ed25519/HMAC | 绑定全部原始部件；保留用户 XML 与媒体，仅扩展内容类型 |
+| 通用取证 | 十模态按内容识别，输出人类摘要、JSON 与 C2PA 风格 JSON-LD | 保留原始回执、身份与摘要声明、密钥信任及验证范围 |
+| 目录审计 | 有界并行递归取证，确定性 JSON/HTML/Markdown 报告 | 文件状态、覆盖率与 CI 失败策略；区分未签名、篡改和信任不足 |
 | 基准 | 20 种图像变换 × 3 幅原创程序生成图；代码/文本变换、负对照、定位实验 | JSON、CSV、Markdown 和实际样例一起生成，保留失败项 |
 
-## PDF 结构溯源与通用取证（v0.7.0）
+## Office 包级溯源与目录审计（v0.8.0）
+
+```bash
+aegismark office embed --input original.docx --output marked.docx --secret-file key.txt --owner "Publisher"
+aegismark office extract --input marked.docx
+aegismark office verify --input marked.docx --secret-file key.txt
+aegismark office embed --input original.xlsx --output signed.xlsx --signing-key private.pem --owner "Publisher"
+aegismark office verify --input signed.xlsx --public-key public.pem
+aegismark inspect marked.docx --secret-file key.txt --json
+aegismark audit-dir assets --secret-file key.txt --workers 4 --fail-on-tampered --fail-on-unsigned --output audit.json
+aegismark audit-dir assets --secret-file key.txt --format html --output audit.html
+aegismark audit-dir assets --secret-file key.txt --format markdown --output audit.md
+```
+
+相同命令也支持 `.pptx`。嵌入仅增加 `aegismark/provenance.json` 并扩展
+`[Content_Types].xml`，保留其他原始 ZIP 部件的解压后字节。签名绑定排序后的
+全部原始部件 SHA-256、长度及原始内容类型文件；修改任意文档 XML 字节、增删
+部件、伪造记录或使用错误密钥均无法通过验证。ZIP 压缩、顺序、时间戳及注释不在
+此部件级绑定范围内；Office 保存可能使其失效，已有 OPC 数字签名也可能受影响。
+不新增外部 Office 依赖。
+
+Studio 第八个标签支持三种格式的上传、下载、样例及两种签名方式。`inspect` 按
+内容识别十种模态。目录审计保留逐文件验证范围，区分未签名和可信密钥不足；
+错误返回退出码 2，启用的合规失败策略返回 1。需要将信任不足纳入 CI 时使用
+`--fail-on-unverified`。报告应放在已签名清单之外。协议、容量与 SDK 见
+[Office 与目录取证指南](docs/OFFICE_AUDIT.md)。
+
+## PDF 结构溯源与通用取证（始于 v0.7.0）
 
 ```bash
 aegismark pdf embed --input original.pdf --output marked.pdf --secret-file key.txt --owner "Publisher"
@@ -61,7 +90,7 @@ PDF 通道仅追加注释与带 `/Prev` 的交叉引用修订，完整保留原�
 修改任意正文或溯源修订字节、移除溯源都会使精确验证失败。原 PDF 的认证策略可能
 禁止追加修订；这不是 PDF 数字签章或可信时间戳。
 
-`inspect` 按字节与结构识别 PNG/JPEG、SVG、WAV、PDF、源码/文本、CycloneDX/SPDX
+`inspect` 按字节与结构识别 PNG/JPEG、SVG、WAV、PDF、DOCX/XLSX/PPTX、源码/文本、CycloneDX/SPDX
 与跨模态清单，不依赖扩展名。输出明确标注验证范围：身份水印不能证明正文完整。
 `--input-dir` 指定 SBOM 清单文件根目录或自定义 bundle 根目录，`--receipt` 接收已有
 Ed25519 文件回执或精确 PCM 音频回执。JSON-LD 映射身份、时间、摘要和签名，保留
@@ -270,6 +299,8 @@ aegismark/
   ecc/          扩展 Hamming、交织、重复与加权解码
   image/        盲 DWT-DCT-QIM、独立块认证
   code/         AST 等价变换、Unicode 文本帧、仓库扫描与认证清单
+  office/       DOCX/XLSX/PPTX 包成员签名与盲提取
+  audit.py      十模态并行目录取证与确定性合规报告
   report/       自包含 HTML 审计仪表盘
   web/          本地双语交互 Studio 与有界 JSON API
   benchmark/    原创样例、固定变换矩阵、指标与报告
@@ -284,8 +315,8 @@ docs/           算法、安全模型、演示与真实协作任务
 
 <!-- VERIFIED_METRICS_START -->
 - 图像载荷恢复：**57/60**（3 幅图 × 20 种变换）。
-- 嵌入质量：PSNR **41.10–42.27 dB**; SSIM **0.9550–0.9928**.
-- 最大原始 BER：**30.60%**；最小 NC：**0.3880**；成功恢复案例的最大校正导频 p 值：**4.850e-07**（阈值 p < 10⁻⁶）。
+- 嵌入质量：PSNR **41.35–42.23 dB**; SSIM **0.9554–0.9928**.
+- 最大原始 BER：**29.87%**；最小 NC：**0.4026**；成功恢复案例的最大校正导频 p 值：**1.037e-11**（阈值 p < 10⁻⁶）。
 - 对齐块拼接定位 IoU：**1.00**；误报像素：**0**。
 - 负对照认证阳性：**0/6**；代码/文本预期符合：**8/8**，含两个预期证据丢失案例。
 <!-- VERIFIED_METRICS_END -->

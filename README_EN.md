@@ -16,7 +16,7 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, WAV audio, PDF documents, Python source and technical Markdown, with signed bundles, seven-format forensic inspection and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.7.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.8.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
@@ -39,10 +39,42 @@ Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU 
 | WAV audio | 16-bit PCM, keyed FFT spread QIM, existing ECC, full HMAC-SHA256 or Ed25519 | Blind provenance can survive mild noise/scaling; signed PCM receipts check exact content |
 | Unified bundle | One Ed25519/HMAC statement over mixed-asset SHA-256 inventories | Detects changed, missing and added files under a signed exclusion policy; PDF bytes included |
 | PDF | Append-only comments and linked classic/stream cross-reference revisions | Full original bytes, owner, asset and timestamp bound by HMAC-SHA256/Ed25519; no PDF dependency |
-| Universal inspector | Content detection across seven modalities; human, JSON and C2PA-inspired JSON-LD | Preserves raw receipts, identity/digest claims, key trust and verification scope |
+| Office | DOCX/XLSX/PPTX, stdlib ZIP/XML and existing Ed25519/HMAC signatures | Binds every original package member; document XML/media retained; only content types augmented |
+| Universal inspector | Content detection across ten modalities; human, JSON and C2PA-inspired JSON-LD | Preserves raw receipts, identity/digest claims, key trust and verification scope |
+| Directory audit | Bounded parallel recursive inspection; deterministic JSON/HTML/Markdown | Per-file status and coverage; independent CI flags for tampered, unsigned or unverified evidence |
 | Benchmark | Three original procedural fixtures × twenty transformations, source cases and controls | JSON, CSV, Markdown and actual example artifacts; failures remain visible |
 
-## PDF provenance and universal inspection (v0.7.0)
+## Office provenance and directory audits (v0.8.0)
+
+```bash
+aegismark office embed --input original.docx --output marked.docx --secret-file key.txt --owner "Publisher"
+aegismark office extract --input marked.docx
+aegismark office verify --input marked.docx --secret-file key.txt
+aegismark office embed --input original.xlsx --output signed.xlsx --signing-key private.pem --owner "Publisher"
+aegismark office verify --input signed.xlsx --public-key public.pem
+aegismark inspect marked.docx --secret-file key.txt --json
+aegismark audit-dir assets --secret-file key.txt --workers 4 --fail-on-tampered --fail-on-unsigned --output audit.json
+aegismark audit-dir assets --secret-file key.txt --format html --output audit.html
+aegismark audit-dir assets --secret-file key.txt --format markdown --output audit.md
+```
+
+The same Office commands support `.pptx`. Embedding adds
+`aegismark/provenance.json` and one content-type override, preserving every other
+original member's uncompressed bytes. Sorted SHA-256/size records include all
+original members and the original `[Content_Types].xml`. Verification rejects
+single-byte document XML changes, added/removed members, forged records and
+wrong keys. ZIP compression, order, timestamps and comments are outside this
+member-level binding. Saving in Office can invalidate it; existing OPC digital
+signatures may also be affected. No external Office dependency is added.
+
+The eighth Studio tab supports DOCX/XLSX/PPTX upload, download, demos and both
+signing mechanisms. `inspect` now covers ten modalities by content. Directory
+audits retain each verification scope and distinguish unsigned evidence from
+unverified keys. Errors return exit 2; selected compliance failures return 1.
+Use `--fail-on-unverified` when missing key trust must also fail CI. Keep reports
+outside signed inventories. See [Office and directory audit protocol](docs/OFFICE_AUDIT.md).
+
+## PDF provenance and universal inspection (since v0.7.0)
 
 ```bash
 aegismark pdf embed --input original.pdf --output marked.pdf --secret-file key.txt --owner "Publisher"
@@ -61,7 +93,7 @@ SHA-256, owner, asset, length and timestamp. Exact verification rejects changed
 body/trailer bytes and absent or stripped provenance. No PDF library is added.
 Existing PDF certification policies may disallow appended revisions.
 
-`inspect` detects image (PNG/JPEG), SVG, WAV, PDF, source/text, CycloneDX/SPDX and
+`inspect` detects image (PNG/JPEG), SVG, WAV, PDF, DOCX/XLSX/PPTX, source/text, CycloneDX/SPDX and
 bundles from bytes and structure, even with misleading filenames. It states each
 verification scope; image/source identity does not imply content integrity.
 Use `--input-dir` for SBOM file inventories or a custom bundle root, and
@@ -273,7 +305,7 @@ flowchart LR
     G[Signed block features] --> M[Tamper mask and heatmap]
 ```
 
-`crypto/` defines the wire format, HKDF and statistics; `ecc/` provides the codec; `image/` implements blind embedding and independent block authentication; `code/` handles Python/Markdown and repository manifests; `report/` renders offline visual audits; `benchmark/` defines fixtures, transformations and reports; `cli.py` connects them through atomic file writes. See [ALGORITHMS.md](docs/ALGORITHMS.md) for equations and protocol details.
+`crypto/` defines the wire format, HKDF and statistics; `ecc/` provides the codec; `image/` implements blind embedding and independent block authentication; `code/` handles Python/Markdown and repository manifests; `office/` signs Office package members; `audit.py` inspects directories in parallel; `report/` renders offline visual audits; `benchmark/` defines fixtures, transformations and reports; `cli.py` connects them through atomic file writes. See [ALGORITHMS.md](docs/ALGORITHMS.md) for equations and protocol details.
 
 ## Verified benchmark
 
@@ -281,8 +313,8 @@ The checked-in [Markdown report](examples/benchmark_report.md) and [JSON record]
 
 <!-- VERIFIED_METRICS_START -->
 - Image payload recovery: **57/60** (3 fixtures × 20 transformations).
-- Embedding quality: PSNR **41.10–42.27 dB**; SSIM **0.9550–0.9928**.
-- Maximum raw BER: **30.60%**; minimum NC: **0.3880**; maximum corrected pilot p among recovered cases: **4.850e-07** (threshold p < 10⁻⁶).
+- Embedding quality: PSNR **41.35–42.23 dB**; SSIM **0.9554–0.9928**.
+- Maximum raw BER: **29.87%**; minimum NC: **0.4026**; maximum corrected pilot p among recovered cases: **1.037e-11** (threshold p < 10⁻⁶).
 - Aligned block-splice mask IoU: **1.00**; false-positive pixels: **0**.
 - Authenticated control positives: **0/6**; code/text expectations met: **8/8**, including two expected evidence-loss cases.
 <!-- VERIFIED_METRICS_END -->

@@ -1,5 +1,10 @@
 # PDF provenance and universal inspection — v0.7.0
 
+Version 0.8.0 also adds DOCX/XLSX/PPTX, expanding inspection to ten modalities,
+and parallel directory audits. See [OFFICE_AUDIT.md](OFFICE_AUDIT.md) for the
+current Office protocol and audit status/exit-code contracts. The PDF protocol
+and seven original modality scopes below continue to apply.
+
 `aegismark.pdf` uses only Python's standard library and the existing AegisMark
 signature implementation. Runtime requirements remain NumPy, SciPy, Pillow and
 cryptography. No PDF parser, renderer or JSON-LD network service is required.

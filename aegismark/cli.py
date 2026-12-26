@@ -48,7 +48,8 @@ def _secret(args: argparse.Namespace) -> Secret:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="aegismark",
-        description="Authenticated image, SVG, WAV, PDF, source, SBOM and bundles",
+        description="Authenticated image, SVG, WAV, PDF, Office, source, "
+        "SBOM and bundles",
     )
     parser.add_argument(
         "--version", action="version", version=f"AegisMark {__version__}"
@@ -57,6 +58,7 @@ def _parser() -> argparse.ArgumentParser:
     _add_provenance_commands(commands)
     _add_multimodal_commands(commands)
     _add_document_commands(commands)
+    _add_audit_command(commands)
     names = [
         "image-embed",
         "image-extract",
@@ -194,8 +196,10 @@ def _parser() -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     command = args.command
-    if command in {"pdf", "inspect"}:
+    if command in {"pdf", "office", "inspect"}:
         return _run_document(args)
+    if command == "audit-dir":
+        return _run_audit(args)
     if command in {"audio", "bundle"}:
         return _run_multimodal(args)
     if command in {"svg", "sbom"}:
@@ -432,7 +436,11 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         data, status = _run(args)
-        if args.command == "inspect" and not args.json and not args.c2pa_jsonld:
+        if args.command == "audit-dir":
+            from aegismark.audit import render_audit_json
+
+            print(data.pop("rendered_report", "") or render_audit_json(data), end="")
+        elif args.command == "inspect" and not args.json and not args.c2pa_jsonld:
             from aegismark.inspect import format_summary
 
             print(format_summary(data), end="")
@@ -455,7 +463,7 @@ def main(argv: list[str] | None = None) -> int:
 
 def _add_document_commands(commands: Any) -> None:
     inspector = commands.add_parser(
-        "inspect", help="auto-detect and inspect seven artifact formats"
+        "inspect", help="auto-detect and inspect ten artifact modalities"
     )
     inspector.add_argument("path", type=Path)
     keys = inspector.add_mutually_exclusive_group()
@@ -473,22 +481,26 @@ def _add_document_commands(commands: Any) -> None:
     output = inspector.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true")
     output.add_argument("--c2pa-jsonld", action="store_true")
-    pdf = commands.add_parser("pdf", help="append-only PDF provenance")
-    operations = pdf.add_subparsers(dest="operation", required=True)
-    for operation in ("embed", "extract", "verify"):
-        sub = operations.add_parser(operation)
-        sub.add_argument("--input", type=Path, required=True)
-        keys = sub.add_mutually_exclusive_group()
-        keys.add_argument("--secret")
-        keys.add_argument("--secret-file", type=Path)
-        if operation == "embed":
-            keys.add_argument("--signing-key", type=Path)
-            sub.add_argument("--output", type=Path, required=True)
-            sub.add_argument("--owner", required=True)
-            sub.add_argument("--asset-id")
-            sub.add_argument("--timestamp", type=int)
-        else:
-            sub.add_argument("--public-key", type=Path)
+    for name, help_text in (
+        ("pdf", "append-only PDF provenance"),
+        ("office", "DOCX/XLSX/PPTX member-bound OPC provenance"),
+    ):
+        group = commands.add_parser(name, help=help_text)
+        operations = group.add_subparsers(dest="operation", required=True)
+        for operation in ("embed", "extract", "verify"):
+            sub = operations.add_parser(operation)
+            sub.add_argument("--input", type=Path, required=True)
+            keys = sub.add_mutually_exclusive_group()
+            keys.add_argument("--secret")
+            keys.add_argument("--secret-file", type=Path)
+            if operation == "embed":
+                keys.add_argument("--signing-key", type=Path)
+                sub.add_argument("--output", type=Path, required=True)
+                sub.add_argument("--owner", required=True)
+                sub.add_argument("--asset-id")
+                sub.add_argument("--timestamp", type=int)
+            else:
+                sub.add_argument("--public-key", type=Path)
 
 
 def _run_document(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
@@ -514,7 +526,14 @@ def _run_document(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
             audio_strength=args.audio_strength,
         )
         return result, 0 if result["verification_passed"] else 1
-    from aegismark.pdf import embed_pdf, extract_pdf, verify_pdf
+    if args.command == "office":
+        from aegismark.office import embed_office, extract_office, verify_office
+
+        embed, extract, verify = embed_office, extract_office, verify_office
+    else:
+        from aegismark.pdf import embed_pdf, extract_pdf, verify_pdf
+
+        embed, extract, verify = embed_pdf, extract_pdf, verify_pdf
 
     if args.operation == "embed":
         protected = {args.input.resolve()}
@@ -522,9 +541,11 @@ def _run_document(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
             if key_path:
                 protected.add(key_path.resolve())
         if args.output.resolve() in protected:
-            raise ValueError("PDF output must differ from input and key files")
+            raise ValueError(
+                f"{args.command.upper()} output must differ from input and key files"
+            )
         secret = None if args.signing_key else _secret(args)
-        marked = embed_pdf(
+        marked = embed(
             args.input,
             secret,
             args.owner,
@@ -532,22 +553,94 @@ def _run_document(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
             args.timestamp,
             signing_key=args.signing_key.read_bytes() if args.signing_key else None,
         )
-        evidence = extract_pdf(marked, secret)
+        evidence = extract(marked, secret)
         atomic_write(args.output, marked)
         return {
             "output": str(args.output),
             "algorithm": evidence.get("algorithm"),
-            "body_preserved": True,
+            "body_preserved"
+            if args.command == "pdf"
+            else "document_parts_preserved": True,
             "receipt": evidence["receipt"],
         }, 0
     secret = _optional_secret(args)
-    result = (verify_pdf if args.operation == "verify" else extract_pdf)(
+    result = (verify if args.operation == "verify" else extract)(
         args.input, secret, public_key=public
     )
     passed = result["verification_passed"]
     if args.operation == "extract" and secret is None and public is None:
         passed = result["receipt"] is not None
     return result, 0 if passed else 1
+
+
+def _add_audit_command(commands: Any) -> None:
+    auditor = commands.add_parser(
+        "audit-dir", help="parallel ten-modality forensic directory audit"
+    )
+    auditor.add_argument("directory", type=Path)
+    keys = auditor.add_mutually_exclusive_group()
+    keys.add_argument("--secret")
+    keys.add_argument("--secret-file", type=Path)
+    auditor.add_argument("--public-key", type=Path)
+    auditor.add_argument("--workers", type=int, default=4)
+    auditor.add_argument("--exclude", action="append", default=[], metavar="GLOB")
+    auditor.add_argument(
+        "--format", choices=("json", "html", "markdown"), default="json"
+    )
+    auditor.add_argument("--output", type=Path)
+    auditor.add_argument("--strength", type=float, default=28)
+    auditor.add_argument("--audio-strength", type=float, default=0.18)
+    auditor.add_argument("--fail-on-tampered", action="store_true")
+    auditor.add_argument("--fail-on-unsigned", action="store_true")
+    auditor.add_argument("--fail-on-unverified", action="store_true")
+
+
+def _run_audit(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
+    from aegismark.audit import (
+        audit_directory,
+        audit_exit_code,
+        render_audit_html,
+        render_audit_json,
+        render_audit_markdown,
+    )
+
+    excludes = list(args.exclude)
+    if args.output:
+        protected = {
+            path.resolve() for path in (args.secret_file, args.public_key) if path
+        }
+        if args.output.resolve() in protected:
+            raise ValueError("audit output must differ from key files")
+        if args.output.resolve().is_relative_to(args.directory.resolve()):
+            excludes.append(
+                args.output.resolve().relative_to(args.directory.resolve()).as_posix()
+            )
+    result = audit_directory(
+        args.directory,
+        _optional_secret(args),
+        public_key=args.public_key.read_bytes() if args.public_key else None,
+        workers=args.workers,
+        excludes=excludes,
+        strength=args.strength,
+        audio_strength=args.audio_strength,
+    )
+    if args.output:
+        render = {
+            "json": render_audit_json,
+            "html": render_audit_html,
+            "markdown": render_audit_markdown,
+        }[args.format]
+        atomic_write(args.output, render(result).encode("utf-8"))
+    elif args.format != "json":
+        render = render_audit_html if args.format == "html" else render_audit_markdown
+        # main() handles textual formats so stdout remains one complete report.
+        result = {**result, "rendered_report": render(result)}
+    return result, audit_exit_code(
+        result,
+        fail_on_tampered=args.fail_on_tampered,
+        fail_on_unsigned=args.fail_on_unsigned,
+        fail_on_unverified=args.fail_on_unverified,
+    )
 
 
 def _add_provenance_commands(commands: Any) -> None:

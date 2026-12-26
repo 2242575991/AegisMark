@@ -251,3 +251,44 @@ def test_portal_partial_document_evidence_remains_unmeasured(summary: dict) -> N
     assert "Measured PDF expectations n/a" in page
     assert "verified n/a" in page
     assert "12/12" not in page and "7/7" not in page
+
+
+@pytest.mark.parametrize("office_ok,audit_ok", [(48, 3), (47, 2), (0, 0)])
+def test_portal_office_directory_commands_and_measured_evidence(
+    office_ok, audit_ok
+) -> None:
+    record = extract_audit_record(_synthetic_dashboard_html())
+    record["summary"].update(
+        office_cases=48,
+        office_expectations_met=office_ok,
+        audit_cases=3,
+        audit_expectations_met=audit_ok,
+    )
+    page = render_portal_index(record)
+    assert "office-audit-features" in StaticResourceParser(page).ids
+    for value in (
+        "Office Provenance",
+        "Office 包级溯源",
+        "DOCX / XLSX / PPTX",
+        "office embed",
+        "office extract",
+        "office verify",
+        "audit-dir assets",
+        "--fail-on-tampered",
+        "--fail-on-unsigned",
+        "--workers 4",
+        f"{office_ok}/48",
+        f"{audit_ok}/3",
+        "JSON / HTML / Markdown",
+    ):
+        assert value in page
+
+
+@pytest.mark.parametrize("summary", [{}, {"office_cases": 48}, {"audit_cases": 3}])
+def test_portal_missing_office_directory_evidence_is_explicit(summary) -> None:
+    record = extract_audit_record(_synthetic_dashboard_html())
+    record["summary"].update(summary)
+    page = render_portal_index(record)
+    assert "Measured Office expectations n/a" in page
+    assert "directory audit expectations n/a" in page
+    assert "48/48" not in page and "3/3" not in page

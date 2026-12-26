@@ -1,0 +1,1877 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy"
+ content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>AegisMark directory audit</title><style>
+body{font:15px/1.6 system-ui,sans-serif;color:#173431;background:#f3f6f3;margin:24px}
+main{max-width:1400px;margin:auto}table{width:100%;border-collapse:collapse;background:white}
+th,td{text-align:left;padding:10px;border:1px solid #dce6e2;overflow-wrap:anywhere}
+.table{overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main><h1>AegisMark directory audit</h1>
+<p>Version 0.8.0.
+Files: 11; supported: 10;
+verified coverage: 100.00%.</p>
+<p>verified: 10 · tampered: 0 · unsigned: 0 · unverified: 0 · error: 0 · unsupported: 0 · skipped: 1</p><p>Verification scope is reported per file.
+Identity-only evidence does not assert exact content integrity.</p>
+<div class="table"><table><thead><tr><th>Path</th><th>Modality</th>
+<th>Status</th><th>Verification scope</th><th>Reason</th></tr></thead>
+<tbody><tr><td>audio.bin</td><td>audio</td><td>verified</td><td>exact-pcm</td><td></td></tr><tr><td>audio.bin.aegismark.json</td><td>n/a</td><td>skipped</td><td>n/a</td><td>auxiliary audio receipt checked with its WAV artifact</td></tr><tr><td>bundle.bin</td><td>bundle</td><td>verified</td><td>bundle-inventory</td><td></td></tr><tr><td>document.bin</td><td>pdf</td><td>verified</td><td>exact-pdf-bytes</td><td></td></tr><tr><td>docx.bin</td><td>docx</td><td>verified</td><td>office-package-members</td><td></td></tr><tr><td>image.bin</td><td>image</td><td>verified</td><td>watermark-identity</td><td></td></tr><tr><td>pptx.bin</td><td>pptx</td><td>verified</td><td>office-package-members</td><td></td></tr><tr><td>sbom.bin</td><td>sbom</td><td>verified</td><td>sbom-document</td><td></td></tr><tr><td>source.bin</td><td>source</td><td>verified</td><td>watermark-identity</td><td></td></tr><tr><td>vector.bin</td><td>svg</td><td>verified</td><td>svg-artwork</td><td></td></tr><tr><td>xlsx.bin</td><td>xlsx</td><td>verified</td><td>office-package-members</td><td></td></tr></tbody></table></div>
+<details><summary>Full JSON evidence</summary>
+<pre>{
+  &quot;auditor_version&quot;: &quot;0.8.0&quot;,
+  &quot;exclude_globs&quot;: [
+    &quot;inventory/**&quot;
+  ],
+  &quot;excluded_directory_names&quot;: [
+    &quot;.git&quot;,
+    &quot;.mypy_cache&quot;,
+    &quot;.pytest_cache&quot;,
+    &quot;.ruff_cache&quot;,
+    &quot;.venv&quot;,
+    &quot;__pycache__&quot;,
+    &quot;venv&quot;
+  ],
+  &quot;files&quot;: [
+    {
+      &quot;format&quot;: &quot;wav&quot;,
+      &quot;inspection&quot;: {
+        &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+        &quot;artifact_sha256&quot;: &quot;afabe3ed41ef364df8ea5e7c6c72dfef1da96a883e73ba28db8d376b794ab160&quot;,
+        &quot;authenticated&quot;: true,
+        &quot;content_matches&quot;: true,
+        &quot;corrected_words&quot;: 0,
+        &quot;detected&quot;: true,
+        &quot;format&quot;: &quot;wav&quot;,
+        &quot;inspector_version&quot;: &quot;0.8.0&quot;,
+        &quot;key_trusted&quot;: true,
+        &quot;media_type&quot;: &quot;audio/wav&quot;,
+        &quot;modality&quot;: &quot;audio&quot;,
+        &quot;path&quot;: &quot;audio.bin&quot;,
+        &quot;provenance&quot;: {
+          &quot;asset_id&quot;: &quot;7c7ad835&quot;,
+          &quot;owner_id&quot;: &quot;f4a19270&quot;,
+          &quot;timestamp&quot;: 1700000000,
+          &quot;version&quot;: 1
+        },
+        &quot;reason&quot;: &quot;&quot;,
+        &quot;receipt&quot;: {
+          &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+          &quot;signature_b64&quot;: &quot;H6IWU/QHWG93lD/sOsO2Yw8oPaKDweNDQF5A5Oh0QBo=&quot;,
+          &quot;statement&quot;: {
+            &quot;channels&quot;: 1,
+            &quot;kind&quot;: &quot;aegismark-audio-receipt&quot;,
+            &quot;owner&quot;: &quot;SEU-CyberSec&quot;,
+            &quot;packet_hex&quot;: &quot;41570148414d016553f100f4a192707c7ad83522f0c8d77a44195910793274c80b512ce2775a59a7ac63d6d0b7733ba31a92c8b7cd114b90d00000000000000000000000000000000000000000000000000000000000000000&quot;,
+            &quot;pcm_sha256&quot;: &quot;ddef93834d42738eeb785c17d89332b194c0fcb04888a0fad962b1f50d12b138&quot;,
+            &quot;sample_count&quot;: 274432,
+            &quot;sample_rate&quot;: 44100,
+            &quot;schema_version&quot;: 1,
+            &quot;strength&quot;: 0.18
+          }
+        },
+        &quot;schema_version&quot;: 1,
+        &quot;signature_valid&quot;: true,
+        &quot;size_bytes&quot;: 548908,
+        &quot;verification_passed&quot;: true,
+        &quot;verification_scope&quot;: &quot;exact-pcm&quot;
+      },
+      &quot;modality&quot;: &quot;audio&quot;,
+      &quot;path&quot;: &quot;audio.bin&quot;,
+      &quot;reason&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;format&quot;: null,
+      &quot;modality&quot;: null,
+      &quot;path&quot;: &quot;audio.bin.aegismark.json&quot;,
+      &quot;reason&quot;: &quot;auxiliary audio receipt checked with its WAV artifact&quot;,
+      &quot;status&quot;: &quot;skipped&quot;
+    },
+    {
+      &quot;format&quot;: &quot;bundle&quot;,
+      &quot;inspection&quot;: {
+        &quot;added_files&quot;: [],
+        &quot;artifact_sha256&quot;: &quot;2863ae86b1f7451d2aa321593c1113521eb58548e279a43b9e4b4f2b36a54fbb&quot;,
+        &quot;authenticated&quot;: true,
+        &quot;content_matches&quot;: true,
+        &quot;detected&quot;: true,
+        &quot;files_match&quot;: true,
+        &quot;format&quot;: &quot;bundle&quot;,
+        &quot;inspector_version&quot;: &quot;0.8.0&quot;,
+        &quot;key_trusted&quot;: true,
+        &quot;media_type&quot;: &quot;application/json&quot;,
+        &quot;missing_files&quot;: [],
+        &quot;modality&quot;: &quot;bundle&quot;,
+        &quot;modified_files&quot;: [],
+        &quot;owner&quot;: &quot;SEU-CyberSec&quot;,
+        &quot;path&quot;: &quot;bundle.bin&quot;,
+        &quot;provenance&quot;: {
+          &quot;excludes&quot;: [],
+          &quot;files&quot;: [
+            {
+              &quot;modality&quot;: &quot;artifact&quot;,
+              &quot;path&quot;: &quot;audio.bin&quot;,
+              &quot;sha256&quot;: &quot;afabe3ed41ef364df8ea5e7c6c72dfef1da96a883e73ba28db8d376b794ab160&quot;,
+              &quot;size&quot;: 548908
+            },
+            {
+              &quot;modality&quot;: &quot;artifact&quot;,
+              &quot;path&quot;: &quot;audio.bin.aegismark.json&quot;,
+              &quot;sha256&quot;: &quot;49ca3156d4a6c9a9320e9ae77f70b8e0f15252fcb4ef838dcd03c96857689ecc&quot;,
+              &quot;size&quot;: 546
+            },
+            {
+              &quot;modality&quot;: &quot;artifact&quot;,
+              &quot;path&quot;: &quot;document.bin&quot;,
+              &quot;sha256&quot;: &quot;ff2751b162640a33837cde9d100ba9553f257552d1588fe4465fe1a0e90c2690&quot;,
+              &quot;size&quot;: 1244
+            },
+            {
+              &quot;modality&quot;: &quot;artifact&quot;,
+              &quot;path&quot;: &quot;docx.bin&quot;,
+              &quot;sha256&quot;: &quot;62c034e938af01a857449088446bc9b695ddbb4cb5181f1eec48de56feb74c52&quot;,
+              &quot;size&quot;: 1880
+            },
+            {
+              &quot;modality&quot;: &quot;artifact&quot;,
+              &quot;path&quot;: &quot;image.bin&quot;,
+              &quot;sha256&quot;: &quot;b20c3252c0f53987a585908da02374101542f5968f87097756c223242afea7d6&quot;,
+              &quot;size&quot;: 193197
+            },
+            {
+              &quot;modality&quot;: &quot;document&quot;,
+              &quot;path&quot;: &quot;inventory/asset.txt&quot;,
+              &quot;sha256&quot;: &quot;ac2b91714a9d6486857820d75b66837b9493e7f220df7ec2cdfb3e9ef2966442&quot;,
+              &quot;size&quot;: 27
+            },
+            {
+              &quot;modality&quot;: &quot;artifact&quot;,
+              &quot;path&quot;: &quot;pptx.bin&quot;,
+              &quot;sha256&quot;: &quot;79d66dd3b0cb6e5e1255cafba667b85aa317d8e02135d372b94393f91b7e3b1c&quot;,
+              &quot;size&quot;: 5767
+            },
+            {
+              &quot;modality&quot;: &quot;artifact&quot;,
+              &quot;path&quot;: &quot;sbom.bin&quot;,
+              &quot;sha256&quot;: &quot;cfdc56a20fdc14458b2f68c3e6cb9518a59a9bbcc2193d4db92fc616c212dfd6&quot;,
+              &quot;size&quot;: 1144
+            },
+            {
+              &quot;modality&quot;: &quot;artifact&quot;,
+              &quot;path&quot;: &quot;source.bin&quot;,
+              &quot;sha256&quot;: &quot;e138bfac06ef14b4d81b1e559a9e3dd42cb07986f6f870cc656e28cda2a2314a&quot;,
+              &quot;size&quot;: 6597
+            },
+            {
+              &quot;modality&quot;: &quot;artifact&quot;,
+              &quot;path&quot;: &quot;vector.bin&quot;,
+              &quot;sha256&quot;: &quot;130157a3c4b12aa232c3fd1101ac6031e0b46632cf8a22b66f4754226fe339fd&quot;,
+              &quot;size&quot;: 2363
+            },
+            {
+              &quot;modality&quot;: &quot;artifact&quot;,
+              &quot;path&quot;: &quot;xlsx.bin&quot;,
+              &quot;sha256&quot;: &quot;d2b38ae67a93ac0fa31729c5b75eb87097cbb2d594d59ccfd86a54cca650dcba&quot;,
+              &quot;size&quot;: 2567
+            }
+          ],
+          &quot;inventory_policy&quot;: &quot;aegismark-release-v1&quot;,
+          &quot;kind&quot;: &quot;aegismark-bundle&quot;,
+          &quot;manifest_path&quot;: &quot;bundle.bin&quot;,
+          &quot;owner&quot;: &quot;SEU-CyberSec&quot;,
+          &quot;schema_version&quot;: 1,
+          &quot;timestamp&quot;: &quot;2023-11-14T22:13:20Z&quot;
+        },
+        &quot;reason&quot;: &quot;&quot;,
+        &quot;receipt&quot;: {
+          &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+          &quot;signature_b64&quot;: &quot;PDm7wFcNepilH0ogUAd9lIE5++IAlG8IzVIGa7a0mZE=&quot;,
+          &quot;statement&quot;: {
+            &quot;excludes&quot;: [],
+            &quot;files&quot;: [
+              {
+                &quot;modality&quot;: &quot;artifact&quot;,
+                &quot;path&quot;: &quot;audio.bin&quot;,
+                &quot;sha256&quot;: &quot;afabe3ed41ef364df8ea5e7c6c72dfef1da96a883e73ba28db8d376b794ab160&quot;,
+                &quot;size&quot;: 548908
+              },
+              {
+                &quot;modality&quot;: &quot;artifact&quot;,
+                &quot;path&quot;: &quot;audio.bin.aegismark.json&quot;,
+                &quot;sha256&quot;: &quot;49ca3156d4a6c9a9320e9ae77f70b8e0f15252fcb4ef838dcd03c96857689ecc&quot;,
+                &quot;size&quot;: 546
+              },
+              {
+                &quot;modality&quot;: &quot;artifact&quot;,
+                &quot;path&quot;: &quot;document.bin&quot;,
+                &quot;sha256&quot;: &quot;ff2751b162640a33837cde9d100ba9553f257552d1588fe4465fe1a0e90c2690&quot;,
+                &quot;size&quot;: 1244
+              },
+              {
+                &quot;modality&quot;: &quot;artifact&quot;,
+                &quot;path&quot;: &quot;docx.bin&quot;,
+                &quot;sha256&quot;: &quot;62c034e938af01a857449088446bc9b695ddbb4cb5181f1eec48de56feb74c52&quot;,
+                &quot;size&quot;: 1880
+              },
+              {
+                &quot;modality&quot;: &quot;artifact&quot;,
+                &quot;path&quot;: &quot;image.bin&quot;,
+                &quot;sha256&quot;: &quot;b20c3252c0f53987a585908da02374101542f5968f87097756c223242afea7d6&quot;,
+                &quot;size&quot;: 193197
+              },
+              {
+                &quot;modality&quot;: &quot;document&quot;,
+                &quot;path&quot;: &quot;inventory/asset.txt&quot;,
+                &quot;sha256&quot;: &quot;ac2b91714a9d6486857820d75b66837b9493e7f220df7ec2cdfb3e9ef2966442&quot;,
+                &quot;size&quot;: 27
+              },
+              {
+                &quot;modality&quot;: &quot;artifact&quot;,
+                &quot;path&quot;: &quot;pptx.bin&quot;,
+                &quot;sha256&quot;: &quot;79d66dd3b0cb6e5e1255cafba667b85aa317d8e02135d372b94393f91b7e3b1c&quot;,
+                &quot;size&quot;: 5767
+              },
+              {
+                &quot;modality&quot;: &quot;artifact&quot;,
+                &quot;path&quot;: &quot;sbom.bin&quot;,
+                &quot;sha256&quot;: &quot;cfdc56a20fdc14458b2f68c3e6cb9518a59a9bbcc2193d4db92fc616c212dfd6&quot;,
+                &quot;size&quot;: 1144
+              },
+              {
+                &quot;modality&quot;: &quot;artifact&quot;,
+                &quot;path&quot;: &quot;source.bin&quot;,
+                &quot;sha256&quot;: &quot;e138bfac06ef14b4d81b1e559a9e3dd42cb07986f6f870cc656e28cda2a2314a&quot;,
+                &quot;size&quot;: 6597
+              },
+              {
+                &quot;modality&quot;: &quot;artifact&quot;,
+                &quot;path&quot;: &quot;vector.bin&quot;,
+                &quot;sha256&quot;: &quot;130157a3c4b12aa232c3fd1101ac6031e0b46632cf8a22b66f4754226fe339fd&quot;,
+                &quot;size&quot;: 2363
+              },
+              {
+                &quot;modality&quot;: &quot;artifact&quot;,
+                &quot;path&quot;: &quot;xlsx.bin&quot;,
+                &quot;sha256&quot;: &quot;d2b38ae67a93ac0fa31729c5b75eb87097cbb2d594d59ccfd86a54cca650dcba&quot;,
+                &quot;size&quot;: 2567
+              }
+            ],
+            &quot;inventory_policy&quot;: &quot;aegismark-release-v1&quot;,
+            &quot;kind&quot;: &quot;aegismark-bundle&quot;,
+            &quot;manifest_path&quot;: &quot;bundle.bin&quot;,
+            &quot;owner&quot;: &quot;SEU-CyberSec&quot;,
+            &quot;schema_version&quot;: 1,
+            &quot;timestamp&quot;: &quot;2023-11-14T22:13:20Z&quot;
+          }
+        },
+        &quot;schema_version&quot;: 1,
+        &quot;signature_valid&quot;: true,
+        &quot;size_bytes&quot;: 2434,
+        &quot;timestamp&quot;: &quot;2023-11-14T22:13:20Z&quot;,
+        &quot;total_files&quot;: 11,
+        &quot;verification_passed&quot;: true,
+        &quot;verification_scope&quot;: &quot;bundle-inventory&quot;
+      },
+      &quot;modality&quot;: &quot;bundle&quot;,
+      &quot;path&quot;: &quot;bundle.bin&quot;,
+      &quot;reason&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;format&quot;: &quot;pdf&quot;,
+      &quot;inspection&quot;: {
+        &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+        &quot;artifact_sha256&quot;: &quot;ff2751b162640a33837cde9d100ba9553f257552d1588fe4465fe1a0e90c2690&quot;,
+        &quot;authenticated&quot;: true,
+        &quot;channel&quot;: &quot;pdf-incremental-comments&quot;,
+        &quot;content_matches&quot;: true,
+        &quot;detected&quot;: true,
+        &quot;format&quot;: &quot;pdf&quot;,
+        &quot;inspector_version&quot;: &quot;0.8.0&quot;,
+        &quot;key_trusted&quot;: true,
+        &quot;media_type&quot;: &quot;application/pdf&quot;,
+        &quot;modality&quot;: &quot;pdf&quot;,
+        &quot;path&quot;: &quot;document.bin&quot;,
+        &quot;provenance&quot;: {
+          &quot;asset_id&quot;: &quot;20fe0d05a36cdbf98d8d589245a2cc103748b3c66f15193c6bac383bc7a0a21d&quot;,
+          &quot;body_sha256&quot;: &quot;20fe0d05a36cdbf98d8d589245a2cc103748b3c66f15193c6bac383bc7a0a21d&quot;,
+          &quot;body_size&quot;: 609,
+          &quot;kind&quot;: &quot;pdf&quot;,
+          &quot;owner&quot;: &quot;SEU-CyberSec&quot;,
+          &quot;schema_version&quot;: 1,
+          &quot;timestamp&quot;: 1700000000
+        },
+        &quot;reason&quot;: &quot;&quot;,
+        &quot;receipt&quot;: {
+          &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+          &quot;signature_b64&quot;: &quot;SFP57yAkG2RL9p4HClw/tcjECnYWxxZ77x6VV2aG+Ug=&quot;,
+          &quot;statement&quot;: {
+            &quot;asset_id&quot;: &quot;20fe0d05a36cdbf98d8d589245a2cc103748b3c66f15193c6bac383bc7a0a21d&quot;,
+            &quot;body_sha256&quot;: &quot;20fe0d05a36cdbf98d8d589245a2cc103748b3c66f15193c6bac383bc7a0a21d&quot;,
+            &quot;body_size&quot;: 609,
+            &quot;kind&quot;: &quot;pdf&quot;,
+            &quot;owner&quot;: &quot;SEU-CyberSec&quot;,
+            &quot;schema_version&quot;: 1,
+            &quot;timestamp&quot;: 1700000000
+          }
+        },
+        &quot;schema_version&quot;: 1,
+        &quot;signature_valid&quot;: true,
+        &quot;size_bytes&quot;: 1244,
+        &quot;verification_passed&quot;: true,
+        &quot;verification_scope&quot;: &quot;exact-pdf-bytes&quot;
+      },
+      &quot;modality&quot;: &quot;pdf&quot;,
+      &quot;path&quot;: &quot;document.bin&quot;,
+      &quot;reason&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;format&quot;: &quot;docx&quot;,
+      &quot;inspection&quot;: {
+        &quot;added_parts&quot;: [],
+        &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+        &quot;artifact_sha256&quot;: &quot;62c034e938af01a857449088446bc9b695ddbb4cb5181f1eec48de56feb74c52&quot;,
+        &quot;authenticated&quot;: true,
+        &quot;channel&quot;: &quot;office-opc-provenance&quot;,
+        &quot;content_matches&quot;: true,
+        &quot;detected&quot;: true,
+        &quot;format&quot;: &quot;docx&quot;,
+        &quot;inspector_version&quot;: &quot;0.8.0&quot;,
+        &quot;key_trusted&quot;: true,
+        &quot;malformed&quot;: false,
+        &quot;media_type&quot;: &quot;application/vnd.openxmlformats-officedocument.wordprocessingml.document&quot;,
+        &quot;missing_parts&quot;: [],
+        &quot;modality&quot;: &quot;docx&quot;,
+        &quot;modified_parts&quot;: [],
+        &quot;path&quot;: &quot;docx.bin&quot;,
+        &quot;provenance&quot;: {
+          &quot;asset_id&quot;: &quot;34d3a308ea7cad1298b0248659b1d7ee3afedb5f0b15059287b0b149cea8b423&quot;,
+          &quot;format&quot;: &quot;docx&quot;,
+          &quot;inventory_sha256&quot;: &quot;34d3a308ea7cad1298b0248659b1d7ee3afedb5f0b15059287b0b149cea8b423&quot;,
+          &quot;kind&quot;: &quot;office&quot;,
+          &quot;members&quot;: [
+            {
+              &quot;name&quot;: &quot;[Content_Types].xml&quot;,
+              &quot;sha256&quot;: &quot;8f48bb7540830676c5a9204ec325e34fbba3f16231d5bcaa51c271857479579e&quot;,
+              &quot;size&quot;: 416
+            },
+            {
+              &quot;name&quot;: &quot;_rels/.rels&quot;,
+              &quot;sha256&quot;: &quot;e7044fb50a02d47897a990a49dc81fc8ce0b2c2314a0c3b2a07ed9709605534e&quot;,
+              &quot;size&quot;: 282
+            },
+            {
+              &quot;name&quot;: &quot;word/document.xml&quot;,
+              &quot;sha256&quot;: &quot;890e2308e0596b6efff539fe60c37004af232f3721a602fcf5ee08ab16b71f18&quot;,
+              &quot;size&quot;: 238
+            }
+          ],
+          &quot;original_content_types_b64&quot;: &quot;PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnPz4KPFR5cGVzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L2NvbnRlbnQtdHlwZXMiPjxEZWZhdWx0IEV4dGVuc2lvbj0icmVscyIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1wYWNrYWdlLnJlbGF0aW9uc2hpcHMreG1sIiAvPjxEZWZhdWx0IEV4dGVuc2lvbj0ieG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24veG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3dvcmQvZG9jdW1lbnQueG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LndvcmRwcm9jZXNzaW5nbWwuZG9jdW1lbnQubWFpbit4bWwiIC8+PC9UeXBlcz4=&quot;,
+          &quot;owner&quot;: &quot;SEU-CyberSec&quot;,
+          &quot;schema_version&quot;: 1,
+          &quot;timestamp&quot;: 1700000000
+        },
+        &quot;reason&quot;: &quot;&quot;,
+        &quot;receipt&quot;: {
+          &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+          &quot;signature_b64&quot;: &quot;BCjFz8RhWUqL7tSReV0fTXGyqQfrpD0mxox+dpSELpo=&quot;,
+          &quot;statement&quot;: {
+            &quot;asset_id&quot;: &quot;34d3a308ea7cad1298b0248659b1d7ee3afedb5f0b15059287b0b149cea8b423&quot;,
+            &quot;format&quot;: &quot;docx&quot;,
+            &quot;inventory_sha256&quot;: &quot;34d3a308ea7cad1298b0248659b1d7ee3afedb5f0b15059287b0b149cea8b423&quot;,
+            &quot;kind&quot;: &quot;office&quot;,
+            &quot;members&quot;: [
+              {
+                &quot;name&quot;: &quot;[Content_Types].xml&quot;,
+                &quot;sha256&quot;: &quot;8f48bb7540830676c5a9204ec325e34fbba3f16231d5bcaa51c271857479579e&quot;,
+                &quot;size&quot;: 416
+              },
+              {
+                &quot;name&quot;: &quot;_rels/.rels&quot;,
+                &quot;sha256&quot;: &quot;e7044fb50a02d47897a990a49dc81fc8ce0b2c2314a0c3b2a07ed9709605534e&quot;,
+                &quot;size&quot;: 282
+              },
+              {
+                &quot;name&quot;: &quot;word/document.xml&quot;,
+                &quot;sha256&quot;: &quot;890e2308e0596b6efff539fe60c37004af232f3721a602fcf5ee08ab16b71f18&quot;,
+                &quot;size&quot;: 238
+              }
+            ],
+            &quot;original_content_types_b64&quot;: &quot;PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnPz4KPFR5cGVzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L2NvbnRlbnQtdHlwZXMiPjxEZWZhdWx0IEV4dGVuc2lvbj0icmVscyIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1wYWNrYWdlLnJlbGF0aW9uc2hpcHMreG1sIiAvPjxEZWZhdWx0IEV4dGVuc2lvbj0ieG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24veG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3dvcmQvZG9jdW1lbnQueG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LndvcmRwcm9jZXNzaW5nbWwuZG9jdW1lbnQubWFpbit4bWwiIC8+PC9UeXBlcz4=&quot;,
+            &quot;owner&quot;: &quot;SEU-CyberSec&quot;,
+            &quot;schema_version&quot;: 1,
+            &quot;timestamp&quot;: 1700000000
+          }
+        },
+        &quot;schema_version&quot;: 1,
+        &quot;signature_valid&quot;: true,
+        &quot;size_bytes&quot;: 1880,
+        &quot;verification_passed&quot;: true,
+        &quot;verification_scope&quot;: &quot;office-package-members&quot;
+      },
+      &quot;modality&quot;: &quot;docx&quot;,
+      &quot;path&quot;: &quot;docx.bin&quot;,
+      &quot;reason&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;format&quot;: &quot;png&quot;,
+      &quot;inspection&quot;: {
+        &quot;artifact_sha256&quot;: &quot;b20c3252c0f53987a585908da02374101542f5968f87097756c223242afea7d6&quot;,
+        &quot;attempts&quot;: 1,
+        &quot;authenticated&quot;: true,
+        &quot;canvas_size&quot;: [
+          512,
+          512
+        ],
+        &quot;content_matches&quot;: null,
+        &quot;corrected_words&quot;: 0,
+        &quot;detected&quot;: true,
+        &quot;format&quot;: &quot;png&quot;,
+        &quot;inspector_version&quot;: &quot;0.8.0&quot;,
+        &quot;key_trusted&quot;: true,
+        &quot;media_type&quot;: &quot;image/png&quot;,
+        &quot;modality&quot;: &quot;image&quot;,
+        &quot;offset&quot;: [
+          0,
+          0
+        ],
+        &quot;p_value&quot;: 1.262177448353619e-29,
+        &quot;path&quot;: &quot;image.bin&quot;,
+        &quot;pilot_matches&quot;: 96,
+        &quot;pilot_trials&quot;: 96,
+        &quot;provenance&quot;: {
+          &quot;asset_id&quot;: &quot;c1d64b2d&quot;,
+          &quot;owner_id&quot;: &quot;f4a19270&quot;,
+          &quot;timestamp&quot;: 1700000000,
+          &quot;version&quot;: 1
+        },
+        &quot;reason&quot;: &quot;&quot;,
+        &quot;receipt&quot;: null,
+        &quot;recovered_transform&quot;: &quot;identity&quot;,
+        &quot;repetition&quot;: 11,
+        &quot;schema_version&quot;: 1,
+        &quot;signature_valid&quot;: null,
+        &quot;size_bytes&quot;: 193197,
+        &quot;verification_passed&quot;: true,
+        &quot;verification_scope&quot;: &quot;watermark-identity&quot;
+      },
+      &quot;modality&quot;: &quot;image&quot;,
+      &quot;path&quot;: &quot;image.bin&quot;,
+      &quot;reason&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;format&quot;: &quot;pptx&quot;,
+      &quot;inspection&quot;: {
+        &quot;added_parts&quot;: [],
+        &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+        &quot;artifact_sha256&quot;: &quot;79d66dd3b0cb6e5e1255cafba667b85aa317d8e02135d372b94393f91b7e3b1c&quot;,
+        &quot;authenticated&quot;: true,
+        &quot;channel&quot;: &quot;office-opc-provenance&quot;,
+        &quot;content_matches&quot;: true,
+        &quot;detected&quot;: true,
+        &quot;format&quot;: &quot;pptx&quot;,
+        &quot;inspector_version&quot;: &quot;0.8.0&quot;,
+        &quot;key_trusted&quot;: true,
+        &quot;malformed&quot;: false,
+        &quot;media_type&quot;: &quot;application/vnd.openxmlformats-officedocument.presentationml.presentation&quot;,
+        &quot;missing_parts&quot;: [],
+        &quot;modality&quot;: &quot;pptx&quot;,
+        &quot;modified_parts&quot;: [],
+        &quot;path&quot;: &quot;pptx.bin&quot;,
+        &quot;provenance&quot;: {
+          &quot;asset_id&quot;: &quot;0cc2e86f47e7b9ecb0a38963cb96c347adcda5e38a0b5988bf43d59ce65da67e&quot;,
+          &quot;format&quot;: &quot;pptx&quot;,
+          &quot;inventory_sha256&quot;: &quot;0cc2e86f47e7b9ecb0a38963cb96c347adcda5e38a0b5988bf43d59ce65da67e&quot;,
+          &quot;kind&quot;: &quot;office&quot;,
+          &quot;members&quot;: [
+            {
+              &quot;name&quot;: &quot;[Content_Types].xml&quot;,
+              &quot;sha256&quot;: &quot;3b30a97954ecf08bddbf44ecd530f58632d2833bfb35c8fd77bb9ba0c3aa4de0&quot;,
+              &quot;size&quot;: 965
+            },
+            {
+              &quot;name&quot;: &quot;_rels/.rels&quot;,
+              &quot;sha256&quot;: &quot;8f8a3752f0e30b23305e9e0157e1e0ce85b3446c4a544aae5debd802a08e7fd3&quot;,
+              &quot;size&quot;: 285
+            },
+            {
+              &quot;name&quot;: &quot;ppt/_rels/presentation.xml.rels&quot;,
+              &quot;sha256&quot;: &quot;b1ec53a4e4c59f4e32ca37815e60f4554de155f9d39ab5c56c805c5397fec4a2&quot;,
+              &quot;size&quot;: 425
+            },
+            {
+              &quot;name&quot;: &quot;ppt/presentation.xml&quot;,
+              &quot;sha256&quot;: &quot;8617fd2eec930f0caf6a8e3b9fcbb328b578926b89b612aba462b39ebd093655&quot;,
+              &quot;size&quot;: 391
+            },
+            {
+              &quot;name&quot;: &quot;ppt/slideLayouts/_rels/slideLayout1.xml.rels&quot;,
+              &quot;sha256&quot;: &quot;ac764f485d5e2a09d45d299557845eb60945a36b6fc9759419c8934d79eda696&quot;,
+              &quot;size&quot;: 294
+            },
+            {
+              &quot;name&quot;: &quot;ppt/slideLayouts/slideLayout1.xml&quot;,
+              &quot;sha256&quot;: &quot;ddde20e3a0e998307e7e7ae889418eae0c9a95e8dc4a5d2d7ae3513f694bf301&quot;,
+              &quot;size&quot;: 438
+            },
+            {
+              &quot;name&quot;: &quot;ppt/slideMasters/_rels/slideMaster1.xml.rels&quot;,
+              &quot;sha256&quot;: &quot;f0531127cbd244eaddc9c25bace338a0e02d2c4c3cbc63d3b03fae1a26a75837&quot;,
+              &quot;size&quot;: 430
+            },
+            {
+              &quot;name&quot;: &quot;ppt/slideMasters/slideMaster1.xml&quot;,
+              &quot;sha256&quot;: &quot;0e1165adde165623db57069eca44f25be37e1562e89de498b17cacc2b5a8c5c8&quot;,
+              &quot;size&quot;: 638
+            },
+            {
+              &quot;name&quot;: &quot;ppt/slides/_rels/slide1.xml.rels&quot;,
+              &quot;sha256&quot;: &quot;f51affa017d8385716c2a9fcbfe76a7e56384fce865d4a1f9d8eac6f30b31f6d&quot;,
+              &quot;size&quot;: 294
+            },
+            {
+              &quot;name&quot;: &quot;ppt/slides/slide1.xml&quot;,
+              &quot;sha256&quot;: &quot;1d98e479d094f6df85f25061212f9d5006c893252253ded578840d54f4d8c73b&quot;,
+              &quot;size&quot;: 610
+            },
+            {
+              &quot;name&quot;: &quot;ppt/theme/theme1.xml&quot;,
+              &quot;sha256&quot;: &quot;a64c198b12222561f0aee51b7620f82bd7a3aafe3ad5f10b9558ca80c7ae937a&quot;,
+              &quot;size&quot;: 1880
+            }
+          ],
+          &quot;original_content_types_b64&quot;: &quot;PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnPz4KPFR5cGVzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L2NvbnRlbnQtdHlwZXMiPjxEZWZhdWx0IEV4dGVuc2lvbj0icmVscyIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1wYWNrYWdlLnJlbGF0aW9uc2hpcHMreG1sIiAvPjxEZWZhdWx0IEV4dGVuc2lvbj0ieG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24veG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3BwdC9wcmVzZW50YXRpb24ueG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LnByZXNlbnRhdGlvbm1sLnByZXNlbnRhdGlvbi5tYWluK3htbCIgLz48T3ZlcnJpZGUgUGFydE5hbWU9Ii9wcHQvc2xpZGVzL3NsaWRlMS54bWwiIENvbnRlbnRUeXBlPSJhcHBsaWNhdGlvbi92bmQub3BlbnhtbGZvcm1hdHMtb2ZmaWNlZG9jdW1lbnQucHJlc2VudGF0aW9ubWwuc2xpZGUreG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3BwdC9zbGlkZUxheW91dHMvc2xpZGVMYXlvdXQxLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC5wcmVzZW50YXRpb25tbC5zbGlkZUxheW91dCt4bWwiIC8+PE92ZXJyaWRlIFBhcnROYW1lPSIvcHB0L3NsaWRlTWFzdGVycy9zbGlkZU1hc3RlcjEueG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LnByZXNlbnRhdGlvbm1sLnNsaWRlTWFzdGVyK3htbCIgLz48T3ZlcnJpZGUgUGFydE5hbWU9Ii9wcHQvdGhlbWUvdGhlbWUxLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC50aGVtZSt4bWwiIC8+PC9UeXBlcz4=&quot;,
+          &quot;owner&quot;: &quot;SEU-CyberSec&quot;,
+          &quot;schema_version&quot;: 1,
+          &quot;timestamp&quot;: 1700000000
+        },
+        &quot;reason&quot;: &quot;&quot;,
+        &quot;receipt&quot;: {
+          &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+          &quot;signature_b64&quot;: &quot;BWvbJLIXW/G5jLIbna5wTdd+FunO/MS8OzB21bgsRYc=&quot;,
+          &quot;statement&quot;: {
+            &quot;asset_id&quot;: &quot;0cc2e86f47e7b9ecb0a38963cb96c347adcda5e38a0b5988bf43d59ce65da67e&quot;,
+            &quot;format&quot;: &quot;pptx&quot;,
+            &quot;inventory_sha256&quot;: &quot;0cc2e86f47e7b9ecb0a38963cb96c347adcda5e38a0b5988bf43d59ce65da67e&quot;,
+            &quot;kind&quot;: &quot;office&quot;,
+            &quot;members&quot;: [
+              {
+                &quot;name&quot;: &quot;[Content_Types].xml&quot;,
+                &quot;sha256&quot;: &quot;3b30a97954ecf08bddbf44ecd530f58632d2833bfb35c8fd77bb9ba0c3aa4de0&quot;,
+                &quot;size&quot;: 965
+              },
+              {
+                &quot;name&quot;: &quot;_rels/.rels&quot;,
+                &quot;sha256&quot;: &quot;8f8a3752f0e30b23305e9e0157e1e0ce85b3446c4a544aae5debd802a08e7fd3&quot;,
+                &quot;size&quot;: 285
+              },
+              {
+                &quot;name&quot;: &quot;ppt/_rels/presentation.xml.rels&quot;,
+                &quot;sha256&quot;: &quot;b1ec53a4e4c59f4e32ca37815e60f4554de155f9d39ab5c56c805c5397fec4a2&quot;,
+                &quot;size&quot;: 425
+              },
+              {
+                &quot;name&quot;: &quot;ppt/presentation.xml&quot;,
+                &quot;sha256&quot;: &quot;8617fd2eec930f0caf6a8e3b9fcbb328b578926b89b612aba462b39ebd093655&quot;,
+                &quot;size&quot;: 391
+              },
+              {
+                &quot;name&quot;: &quot;ppt/slideLayouts/_rels/slideLayout1.xml.rels&quot;,
+                &quot;sha256&quot;: &quot;ac764f485d5e2a09d45d299557845eb60945a36b6fc9759419c8934d79eda696&quot;,
+                &quot;size&quot;: 294
+              },
+              {
+                &quot;name&quot;: &quot;ppt/slideLayouts/slideLayout1.xml&quot;,
+                &quot;sha256&quot;: &quot;ddde20e3a0e998307e7e7ae889418eae0c9a95e8dc4a5d2d7ae3513f694bf301&quot;,
+                &quot;size&quot;: 438
+              },
+              {
+                &quot;name&quot;: &quot;ppt/slideMasters/_rels/slideMaster1.xml.rels&quot;,
+                &quot;sha256&quot;: &quot;f0531127cbd244eaddc9c25bace338a0e02d2c4c3cbc63d3b03fae1a26a75837&quot;,
+                &quot;size&quot;: 430
+              },
+              {
+                &quot;name&quot;: &quot;ppt/slideMasters/slideMaster1.xml&quot;,
+                &quot;sha256&quot;: &quot;0e1165adde165623db57069eca44f25be37e1562e89de498b17cacc2b5a8c5c8&quot;,
+                &quot;size&quot;: 638
+              },
+              {
+                &quot;name&quot;: &quot;ppt/slides/_rels/slide1.xml.rels&quot;,
+                &quot;sha256&quot;: &quot;f51affa017d8385716c2a9fcbfe76a7e56384fce865d4a1f9d8eac6f30b31f6d&quot;,
+                &quot;size&quot;: 294
+              },
+              {
+                &quot;name&quot;: &quot;ppt/slides/slide1.xml&quot;,
+                &quot;sha256&quot;: &quot;1d98e479d094f6df85f25061212f9d5006c893252253ded578840d54f4d8c73b&quot;,
+                &quot;size&quot;: 610
+              },
+              {
+                &quot;name&quot;: &quot;ppt/theme/theme1.xml&quot;,
+                &quot;sha256&quot;: &quot;a64c198b12222561f0aee51b7620f82bd7a3aafe3ad5f10b9558ca80c7ae937a&quot;,
+                &quot;size&quot;: 1880
+              }
+            ],
+            &quot;original_content_types_b64&quot;: &quot;PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnPz4KPFR5cGVzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L2NvbnRlbnQtdHlwZXMiPjxEZWZhdWx0IEV4dGVuc2lvbj0icmVscyIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1wYWNrYWdlLnJlbGF0aW9uc2hpcHMreG1sIiAvPjxEZWZhdWx0IEV4dGVuc2lvbj0ieG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24veG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3BwdC9wcmVzZW50YXRpb24ueG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LnByZXNlbnRhdGlvbm1sLnByZXNlbnRhdGlvbi5tYWluK3htbCIgLz48T3ZlcnJpZGUgUGFydE5hbWU9Ii9wcHQvc2xpZGVzL3NsaWRlMS54bWwiIENvbnRlbnRUeXBlPSJhcHBsaWNhdGlvbi92bmQub3BlbnhtbGZvcm1hdHMtb2ZmaWNlZG9jdW1lbnQucHJlc2VudGF0aW9ubWwuc2xpZGUreG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3BwdC9zbGlkZUxheW91dHMvc2xpZGVMYXlvdXQxLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC5wcmVzZW50YXRpb25tbC5zbGlkZUxheW91dCt4bWwiIC8+PE92ZXJyaWRlIFBhcnROYW1lPSIvcHB0L3NsaWRlTWFzdGVycy9zbGlkZU1hc3RlcjEueG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LnByZXNlbnRhdGlvbm1sLnNsaWRlTWFzdGVyK3htbCIgLz48T3ZlcnJpZGUgUGFydE5hbWU9Ii9wcHQvdGhlbWUvdGhlbWUxLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC50aGVtZSt4bWwiIC8+PC9UeXBlcz4=&quot;,
+            &quot;owner&quot;: &quot;SEU-CyberSec&quot;,
+            &quot;schema_version&quot;: 1,
+            &quot;timestamp&quot;: 1700000000
+          }
+        },
+        &quot;schema_version&quot;: 1,
+        &quot;signature_valid&quot;: true,
+        &quot;size_bytes&quot;: 5767,
+        &quot;verification_passed&quot;: true,
+        &quot;verification_scope&quot;: &quot;office-package-members&quot;
+      },
+      &quot;modality&quot;: &quot;pptx&quot;,
+      &quot;path&quot;: &quot;pptx.bin&quot;,
+      &quot;reason&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;format&quot;: &quot;cyclonedx&quot;,
+      &quot;inspection&quot;: {
+        &quot;artifact_sha256&quot;: &quot;cfdc56a20fdc14458b2f68c3e6cb9518a59a9bbcc2193d4db92fc616c212dfd6&quot;,
+        &quot;authenticated&quot;: true,
+        &quot;content_matches&quot;: true,
+        &quot;detected&quot;: true,
+        &quot;format&quot;: &quot;cyclonedx&quot;,
+        &quot;inspector_version&quot;: &quot;0.8.0&quot;,
+        &quot;key_trusted&quot;: true,
+        &quot;media_type&quot;: &quot;application/vnd.cyclonedx+json&quot;,
+        &quot;modality&quot;: &quot;sbom&quot;,
+        &quot;path&quot;: &quot;sbom.bin&quot;,
+        &quot;provenance&quot;: {
+          &quot;document_sha256&quot;: &quot;464cf7566b134ea96773cd8366cd73e48ad1af67ff7071c6f867a8dc9b75c7d8&quot;,
+          &quot;excludes&quot;: [],
+          &quot;files&quot;: [
+            {
+              &quot;path&quot;: &quot;asset.txt&quot;,
+              &quot;sha256&quot;: &quot;ac2b91714a9d6486857820d75b66837b9493e7f220df7ec2cdfb3e9ef2966442&quot;,
+              &quot;size&quot;: 27
+            }
+          ],
+          &quot;issuer&quot;: &quot;SEU-CyberSec&quot;,
+          &quot;kind&quot;: &quot;sbom&quot;,
+          &quot;schema_version&quot;: 1,
+          &quot;timestamp&quot;: &quot;2023-11-14T22:13:20Z&quot;,
+          &quot;watermarked_artifacts&quot;: []
+        },
+        &quot;reason&quot;: &quot;&quot;,
+        &quot;receipt&quot;: {
+          &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+          &quot;signature_b64&quot;: &quot;VhkLpOMVdeTLIvyDUSqY83xh+96yf7grcHEpbA6EsVQ=&quot;,
+          &quot;statement&quot;: {
+            &quot;document_sha256&quot;: &quot;464cf7566b134ea96773cd8366cd73e48ad1af67ff7071c6f867a8dc9b75c7d8&quot;,
+            &quot;excludes&quot;: [],
+            &quot;files&quot;: [
+              {
+                &quot;path&quot;: &quot;asset.txt&quot;,
+                &quot;sha256&quot;: &quot;ac2b91714a9d6486857820d75b66837b9493e7f220df7ec2cdfb3e9ef2966442&quot;,
+                &quot;size&quot;: 27
+              }
+            ],
+            &quot;issuer&quot;: &quot;SEU-CyberSec&quot;,
+            &quot;kind&quot;: &quot;sbom&quot;,
+            &quot;schema_version&quot;: 1,
+            &quot;timestamp&quot;: &quot;2023-11-14T22:13:20Z&quot;,
+            &quot;watermarked_artifacts&quot;: []
+          }
+        },
+        &quot;schema_version&quot;: 1,
+        &quot;signature_valid&quot;: true,
+        &quot;size_bytes&quot;: 1144,
+        &quot;verification_passed&quot;: true,
+        &quot;verification_scope&quot;: &quot;sbom-document&quot;
+      },
+      &quot;modality&quot;: &quot;sbom&quot;,
+      &quot;path&quot;: &quot;sbom.bin&quot;,
+      &quot;reason&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;format&quot;: &quot;python&quot;,
+      &quot;inspection&quot;: {
+        &quot;artifact_sha256&quot;: &quot;e138bfac06ef14b4d81b1e559a9e3dd42cb07986f6f870cc656e28cda2a2314a&quot;,
+        &quot;authenticated&quot;: true,
+        &quot;channel&quot;: &quot;comment-header&quot;,
+        &quot;content_matches&quot;: null,
+        &quot;corrected_words&quot;: 0,
+        &quot;detected&quot;: true,
+        &quot;format&quot;: &quot;python&quot;,
+        &quot;inspector_version&quot;: &quot;0.8.0&quot;,
+        &quot;key_trusted&quot;: true,
+        &quot;media_type&quot;: &quot;text/x-python&quot;,
+        &quot;modality&quot;: &quot;source&quot;,
+        &quot;p_value&quot;: null,
+        &quot;path&quot;: &quot;source.bin&quot;,
+        &quot;provenance&quot;: {
+          &quot;asset_id&quot;: &quot;9649456a&quot;,
+          &quot;owner_id&quot;: &quot;f4a19270&quot;,
+          &quot;timestamp&quot;: 1700000000,
+          &quot;version&quot;: 1
+        },
+        &quot;reason&quot;: &quot;&quot;,
+        &quot;receipt&quot;: null,
+        &quot;schema_version&quot;: 1,
+        &quot;signature_valid&quot;: null,
+        &quot;size_bytes&quot;: 6597,
+        &quot;verification_passed&quot;: true,
+        &quot;verification_scope&quot;: &quot;watermark-identity&quot;
+      },
+      &quot;modality&quot;: &quot;source&quot;,
+      &quot;path&quot;: &quot;source.bin&quot;,
+      &quot;reason&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;format&quot;: &quot;svg&quot;,
+      &quot;inspection&quot;: {
+        &quot;artifact_sha256&quot;: &quot;130157a3c4b12aa232c3fd1101ac6031e0b46632cf8a22b66f4754226fe339fd&quot;,
+        &quot;authenticated&quot;: true,
+        &quot;channel&quot;: &quot;svg-metadata&quot;,
+        &quot;content_matches&quot;: true,
+        &quot;corrected_words&quot;: 0,
+        &quot;detected&quot;: true,
+        &quot;format&quot;: &quot;svg&quot;,
+        &quot;inspector_version&quot;: &quot;0.8.0&quot;,
+        &quot;issuer&quot;: &quot;SEU-CyberSec&quot;,
+        &quot;key_trusted&quot;: true,
+        &quot;media_type&quot;: &quot;image/svg+xml&quot;,
+        &quot;modality&quot;: &quot;svg&quot;,
+        &quot;p_value&quot;: null,
+        &quot;path&quot;: &quot;vector.bin&quot;,
+        &quot;provenance&quot;: {
+          &quot;asset_id&quot;: &quot;f86108f7&quot;,
+          &quot;owner_id&quot;: &quot;f4a19270&quot;,
+          &quot;timestamp&quot;: 1700000000,
+          &quot;version&quot;: 1
+        },
+        &quot;reason&quot;: &quot;&quot;,
+        &quot;receipt&quot;: {
+          &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+          &quot;signature_b64&quot;: &quot;g3D4JCjQud3tylngMI6UlSB58dMQGfR9vjWYdlyEHng=&quot;,
+          &quot;statement&quot;: {
+            &quot;artwork_sha256&quot;: &quot;012b1e8244941ed395e67264b05e5b0734ab507f08b48a35529ff60d626d7967&quot;,
+            &quot;issuer&quot;: &quot;SEU-CyberSec&quot;,
+            &quot;kind&quot;: &quot;svg&quot;,
+            &quot;schema_version&quot;: 1,
+            &quot;structural&quot;: true,
+            &quot;watermark_payload_hex&quot;: &quot;414d016553f100f4a19270f86108f7f1fe2a832921&quot;
+          }
+        },
+        &quot;schema_version&quot;: 1,
+        &quot;signature_valid&quot;: true,
+        &quot;size_bytes&quot;: 2363,
+        &quot;verification_passed&quot;: true,
+        &quot;verification_scope&quot;: &quot;svg-artwork&quot;
+      },
+      &quot;modality&quot;: &quot;svg&quot;,
+      &quot;path&quot;: &quot;vector.bin&quot;,
+      &quot;reason&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;format&quot;: &quot;xlsx&quot;,
+      &quot;inspection&quot;: {
+        &quot;added_parts&quot;: [],
+        &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+        &quot;artifact_sha256&quot;: &quot;d2b38ae67a93ac0fa31729c5b75eb87097cbb2d594d59ccfd86a54cca650dcba&quot;,
+        &quot;authenticated&quot;: true,
+        &quot;channel&quot;: &quot;office-opc-provenance&quot;,
+        &quot;content_matches&quot;: true,
+        &quot;detected&quot;: true,
+        &quot;format&quot;: &quot;xlsx&quot;,
+        &quot;inspector_version&quot;: &quot;0.8.0&quot;,
+        &quot;key_trusted&quot;: true,
+        &quot;malformed&quot;: false,
+        &quot;media_type&quot;: &quot;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet&quot;,
+        &quot;missing_parts&quot;: [],
+        &quot;modality&quot;: &quot;xlsx&quot;,
+        &quot;modified_parts&quot;: [],
+        &quot;path&quot;: &quot;xlsx.bin&quot;,
+        &quot;provenance&quot;: {
+          &quot;asset_id&quot;: &quot;38f3caee83f8af8ab63ad97c1021e5fbc7c72c206e97c52a5630f55686403ffc&quot;,
+          &quot;format&quot;: &quot;xlsx&quot;,
+          &quot;inventory_sha256&quot;: &quot;38f3caee83f8af8ab63ad97c1021e5fbc7c72c206e97c52a5630f55686403ffc&quot;,
+          &quot;kind&quot;: &quot;office&quot;,
+          &quot;members&quot;: [
+            {
+              &quot;name&quot;: &quot;[Content_Types].xml&quot;,
+              &quot;sha256&quot;: &quot;c9f3f7c10f2675ac73713abe8a410aa642b0506d9d398d16198c2eca236377ce&quot;,
+              &quot;size&quot;: 545
+            },
+            {
+              &quot;name&quot;: &quot;_rels/.rels&quot;,
+              &quot;sha256&quot;: &quot;af8c885172ca16b5f91a5d41b7f004bdc593eaf0698870cd954e7d3e92370704&quot;,
+              &quot;size&quot;: 280
+            },
+            {
+              &quot;name&quot;: &quot;xl/_rels/workbook.xml.rels&quot;,
+              &quot;sha256&quot;: &quot;b36129dafe9a2fbcd4dd0a7ff75242d12ca3478eb3a3a0973b99a073c25f5b0f&quot;,
+              &quot;size&quot;: 281
+            },
+            {
+              &quot;name&quot;: &quot;xl/workbook.xml&quot;,
+              &quot;sha256&quot;: &quot;7381c3d03e9749bc383f2609ffc34e47f93ff0989291cdf317535e8cd7681513&quot;,
+              &quot;size&quot;: 228
+            },
+            {
+              &quot;name&quot;: &quot;xl/worksheets/sheet1.xml&quot;,
+              &quot;sha256&quot;: &quot;39c3af06b73e29c0fb665fe1bd294e55099af087d76d7adbc32b935abcfabb60&quot;,
+              &quot;size&quot;: 211
+            }
+          ],
+          &quot;original_content_types_b64&quot;: &quot;PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnPz4KPFR5cGVzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L2NvbnRlbnQtdHlwZXMiPjxEZWZhdWx0IEV4dGVuc2lvbj0icmVscyIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1wYWNrYWdlLnJlbGF0aW9uc2hpcHMreG1sIiAvPjxEZWZhdWx0IEV4dGVuc2lvbj0ieG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24veG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3hsL3dvcmtib29rLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC5zcHJlYWRzaGVldG1sLnNoZWV0Lm1haW4reG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3hsL3dvcmtzaGVldHMvc2hlZXQxLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC5zcHJlYWRzaGVldG1sLndvcmtzaGVldCt4bWwiIC8+PC9UeXBlcz4=&quot;,
+          &quot;owner&quot;: &quot;SEU-CyberSec&quot;,
+          &quot;schema_version&quot;: 1,
+          &quot;timestamp&quot;: 1700000000
+        },
+        &quot;reason&quot;: &quot;&quot;,
+        &quot;receipt&quot;: {
+          &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+          &quot;signature_b64&quot;: &quot;P1knhSzgoE+GWAxnjH/b9Fin0G8QX5j9m2HgNU4r0cQ=&quot;,
+          &quot;statement&quot;: {
+            &quot;asset_id&quot;: &quot;38f3caee83f8af8ab63ad97c1021e5fbc7c72c206e97c52a5630f55686403ffc&quot;,
+            &quot;format&quot;: &quot;xlsx&quot;,
+            &quot;inventory_sha256&quot;: &quot;38f3caee83f8af8ab63ad97c1021e5fbc7c72c206e97c52a5630f55686403ffc&quot;,
+            &quot;kind&quot;: &quot;office&quot;,
+            &quot;members&quot;: [
+              {
+                &quot;name&quot;: &quot;[Content_Types].xml&quot;,
+                &quot;sha256&quot;: &quot;c9f3f7c10f2675ac73713abe8a410aa642b0506d9d398d16198c2eca236377ce&quot;,
+                &quot;size&quot;: 545
+              },
+              {
+                &quot;name&quot;: &quot;_rels/.rels&quot;,
+                &quot;sha256&quot;: &quot;af8c885172ca16b5f91a5d41b7f004bdc593eaf0698870cd954e7d3e92370704&quot;,
+                &quot;size&quot;: 280
+              },
+              {
+                &quot;name&quot;: &quot;xl/_rels/workbook.xml.rels&quot;,
+                &quot;sha256&quot;: &quot;b36129dafe9a2fbcd4dd0a7ff75242d12ca3478eb3a3a0973b99a073c25f5b0f&quot;,
+                &quot;size&quot;: 281
+              },
+              {
+                &quot;name&quot;: &quot;xl/workbook.xml&quot;,
+                &quot;sha256&quot;: &quot;7381c3d03e9749bc383f2609ffc34e47f93ff0989291cdf317535e8cd7681513&quot;,
+                &quot;size&quot;: 228
+              },
+              {
+                &quot;name&quot;: &quot;xl/worksheets/sheet1.xml&quot;,
+                &quot;sha256&quot;: &quot;39c3af06b73e29c0fb665fe1bd294e55099af087d76d7adbc32b935abcfabb60&quot;,
+                &quot;size&quot;: 211
+              }
+            ],
+            &quot;original_content_types_b64&quot;: &quot;PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnPz4KPFR5cGVzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L2NvbnRlbnQtdHlwZXMiPjxEZWZhdWx0IEV4dGVuc2lvbj0icmVscyIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1wYWNrYWdlLnJlbGF0aW9uc2hpcHMreG1sIiAvPjxEZWZhdWx0IEV4dGVuc2lvbj0ieG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24veG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3hsL3dvcmtib29rLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC5zcHJlYWRzaGVldG1sLnNoZWV0Lm1haW4reG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3hsL3dvcmtzaGVldHMvc2hlZXQxLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC5zcHJlYWRzaGVldG1sLndvcmtzaGVldCt4bWwiIC8+PC9UeXBlcz4=&quot;,
+            &quot;owner&quot;: &quot;SEU-CyberSec&quot;,
+            &quot;schema_version&quot;: 1,
+            &quot;timestamp&quot;: 1700000000
+          }
+        },
+        &quot;schema_version&quot;: 1,
+        &quot;signature_valid&quot;: true,
+        &quot;size_bytes&quot;: 2567,
+        &quot;verification_passed&quot;: true,
+        &quot;verification_scope&quot;: &quot;office-package-members&quot;
+      },
+      &quot;modality&quot;: &quot;xlsx&quot;,
+      &quot;path&quot;: &quot;xlsx.bin&quot;,
+      &quot;reason&quot;: &quot;&quot;,
+      &quot;status&quot;: &quot;verified&quot;
+    }
+  ],
+  &quot;path_base&quot;: &quot;audit-directory&quot;,
+  &quot;schema_version&quot;: 1,
+  &quot;summary&quot;: {
+    &quot;compliant&quot;: true,
+    &quot;modalities&quot;: {
+      &quot;audio&quot;: {
+        &quot;files&quot;: 1,
+        &quot;verified&quot;: 1
+      },
+      &quot;bundle&quot;: {
+        &quot;files&quot;: 1,
+        &quot;verified&quot;: 1
+      },
+      &quot;docx&quot;: {
+        &quot;files&quot;: 1,
+        &quot;verified&quot;: 1
+      },
+      &quot;image&quot;: {
+        &quot;files&quot;: 1,
+        &quot;verified&quot;: 1
+      },
+      &quot;pdf&quot;: {
+        &quot;files&quot;: 1,
+        &quot;verified&quot;: 1
+      },
+      &quot;pptx&quot;: {
+        &quot;files&quot;: 1,
+        &quot;verified&quot;: 1
+      },
+      &quot;sbom&quot;: {
+        &quot;files&quot;: 1,
+        &quot;verified&quot;: 1
+      },
+      &quot;source&quot;: {
+        &quot;files&quot;: 1,
+        &quot;verified&quot;: 1
+      },
+      &quot;svg&quot;: {
+        &quot;files&quot;: 1,
+        &quot;verified&quot;: 1
+      },
+      &quot;xlsx&quot;: {
+        &quot;files&quot;: 1,
+        &quot;verified&quot;: 1
+      }
+    },
+    &quot;status_counts&quot;: {
+      &quot;error&quot;: 0,
+      &quot;skipped&quot;: 1,
+      &quot;tampered&quot;: 0,
+      &quot;unsigned&quot;: 0,
+      &quot;unsupported&quot;: 0,
+      &quot;unverified&quot;: 0,
+      &quot;verified&quot;: 10
+    },
+    &quot;supported_files&quot;: 10,
+    &quot;total_files&quot;: 11,
+    &quot;verified_coverage&quot;: 1.0
+  }
+}
+</pre></details>
+<script id="audit-data" type="application/json">{
+  "auditor_version": "0.8.0",
+  "exclude_globs": [
+    "inventory/**"
+  ],
+  "excluded_directory_names": [
+    ".git",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".venv",
+    "__pycache__",
+    "venv"
+  ],
+  "files": [
+    {
+      "format": "wav",
+      "inspection": {
+        "algorithm": "HMAC-SHA256",
+        "artifact_sha256": "afabe3ed41ef364df8ea5e7c6c72dfef1da96a883e73ba28db8d376b794ab160",
+        "authenticated": true,
+        "content_matches": true,
+        "corrected_words": 0,
+        "detected": true,
+        "format": "wav",
+        "inspector_version": "0.8.0",
+        "key_trusted": true,
+        "media_type": "audio/wav",
+        "modality": "audio",
+        "path": "audio.bin",
+        "provenance": {
+          "asset_id": "7c7ad835",
+          "owner_id": "f4a19270",
+          "timestamp": 1700000000,
+          "version": 1
+        },
+        "reason": "",
+        "receipt": {
+          "algorithm": "HMAC-SHA256",
+          "signature_b64": "H6IWU/QHWG93lD/sOsO2Yw8oPaKDweNDQF5A5Oh0QBo=",
+          "statement": {
+            "channels": 1,
+            "kind": "aegismark-audio-receipt",
+            "owner": "SEU-CyberSec",
+            "packet_hex": "41570148414d016553f100f4a192707c7ad83522f0c8d77a44195910793274c80b512ce2775a59a7ac63d6d0b7733ba31a92c8b7cd114b90d00000000000000000000000000000000000000000000000000000000000000000",
+            "pcm_sha256": "ddef93834d42738eeb785c17d89332b194c0fcb04888a0fad962b1f50d12b138",
+            "sample_count": 274432,
+            "sample_rate": 44100,
+            "schema_version": 1,
+            "strength": 0.18
+          }
+        },
+        "schema_version": 1,
+        "signature_valid": true,
+        "size_bytes": 548908,
+        "verification_passed": true,
+        "verification_scope": "exact-pcm"
+      },
+      "modality": "audio",
+      "path": "audio.bin",
+      "reason": "",
+      "status": "verified"
+    },
+    {
+      "format": null,
+      "modality": null,
+      "path": "audio.bin.aegismark.json",
+      "reason": "auxiliary audio receipt checked with its WAV artifact",
+      "status": "skipped"
+    },
+    {
+      "format": "bundle",
+      "inspection": {
+        "added_files": [],
+        "artifact_sha256": "2863ae86b1f7451d2aa321593c1113521eb58548e279a43b9e4b4f2b36a54fbb",
+        "authenticated": true,
+        "content_matches": true,
+        "detected": true,
+        "files_match": true,
+        "format": "bundle",
+        "inspector_version": "0.8.0",
+        "key_trusted": true,
+        "media_type": "application/json",
+        "missing_files": [],
+        "modality": "bundle",
+        "modified_files": [],
+        "owner": "SEU-CyberSec",
+        "path": "bundle.bin",
+        "provenance": {
+          "excludes": [],
+          "files": [
+            {
+              "modality": "artifact",
+              "path": "audio.bin",
+              "sha256": "afabe3ed41ef364df8ea5e7c6c72dfef1da96a883e73ba28db8d376b794ab160",
+              "size": 548908
+            },
+            {
+              "modality": "artifact",
+              "path": "audio.bin.aegismark.json",
+              "sha256": "49ca3156d4a6c9a9320e9ae77f70b8e0f15252fcb4ef838dcd03c96857689ecc",
+              "size": 546
+            },
+            {
+              "modality": "artifact",
+              "path": "document.bin",
+              "sha256": "ff2751b162640a33837cde9d100ba9553f257552d1588fe4465fe1a0e90c2690",
+              "size": 1244
+            },
+            {
+              "modality": "artifact",
+              "path": "docx.bin",
+              "sha256": "62c034e938af01a857449088446bc9b695ddbb4cb5181f1eec48de56feb74c52",
+              "size": 1880
+            },
+            {
+              "modality": "artifact",
+              "path": "image.bin",
+              "sha256": "b20c3252c0f53987a585908da02374101542f5968f87097756c223242afea7d6",
+              "size": 193197
+            },
+            {
+              "modality": "document",
+              "path": "inventory/asset.txt",
+              "sha256": "ac2b91714a9d6486857820d75b66837b9493e7f220df7ec2cdfb3e9ef2966442",
+              "size": 27
+            },
+            {
+              "modality": "artifact",
+              "path": "pptx.bin",
+              "sha256": "79d66dd3b0cb6e5e1255cafba667b85aa317d8e02135d372b94393f91b7e3b1c",
+              "size": 5767
+            },
+            {
+              "modality": "artifact",
+              "path": "sbom.bin",
+              "sha256": "cfdc56a20fdc14458b2f68c3e6cb9518a59a9bbcc2193d4db92fc616c212dfd6",
+              "size": 1144
+            },
+            {
+              "modality": "artifact",
+              "path": "source.bin",
+              "sha256": "e138bfac06ef14b4d81b1e559a9e3dd42cb07986f6f870cc656e28cda2a2314a",
+              "size": 6597
+            },
+            {
+              "modality": "artifact",
+              "path": "vector.bin",
+              "sha256": "130157a3c4b12aa232c3fd1101ac6031e0b46632cf8a22b66f4754226fe339fd",
+              "size": 2363
+            },
+            {
+              "modality": "artifact",
+              "path": "xlsx.bin",
+              "sha256": "d2b38ae67a93ac0fa31729c5b75eb87097cbb2d594d59ccfd86a54cca650dcba",
+              "size": 2567
+            }
+          ],
+          "inventory_policy": "aegismark-release-v1",
+          "kind": "aegismark-bundle",
+          "manifest_path": "bundle.bin",
+          "owner": "SEU-CyberSec",
+          "schema_version": 1,
+          "timestamp": "2023-11-14T22:13:20Z"
+        },
+        "reason": "",
+        "receipt": {
+          "algorithm": "HMAC-SHA256",
+          "signature_b64": "PDm7wFcNepilH0ogUAd9lIE5++IAlG8IzVIGa7a0mZE=",
+          "statement": {
+            "excludes": [],
+            "files": [
+              {
+                "modality": "artifact",
+                "path": "audio.bin",
+                "sha256": "afabe3ed41ef364df8ea5e7c6c72dfef1da96a883e73ba28db8d376b794ab160",
+                "size": 548908
+              },
+              {
+                "modality": "artifact",
+                "path": "audio.bin.aegismark.json",
+                "sha256": "49ca3156d4a6c9a9320e9ae77f70b8e0f15252fcb4ef838dcd03c96857689ecc",
+                "size": 546
+              },
+              {
+                "modality": "artifact",
+                "path": "document.bin",
+                "sha256": "ff2751b162640a33837cde9d100ba9553f257552d1588fe4465fe1a0e90c2690",
+                "size": 1244
+              },
+              {
+                "modality": "artifact",
+                "path": "docx.bin",
+                "sha256": "62c034e938af01a857449088446bc9b695ddbb4cb5181f1eec48de56feb74c52",
+                "size": 1880
+              },
+              {
+                "modality": "artifact",
+                "path": "image.bin",
+                "sha256": "b20c3252c0f53987a585908da02374101542f5968f87097756c223242afea7d6",
+                "size": 193197
+              },
+              {
+                "modality": "document",
+                "path": "inventory/asset.txt",
+                "sha256": "ac2b91714a9d6486857820d75b66837b9493e7f220df7ec2cdfb3e9ef2966442",
+                "size": 27
+              },
+              {
+                "modality": "artifact",
+                "path": "pptx.bin",
+                "sha256": "79d66dd3b0cb6e5e1255cafba667b85aa317d8e02135d372b94393f91b7e3b1c",
+                "size": 5767
+              },
+              {
+                "modality": "artifact",
+                "path": "sbom.bin",
+                "sha256": "cfdc56a20fdc14458b2f68c3e6cb9518a59a9bbcc2193d4db92fc616c212dfd6",
+                "size": 1144
+              },
+              {
+                "modality": "artifact",
+                "path": "source.bin",
+                "sha256": "e138bfac06ef14b4d81b1e559a9e3dd42cb07986f6f870cc656e28cda2a2314a",
+                "size": 6597
+              },
+              {
+                "modality": "artifact",
+                "path": "vector.bin",
+                "sha256": "130157a3c4b12aa232c3fd1101ac6031e0b46632cf8a22b66f4754226fe339fd",
+                "size": 2363
+              },
+              {
+                "modality": "artifact",
+                "path": "xlsx.bin",
+                "sha256": "d2b38ae67a93ac0fa31729c5b75eb87097cbb2d594d59ccfd86a54cca650dcba",
+                "size": 2567
+              }
+            ],
+            "inventory_policy": "aegismark-release-v1",
+            "kind": "aegismark-bundle",
+            "manifest_path": "bundle.bin",
+            "owner": "SEU-CyberSec",
+            "schema_version": 1,
+            "timestamp": "2023-11-14T22:13:20Z"
+          }
+        },
+        "schema_version": 1,
+        "signature_valid": true,
+        "size_bytes": 2434,
+        "timestamp": "2023-11-14T22:13:20Z",
+        "total_files": 11,
+        "verification_passed": true,
+        "verification_scope": "bundle-inventory"
+      },
+      "modality": "bundle",
+      "path": "bundle.bin",
+      "reason": "",
+      "status": "verified"
+    },
+    {
+      "format": "pdf",
+      "inspection": {
+        "algorithm": "HMAC-SHA256",
+        "artifact_sha256": "ff2751b162640a33837cde9d100ba9553f257552d1588fe4465fe1a0e90c2690",
+        "authenticated": true,
+        "channel": "pdf-incremental-comments",
+        "content_matches": true,
+        "detected": true,
+        "format": "pdf",
+        "inspector_version": "0.8.0",
+        "key_trusted": true,
+        "media_type": "application/pdf",
+        "modality": "pdf",
+        "path": "document.bin",
+        "provenance": {
+          "asset_id": "20fe0d05a36cdbf98d8d589245a2cc103748b3c66f15193c6bac383bc7a0a21d",
+          "body_sha256": "20fe0d05a36cdbf98d8d589245a2cc103748b3c66f15193c6bac383bc7a0a21d",
+          "body_size": 609,
+          "kind": "pdf",
+          "owner": "SEU-CyberSec",
+          "schema_version": 1,
+          "timestamp": 1700000000
+        },
+        "reason": "",
+        "receipt": {
+          "algorithm": "HMAC-SHA256",
+          "signature_b64": "SFP57yAkG2RL9p4HClw/tcjECnYWxxZ77x6VV2aG+Ug=",
+          "statement": {
+            "asset_id": "20fe0d05a36cdbf98d8d589245a2cc103748b3c66f15193c6bac383bc7a0a21d",
+            "body_sha256": "20fe0d05a36cdbf98d8d589245a2cc103748b3c66f15193c6bac383bc7a0a21d",
+            "body_size": 609,
+            "kind": "pdf",
+            "owner": "SEU-CyberSec",
+            "schema_version": 1,
+            "timestamp": 1700000000
+          }
+        },
+        "schema_version": 1,
+        "signature_valid": true,
+        "size_bytes": 1244,
+        "verification_passed": true,
+        "verification_scope": "exact-pdf-bytes"
+      },
+      "modality": "pdf",
+      "path": "document.bin",
+      "reason": "",
+      "status": "verified"
+    },
+    {
+      "format": "docx",
+      "inspection": {
+        "added_parts": [],
+        "algorithm": "HMAC-SHA256",
+        "artifact_sha256": "62c034e938af01a857449088446bc9b695ddbb4cb5181f1eec48de56feb74c52",
+        "authenticated": true,
+        "channel": "office-opc-provenance",
+        "content_matches": true,
+        "detected": true,
+        "format": "docx",
+        "inspector_version": "0.8.0",
+        "key_trusted": true,
+        "malformed": false,
+        "media_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "missing_parts": [],
+        "modality": "docx",
+        "modified_parts": [],
+        "path": "docx.bin",
+        "provenance": {
+          "asset_id": "34d3a308ea7cad1298b0248659b1d7ee3afedb5f0b15059287b0b149cea8b423",
+          "format": "docx",
+          "inventory_sha256": "34d3a308ea7cad1298b0248659b1d7ee3afedb5f0b15059287b0b149cea8b423",
+          "kind": "office",
+          "members": [
+            {
+              "name": "[Content_Types].xml",
+              "sha256": "8f48bb7540830676c5a9204ec325e34fbba3f16231d5bcaa51c271857479579e",
+              "size": 416
+            },
+            {
+              "name": "_rels/.rels",
+              "sha256": "e7044fb50a02d47897a990a49dc81fc8ce0b2c2314a0c3b2a07ed9709605534e",
+              "size": 282
+            },
+            {
+              "name": "word/document.xml",
+              "sha256": "890e2308e0596b6efff539fe60c37004af232f3721a602fcf5ee08ab16b71f18",
+              "size": 238
+            }
+          ],
+          "original_content_types_b64": "PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnPz4KPFR5cGVzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L2NvbnRlbnQtdHlwZXMiPjxEZWZhdWx0IEV4dGVuc2lvbj0icmVscyIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1wYWNrYWdlLnJlbGF0aW9uc2hpcHMreG1sIiAvPjxEZWZhdWx0IEV4dGVuc2lvbj0ieG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24veG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3dvcmQvZG9jdW1lbnQueG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LndvcmRwcm9jZXNzaW5nbWwuZG9jdW1lbnQubWFpbit4bWwiIC8+PC9UeXBlcz4=",
+          "owner": "SEU-CyberSec",
+          "schema_version": 1,
+          "timestamp": 1700000000
+        },
+        "reason": "",
+        "receipt": {
+          "algorithm": "HMAC-SHA256",
+          "signature_b64": "BCjFz8RhWUqL7tSReV0fTXGyqQfrpD0mxox+dpSELpo=",
+          "statement": {
+            "asset_id": "34d3a308ea7cad1298b0248659b1d7ee3afedb5f0b15059287b0b149cea8b423",
+            "format": "docx",
+            "inventory_sha256": "34d3a308ea7cad1298b0248659b1d7ee3afedb5f0b15059287b0b149cea8b423",
+            "kind": "office",
+            "members": [
+              {
+                "name": "[Content_Types].xml",
+                "sha256": "8f48bb7540830676c5a9204ec325e34fbba3f16231d5bcaa51c271857479579e",
+                "size": 416
+              },
+              {
+                "name": "_rels/.rels",
+                "sha256": "e7044fb50a02d47897a990a49dc81fc8ce0b2c2314a0c3b2a07ed9709605534e",
+                "size": 282
+              },
+              {
+                "name": "word/document.xml",
+                "sha256": "890e2308e0596b6efff539fe60c37004af232f3721a602fcf5ee08ab16b71f18",
+                "size": 238
+              }
+            ],
+            "original_content_types_b64": "PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnPz4KPFR5cGVzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L2NvbnRlbnQtdHlwZXMiPjxEZWZhdWx0IEV4dGVuc2lvbj0icmVscyIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1wYWNrYWdlLnJlbGF0aW9uc2hpcHMreG1sIiAvPjxEZWZhdWx0IEV4dGVuc2lvbj0ieG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24veG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3dvcmQvZG9jdW1lbnQueG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LndvcmRwcm9jZXNzaW5nbWwuZG9jdW1lbnQubWFpbit4bWwiIC8+PC9UeXBlcz4=",
+            "owner": "SEU-CyberSec",
+            "schema_version": 1,
+            "timestamp": 1700000000
+          }
+        },
+        "schema_version": 1,
+        "signature_valid": true,
+        "size_bytes": 1880,
+        "verification_passed": true,
+        "verification_scope": "office-package-members"
+      },
+      "modality": "docx",
+      "path": "docx.bin",
+      "reason": "",
+      "status": "verified"
+    },
+    {
+      "format": "png",
+      "inspection": {
+        "artifact_sha256": "b20c3252c0f53987a585908da02374101542f5968f87097756c223242afea7d6",
+        "attempts": 1,
+        "authenticated": true,
+        "canvas_size": [
+          512,
+          512
+        ],
+        "content_matches": null,
+        "corrected_words": 0,
+        "detected": true,
+        "format": "png",
+        "inspector_version": "0.8.0",
+        "key_trusted": true,
+        "media_type": "image/png",
+        "modality": "image",
+        "offset": [
+          0,
+          0
+        ],
+        "p_value": 1.262177448353619e-29,
+        "path": "image.bin",
+        "pilot_matches": 96,
+        "pilot_trials": 96,
+        "provenance": {
+          "asset_id": "c1d64b2d",
+          "owner_id": "f4a19270",
+          "timestamp": 1700000000,
+          "version": 1
+        },
+        "reason": "",
+        "receipt": null,
+        "recovered_transform": "identity",
+        "repetition": 11,
+        "schema_version": 1,
+        "signature_valid": null,
+        "size_bytes": 193197,
+        "verification_passed": true,
+        "verification_scope": "watermark-identity"
+      },
+      "modality": "image",
+      "path": "image.bin",
+      "reason": "",
+      "status": "verified"
+    },
+    {
+      "format": "pptx",
+      "inspection": {
+        "added_parts": [],
+        "algorithm": "HMAC-SHA256",
+        "artifact_sha256": "79d66dd3b0cb6e5e1255cafba667b85aa317d8e02135d372b94393f91b7e3b1c",
+        "authenticated": true,
+        "channel": "office-opc-provenance",
+        "content_matches": true,
+        "detected": true,
+        "format": "pptx",
+        "inspector_version": "0.8.0",
+        "key_trusted": true,
+        "malformed": false,
+        "media_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "missing_parts": [],
+        "modality": "pptx",
+        "modified_parts": [],
+        "path": "pptx.bin",
+        "provenance": {
+          "asset_id": "0cc2e86f47e7b9ecb0a38963cb96c347adcda5e38a0b5988bf43d59ce65da67e",
+          "format": "pptx",
+          "inventory_sha256": "0cc2e86f47e7b9ecb0a38963cb96c347adcda5e38a0b5988bf43d59ce65da67e",
+          "kind": "office",
+          "members": [
+            {
+              "name": "[Content_Types].xml",
+              "sha256": "3b30a97954ecf08bddbf44ecd530f58632d2833bfb35c8fd77bb9ba0c3aa4de0",
+              "size": 965
+            },
+            {
+              "name": "_rels/.rels",
+              "sha256": "8f8a3752f0e30b23305e9e0157e1e0ce85b3446c4a544aae5debd802a08e7fd3",
+              "size": 285
+            },
+            {
+              "name": "ppt/_rels/presentation.xml.rels",
+              "sha256": "b1ec53a4e4c59f4e32ca37815e60f4554de155f9d39ab5c56c805c5397fec4a2",
+              "size": 425
+            },
+            {
+              "name": "ppt/presentation.xml",
+              "sha256": "8617fd2eec930f0caf6a8e3b9fcbb328b578926b89b612aba462b39ebd093655",
+              "size": 391
+            },
+            {
+              "name": "ppt/slideLayouts/_rels/slideLayout1.xml.rels",
+              "sha256": "ac764f485d5e2a09d45d299557845eb60945a36b6fc9759419c8934d79eda696",
+              "size": 294
+            },
+            {
+              "name": "ppt/slideLayouts/slideLayout1.xml",
+              "sha256": "ddde20e3a0e998307e7e7ae889418eae0c9a95e8dc4a5d2d7ae3513f694bf301",
+              "size": 438
+            },
+            {
+              "name": "ppt/slideMasters/_rels/slideMaster1.xml.rels",
+              "sha256": "f0531127cbd244eaddc9c25bace338a0e02d2c4c3cbc63d3b03fae1a26a75837",
+              "size": 430
+            },
+            {
+              "name": "ppt/slideMasters/slideMaster1.xml",
+              "sha256": "0e1165adde165623db57069eca44f25be37e1562e89de498b17cacc2b5a8c5c8",
+              "size": 638
+            },
+            {
+              "name": "ppt/slides/_rels/slide1.xml.rels",
+              "sha256": "f51affa017d8385716c2a9fcbfe76a7e56384fce865d4a1f9d8eac6f30b31f6d",
+              "size": 294
+            },
+            {
+              "name": "ppt/slides/slide1.xml",
+              "sha256": "1d98e479d094f6df85f25061212f9d5006c893252253ded578840d54f4d8c73b",
+              "size": 610
+            },
+            {
+              "name": "ppt/theme/theme1.xml",
+              "sha256": "a64c198b12222561f0aee51b7620f82bd7a3aafe3ad5f10b9558ca80c7ae937a",
+              "size": 1880
+            }
+          ],
+          "original_content_types_b64": "PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnPz4KPFR5cGVzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L2NvbnRlbnQtdHlwZXMiPjxEZWZhdWx0IEV4dGVuc2lvbj0icmVscyIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1wYWNrYWdlLnJlbGF0aW9uc2hpcHMreG1sIiAvPjxEZWZhdWx0IEV4dGVuc2lvbj0ieG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24veG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3BwdC9wcmVzZW50YXRpb24ueG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LnByZXNlbnRhdGlvbm1sLnByZXNlbnRhdGlvbi5tYWluK3htbCIgLz48T3ZlcnJpZGUgUGFydE5hbWU9Ii9wcHQvc2xpZGVzL3NsaWRlMS54bWwiIENvbnRlbnRUeXBlPSJhcHBsaWNhdGlvbi92bmQub3BlbnhtbGZvcm1hdHMtb2ZmaWNlZG9jdW1lbnQucHJlc2VudGF0aW9ubWwuc2xpZGUreG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3BwdC9zbGlkZUxheW91dHMvc2xpZGVMYXlvdXQxLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC5wcmVzZW50YXRpb25tbC5zbGlkZUxheW91dCt4bWwiIC8+PE92ZXJyaWRlIFBhcnROYW1lPSIvcHB0L3NsaWRlTWFzdGVycy9zbGlkZU1hc3RlcjEueG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LnByZXNlbnRhdGlvbm1sLnNsaWRlTWFzdGVyK3htbCIgLz48T3ZlcnJpZGUgUGFydE5hbWU9Ii9wcHQvdGhlbWUvdGhlbWUxLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC50aGVtZSt4bWwiIC8+PC9UeXBlcz4=",
+          "owner": "SEU-CyberSec",
+          "schema_version": 1,
+          "timestamp": 1700000000
+        },
+        "reason": "",
+        "receipt": {
+          "algorithm": "HMAC-SHA256",
+          "signature_b64": "BWvbJLIXW/G5jLIbna5wTdd+FunO/MS8OzB21bgsRYc=",
+          "statement": {
+            "asset_id": "0cc2e86f47e7b9ecb0a38963cb96c347adcda5e38a0b5988bf43d59ce65da67e",
+            "format": "pptx",
+            "inventory_sha256": "0cc2e86f47e7b9ecb0a38963cb96c347adcda5e38a0b5988bf43d59ce65da67e",
+            "kind": "office",
+            "members": [
+              {
+                "name": "[Content_Types].xml",
+                "sha256": "3b30a97954ecf08bddbf44ecd530f58632d2833bfb35c8fd77bb9ba0c3aa4de0",
+                "size": 965
+              },
+              {
+                "name": "_rels/.rels",
+                "sha256": "8f8a3752f0e30b23305e9e0157e1e0ce85b3446c4a544aae5debd802a08e7fd3",
+                "size": 285
+              },
+              {
+                "name": "ppt/_rels/presentation.xml.rels",
+                "sha256": "b1ec53a4e4c59f4e32ca37815e60f4554de155f9d39ab5c56c805c5397fec4a2",
+                "size": 425
+              },
+              {
+                "name": "ppt/presentation.xml",
+                "sha256": "8617fd2eec930f0caf6a8e3b9fcbb328b578926b89b612aba462b39ebd093655",
+                "size": 391
+              },
+              {
+                "name": "ppt/slideLayouts/_rels/slideLayout1.xml.rels",
+                "sha256": "ac764f485d5e2a09d45d299557845eb60945a36b6fc9759419c8934d79eda696",
+                "size": 294
+              },
+              {
+                "name": "ppt/slideLayouts/slideLayout1.xml",
+                "sha256": "ddde20e3a0e998307e7e7ae889418eae0c9a95e8dc4a5d2d7ae3513f694bf301",
+                "size": 438
+              },
+              {
+                "name": "ppt/slideMasters/_rels/slideMaster1.xml.rels",
+                "sha256": "f0531127cbd244eaddc9c25bace338a0e02d2c4c3cbc63d3b03fae1a26a75837",
+                "size": 430
+              },
+              {
+                "name": "ppt/slideMasters/slideMaster1.xml",
+                "sha256": "0e1165adde165623db57069eca44f25be37e1562e89de498b17cacc2b5a8c5c8",
+                "size": 638
+              },
+              {
+                "name": "ppt/slides/_rels/slide1.xml.rels",
+                "sha256": "f51affa017d8385716c2a9fcbfe76a7e56384fce865d4a1f9d8eac6f30b31f6d",
+                "size": 294
+              },
+              {
+                "name": "ppt/slides/slide1.xml",
+                "sha256": "1d98e479d094f6df85f25061212f9d5006c893252253ded578840d54f4d8c73b",
+                "size": 610
+              },
+              {
+                "name": "ppt/theme/theme1.xml",
+                "sha256": "a64c198b12222561f0aee51b7620f82bd7a3aafe3ad5f10b9558ca80c7ae937a",
+                "size": 1880
+              }
+            ],
+            "original_content_types_b64": "PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnPz4KPFR5cGVzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L2NvbnRlbnQtdHlwZXMiPjxEZWZhdWx0IEV4dGVuc2lvbj0icmVscyIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1wYWNrYWdlLnJlbGF0aW9uc2hpcHMreG1sIiAvPjxEZWZhdWx0IEV4dGVuc2lvbj0ieG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24veG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3BwdC9wcmVzZW50YXRpb24ueG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LnByZXNlbnRhdGlvbm1sLnByZXNlbnRhdGlvbi5tYWluK3htbCIgLz48T3ZlcnJpZGUgUGFydE5hbWU9Ii9wcHQvc2xpZGVzL3NsaWRlMS54bWwiIENvbnRlbnRUeXBlPSJhcHBsaWNhdGlvbi92bmQub3BlbnhtbGZvcm1hdHMtb2ZmaWNlZG9jdW1lbnQucHJlc2VudGF0aW9ubWwuc2xpZGUreG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3BwdC9zbGlkZUxheW91dHMvc2xpZGVMYXlvdXQxLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC5wcmVzZW50YXRpb25tbC5zbGlkZUxheW91dCt4bWwiIC8+PE92ZXJyaWRlIFBhcnROYW1lPSIvcHB0L3NsaWRlTWFzdGVycy9zbGlkZU1hc3RlcjEueG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LnByZXNlbnRhdGlvbm1sLnNsaWRlTWFzdGVyK3htbCIgLz48T3ZlcnJpZGUgUGFydE5hbWU9Ii9wcHQvdGhlbWUvdGhlbWUxLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC50aGVtZSt4bWwiIC8+PC9UeXBlcz4=",
+            "owner": "SEU-CyberSec",
+            "schema_version": 1,
+            "timestamp": 1700000000
+          }
+        },
+        "schema_version": 1,
+        "signature_valid": true,
+        "size_bytes": 5767,
+        "verification_passed": true,
+        "verification_scope": "office-package-members"
+      },
+      "modality": "pptx",
+      "path": "pptx.bin",
+      "reason": "",
+      "status": "verified"
+    },
+    {
+      "format": "cyclonedx",
+      "inspection": {
+        "artifact_sha256": "cfdc56a20fdc14458b2f68c3e6cb9518a59a9bbcc2193d4db92fc616c212dfd6",
+        "authenticated": true,
+        "content_matches": true,
+        "detected": true,
+        "format": "cyclonedx",
+        "inspector_version": "0.8.0",
+        "key_trusted": true,
+        "media_type": "application/vnd.cyclonedx+json",
+        "modality": "sbom",
+        "path": "sbom.bin",
+        "provenance": {
+          "document_sha256": "464cf7566b134ea96773cd8366cd73e48ad1af67ff7071c6f867a8dc9b75c7d8",
+          "excludes": [],
+          "files": [
+            {
+              "path": "asset.txt",
+              "sha256": "ac2b91714a9d6486857820d75b66837b9493e7f220df7ec2cdfb3e9ef2966442",
+              "size": 27
+            }
+          ],
+          "issuer": "SEU-CyberSec",
+          "kind": "sbom",
+          "schema_version": 1,
+          "timestamp": "2023-11-14T22:13:20Z",
+          "watermarked_artifacts": []
+        },
+        "reason": "",
+        "receipt": {
+          "algorithm": "HMAC-SHA256",
+          "signature_b64": "VhkLpOMVdeTLIvyDUSqY83xh+96yf7grcHEpbA6EsVQ=",
+          "statement": {
+            "document_sha256": "464cf7566b134ea96773cd8366cd73e48ad1af67ff7071c6f867a8dc9b75c7d8",
+            "excludes": [],
+            "files": [
+              {
+                "path": "asset.txt",
+                "sha256": "ac2b91714a9d6486857820d75b66837b9493e7f220df7ec2cdfb3e9ef2966442",
+                "size": 27
+              }
+            ],
+            "issuer": "SEU-CyberSec",
+            "kind": "sbom",
+            "schema_version": 1,
+            "timestamp": "2023-11-14T22:13:20Z",
+            "watermarked_artifacts": []
+          }
+        },
+        "schema_version": 1,
+        "signature_valid": true,
+        "size_bytes": 1144,
+        "verification_passed": true,
+        "verification_scope": "sbom-document"
+      },
+      "modality": "sbom",
+      "path": "sbom.bin",
+      "reason": "",
+      "status": "verified"
+    },
+    {
+      "format": "python",
+      "inspection": {
+        "artifact_sha256": "e138bfac06ef14b4d81b1e559a9e3dd42cb07986f6f870cc656e28cda2a2314a",
+        "authenticated": true,
+        "channel": "comment-header",
+        "content_matches": null,
+        "corrected_words": 0,
+        "detected": true,
+        "format": "python",
+        "inspector_version": "0.8.0",
+        "key_trusted": true,
+        "media_type": "text/x-python",
+        "modality": "source",
+        "p_value": null,
+        "path": "source.bin",
+        "provenance": {
+          "asset_id": "9649456a",
+          "owner_id": "f4a19270",
+          "timestamp": 1700000000,
+          "version": 1
+        },
+        "reason": "",
+        "receipt": null,
+        "schema_version": 1,
+        "signature_valid": null,
+        "size_bytes": 6597,
+        "verification_passed": true,
+        "verification_scope": "watermark-identity"
+      },
+      "modality": "source",
+      "path": "source.bin",
+      "reason": "",
+      "status": "verified"
+    },
+    {
+      "format": "svg",
+      "inspection": {
+        "artifact_sha256": "130157a3c4b12aa232c3fd1101ac6031e0b46632cf8a22b66f4754226fe339fd",
+        "authenticated": true,
+        "channel": "svg-metadata",
+        "content_matches": true,
+        "corrected_words": 0,
+        "detected": true,
+        "format": "svg",
+        "inspector_version": "0.8.0",
+        "issuer": "SEU-CyberSec",
+        "key_trusted": true,
+        "media_type": "image/svg+xml",
+        "modality": "svg",
+        "p_value": null,
+        "path": "vector.bin",
+        "provenance": {
+          "asset_id": "f86108f7",
+          "owner_id": "f4a19270",
+          "timestamp": 1700000000,
+          "version": 1
+        },
+        "reason": "",
+        "receipt": {
+          "algorithm": "HMAC-SHA256",
+          "signature_b64": "g3D4JCjQud3tylngMI6UlSB58dMQGfR9vjWYdlyEHng=",
+          "statement": {
+            "artwork_sha256": "012b1e8244941ed395e67264b05e5b0734ab507f08b48a35529ff60d626d7967",
+            "issuer": "SEU-CyberSec",
+            "kind": "svg",
+            "schema_version": 1,
+            "structural": true,
+            "watermark_payload_hex": "414d016553f100f4a19270f86108f7f1fe2a832921"
+          }
+        },
+        "schema_version": 1,
+        "signature_valid": true,
+        "size_bytes": 2363,
+        "verification_passed": true,
+        "verification_scope": "svg-artwork"
+      },
+      "modality": "svg",
+      "path": "vector.bin",
+      "reason": "",
+      "status": "verified"
+    },
+    {
+      "format": "xlsx",
+      "inspection": {
+        "added_parts": [],
+        "algorithm": "HMAC-SHA256",
+        "artifact_sha256": "d2b38ae67a93ac0fa31729c5b75eb87097cbb2d594d59ccfd86a54cca650dcba",
+        "authenticated": true,
+        "channel": "office-opc-provenance",
+        "content_matches": true,
+        "detected": true,
+        "format": "xlsx",
+        "inspector_version": "0.8.0",
+        "key_trusted": true,
+        "malformed": false,
+        "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "missing_parts": [],
+        "modality": "xlsx",
+        "modified_parts": [],
+        "path": "xlsx.bin",
+        "provenance": {
+          "asset_id": "38f3caee83f8af8ab63ad97c1021e5fbc7c72c206e97c52a5630f55686403ffc",
+          "format": "xlsx",
+          "inventory_sha256": "38f3caee83f8af8ab63ad97c1021e5fbc7c72c206e97c52a5630f55686403ffc",
+          "kind": "office",
+          "members": [
+            {
+              "name": "[Content_Types].xml",
+              "sha256": "c9f3f7c10f2675ac73713abe8a410aa642b0506d9d398d16198c2eca236377ce",
+              "size": 545
+            },
+            {
+              "name": "_rels/.rels",
+              "sha256": "af8c885172ca16b5f91a5d41b7f004bdc593eaf0698870cd954e7d3e92370704",
+              "size": 280
+            },
+            {
+              "name": "xl/_rels/workbook.xml.rels",
+              "sha256": "b36129dafe9a2fbcd4dd0a7ff75242d12ca3478eb3a3a0973b99a073c25f5b0f",
+              "size": 281
+            },
+            {
+              "name": "xl/workbook.xml",
+              "sha256": "7381c3d03e9749bc383f2609ffc34e47f93ff0989291cdf317535e8cd7681513",
+              "size": 228
+            },
+            {
+              "name": "xl/worksheets/sheet1.xml",
+              "sha256": "39c3af06b73e29c0fb665fe1bd294e55099af087d76d7adbc32b935abcfabb60",
+              "size": 211
+            }
+          ],
+          "original_content_types_b64": "PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnPz4KPFR5cGVzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L2NvbnRlbnQtdHlwZXMiPjxEZWZhdWx0IEV4dGVuc2lvbj0icmVscyIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1wYWNrYWdlLnJlbGF0aW9uc2hpcHMreG1sIiAvPjxEZWZhdWx0IEV4dGVuc2lvbj0ieG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24veG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3hsL3dvcmtib29rLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC5zcHJlYWRzaGVldG1sLnNoZWV0Lm1haW4reG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3hsL3dvcmtzaGVldHMvc2hlZXQxLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC5zcHJlYWRzaGVldG1sLndvcmtzaGVldCt4bWwiIC8+PC9UeXBlcz4=",
+          "owner": "SEU-CyberSec",
+          "schema_version": 1,
+          "timestamp": 1700000000
+        },
+        "reason": "",
+        "receipt": {
+          "algorithm": "HMAC-SHA256",
+          "signature_b64": "P1knhSzgoE+GWAxnjH/b9Fin0G8QX5j9m2HgNU4r0cQ=",
+          "statement": {
+            "asset_id": "38f3caee83f8af8ab63ad97c1021e5fbc7c72c206e97c52a5630f55686403ffc",
+            "format": "xlsx",
+            "inventory_sha256": "38f3caee83f8af8ab63ad97c1021e5fbc7c72c206e97c52a5630f55686403ffc",
+            "kind": "office",
+            "members": [
+              {
+                "name": "[Content_Types].xml",
+                "sha256": "c9f3f7c10f2675ac73713abe8a410aa642b0506d9d398d16198c2eca236377ce",
+                "size": 545
+              },
+              {
+                "name": "_rels/.rels",
+                "sha256": "af8c885172ca16b5f91a5d41b7f004bdc593eaf0698870cd954e7d3e92370704",
+                "size": 280
+              },
+              {
+                "name": "xl/_rels/workbook.xml.rels",
+                "sha256": "b36129dafe9a2fbcd4dd0a7ff75242d12ca3478eb3a3a0973b99a073c25f5b0f",
+                "size": 281
+              },
+              {
+                "name": "xl/workbook.xml",
+                "sha256": "7381c3d03e9749bc383f2609ffc34e47f93ff0989291cdf317535e8cd7681513",
+                "size": 228
+              },
+              {
+                "name": "xl/worksheets/sheet1.xml",
+                "sha256": "39c3af06b73e29c0fb665fe1bd294e55099af087d76d7adbc32b935abcfabb60",
+                "size": 211
+              }
+            ],
+            "original_content_types_b64": "PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnPz4KPFR5cGVzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L2NvbnRlbnQtdHlwZXMiPjxEZWZhdWx0IEV4dGVuc2lvbj0icmVscyIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1wYWNrYWdlLnJlbGF0aW9uc2hpcHMreG1sIiAvPjxEZWZhdWx0IEV4dGVuc2lvbj0ieG1sIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24veG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3hsL3dvcmtib29rLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC5zcHJlYWRzaGVldG1sLnNoZWV0Lm1haW4reG1sIiAvPjxPdmVycmlkZSBQYXJ0TmFtZT0iL3hsL3dvcmtzaGVldHMvc2hlZXQxLnhtbCIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC5zcHJlYWRzaGVldG1sLndvcmtzaGVldCt4bWwiIC8+PC9UeXBlcz4=",
+            "owner": "SEU-CyberSec",
+            "schema_version": 1,
+            "timestamp": 1700000000
+          }
+        },
+        "schema_version": 1,
+        "signature_valid": true,
+        "size_bytes": 2567,
+        "verification_passed": true,
+        "verification_scope": "office-package-members"
+      },
+      "modality": "xlsx",
+      "path": "xlsx.bin",
+      "reason": "",
+      "status": "verified"
+    }
+  ],
+  "path_base": "audit-directory",
+  "schema_version": 1,
+  "summary": {
+    "compliant": true,
+    "modalities": {
+      "audio": {
+        "files": 1,
+        "verified": 1
+      },
+      "bundle": {
+        "files": 1,
+        "verified": 1
+      },
+      "docx": {
+        "files": 1,
+        "verified": 1
+      },
+      "image": {
+        "files": 1,
+        "verified": 1
+      },
+      "pdf": {
+        "files": 1,
+        "verified": 1
+      },
+      "pptx": {
+        "files": 1,
+        "verified": 1
+      },
+      "sbom": {
+        "files": 1,
+        "verified": 1
+      },
+      "source": {
+        "files": 1,
+        "verified": 1
+      },
+      "svg": {
+        "files": 1,
+        "verified": 1
+      },
+      "xlsx": {
+        "files": 1,
+        "verified": 1
+      }
+    },
+    "status_counts": {
+      "error": 0,
+      "skipped": 1,
+      "tampered": 0,
+      "unsigned": 0,
+      "unsupported": 0,
+      "unverified": 0,
+      "verified": 10
+    },
+    "supported_files": 10,
+    "total_files": 11,
+    "verified_coverage": 1.0
+  }
+}
+</script>
+</main></body></html>

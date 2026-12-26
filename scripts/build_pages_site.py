@@ -284,6 +284,16 @@ def render_portal_index(record: dict[str, Any]) -> str:
         if "inspect_verified" in summary and "inspect_cases" in summary
         else "n/a"
     )
+    office_status = (
+        f"{summary['office_expectations_met']}/{summary['office_cases']}"
+        if "office_expectations_met" in summary and "office_cases" in summary
+        else "n/a"
+    )
+    audit_status = (
+        f"{summary['audit_expectations_met']}/{summary['audit_cases']}"
+        if "audit_expectations_met" in summary and "audit_cases" in summary
+        else "n/a"
+    )
 
     quickstart = (
         "pip install -e '.[dev]'\n"
@@ -305,7 +315,15 @@ def render_portal_index(record: dict[str, Any]) -> str:
         '--secret-file key.txt --owner "SEU-CyberSec"\n'
         "aegismark pdf verify --input marked.pdf --secret-file key.txt\n"
         "aegismark inspect marked.pdf --secret-file key.txt --json\n"
-        "aegismark inspect marked.pdf --secret-file key.txt --c2pa-jsonld"
+        "aegismark inspect marked.pdf --secret-file key.txt --c2pa-jsonld\n"
+        "aegismark office embed --input input.docx --output marked.docx "
+        '--secret-file key.txt --owner "SEU-CyberSec"\n'
+        "aegismark office extract --input marked.docx\n"
+        "aegismark office verify --input marked.docx --secret-file key.txt\n"
+        "aegismark audit-dir assets --secret-file key.txt --workers 4 "
+        "--fail-on-tampered --fail-on-unsigned --output audit.json\n"
+        "aegismark audit-dir assets --secret-file key.txt "
+        "--format html --output audit.html"
     )
     bibtex = (
         f"@software{{liang2026aegismark,\n"
@@ -515,14 +533,31 @@ def render_portal_index(record: dict[str, Any]) -> str:
         <h3 data-lang="zh">PDF 结构溯源与通用取证</h3>
         <h3 data-lang="en">PDF Provenance &amp; Universal Inspector</h3>
         <p class="muted" data-lang="zh">PDF 追加签名修订保留原始字节，以 SHA-256
-        绑定完整文档。实测 PDF 预期 {_escape(pdf_status)}，七模态检验
+        绑定完整文档。实测 PDF 预期 {_escape(pdf_status)}，十模态检验
         {_escape(inspect_status)}。JSON-LD 保留原始回执与信任状态，
         不属于 C2PA 清单。</p>
         <p class="muted" data-lang="en">Append-only signed PDF revisions preserve
         original bytes. Measured PDF expectations {_escape(pdf_status)}; inspector
         verified {_escape(inspect_status)}. Content detection covers image, SVG,
-        WAV, PDF, source/text, SBOM and bundles. C2PA-inspired JSON-LD retains
+        WAV, PDF, source/text, SBOM, bundles, DOCX, XLSX and PPTX.
+        C2PA-inspired JSON-LD retains
         receipts and verification scope; it is not a C2PA manifest.</p>
+      </article>
+      <article class="feature" id="office-audit-features">
+        <span class="tag">Office &amp; Directory Audit · v{version_text}</span>
+        <h3 data-lang="zh">Office 包级溯源与并行目录取证</h3>
+        <h3 data-lang="en">Office Provenance &amp; Parallel Directory Audit</h3>
+        <p class="muted" data-lang="zh">DOCX / XLSX / PPTX 使用已有
+        Ed25519 或 HMAC-SHA256 签名，绑定全部原始 ZIP 部件，保留用户 XML。
+        实测 Office 预期 {_escape(office_status)}，目录审计预期
+        {_escape(audit_status)}。十模态递归扫描支持确定性 JSON、HTML、Markdown
+        报告与 CI 失败策略。</p>
+        <p class="muted" data-lang="en">DOCX / XLSX / PPTX bind every original
+        ZIP member with existing Ed25519 or HMAC-SHA256 signatures and preserve
+        document XML. Measured Office expectations {_escape(office_status)};
+        directory audit expectations {_escape(audit_status)}. Ten modalities,
+        deterministic JSON / HTML / Markdown, bounded parallel workers and
+        CI flags for tampered, unsigned or unverified evidence.</p>
       </article>
     </div>
   </section>

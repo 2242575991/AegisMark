@@ -1,4 +1,4 @@
-"""Seven-format content detection, verification scopes and Linked Data receipts."""
+"""Ten-modality content detection, verification scopes and Linked Data receipts."""
 
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ from aegismark.inspect import (
     inspect_artifact,
     to_c2pa_jsonld,
 )
+from aegismark.office import OFFICE_FORMATS, embed_office, make_minimal_office
 from aegismark.pdf import embed_pdf, make_minimal_pdf
 from aegismark.sbom import attest_sbom, generate_sbom
 from aegismark.vector import embed_svg
@@ -82,6 +83,11 @@ def artifacts(tmp_path_factory, samples, audio_wav) -> dict:
         )
         paths[format] = root / (format + ".bin")
         paths[format].write_text(json.dumps(document), encoding="utf-8")
+    for format in OFFICE_FORMATS:
+        paths[format] = root / (format + ".bin")
+        paths[format].write_bytes(
+            embed_office(make_minimal_office(format), KEY, "Publisher", timestamp=EPOCH)
+        )
     bundle = root / "bundle"
     bundle.mkdir()
     (bundle / "artifact.pdf").write_bytes(paths["pdf"].read_bytes())
@@ -105,6 +111,9 @@ def artifacts(tmp_path_factory, samples, audio_wav) -> dict:
         ("cyclonedx", "sbom"),
         ("spdx", "sbom"),
         ("bundle", "bundle"),
+        ("docx", "docx"),
+        ("xlsx", "xlsx"),
+        ("pptx", "pptx"),
     ],
 )
 def test_every_format_detects_and_verifies_without_extension(
@@ -138,6 +147,9 @@ def test_every_format_detects_and_verifies_without_extension(
         "cyclonedx",
         "spdx",
         "bundle",
+        "docx",
+        "xlsx",
+        "pptx",
     ],
 )
 @pytest.mark.parametrize("secret", [None, "wrong-secret"])
@@ -160,6 +172,9 @@ def test_absent_or_wrong_secret_cannot_authenticate(artifacts, format, secret) -
         "cyclonedx",
         "spdx",
         "bundle",
+        "docx",
+        "xlsx",
+        "pptx",
     ],
 )
 def test_jsonld_preserves_raw_receipts_and_verification(artifacts, format) -> None:
@@ -216,12 +231,18 @@ def test_bundle_inventory_changes_are_visible(tmp_path: Path, change: str) -> No
 
 
 @pytest.mark.parametrize("pinned", ["correct", "wrong", "absent"])
-def test_ed25519_inspection_requires_pinned_key(tmp_path: Path, pinned: str) -> None:
+@pytest.mark.parametrize("format", ["pdf", *OFFICE_FORMATS])
+def test_ed25519_inspection_requires_pinned_key(
+    tmp_path: Path, pinned: str, format: str
+) -> None:
     private, public, _ = generate_ed25519_keypair()
     path = tmp_path / "signed.weird"
     path.write_bytes(
-        embed_pdf(
-            make_minimal_pdf(), owner="Publisher", timestamp=0, signing_key=private
+        (embed_pdf if format == "pdf" else embed_office)(
+            make_minimal_pdf() if format == "pdf" else make_minimal_office(format),
+            owner="Publisher",
+            timestamp=0,
+            signing_key=private,
         )
     )
     key = (
@@ -238,6 +259,42 @@ def test_ed25519_inspection_requires_pinned_key(tmp_path: Path, pinned: str) -> 
     assert to_c2pa_jsonld(report)["assertions"][0]["verification"]["key_trusted"] is (
         pinned == "correct"
     )
+
+
+@pytest.mark.parametrize("format", OFFICE_FORMATS)
+def test_office_inspector_jsonld_inventory_scope(artifacts, format) -> None:
+    report = inspect_artifact(artifacts["paths"][format], KEY)
+    claim = to_c2pa_jsonld(report)["assertions"][0]["claim"]
+    assert report["verification_scope"] == "office-package-members"
+    assert claim["digestScope"] == "inventory_sha256"
+    assert claim["assertedDigest"] == report["provenance"]["inventory_sha256"]
+
+
+@pytest.mark.parametrize("format", OFFICE_FORMATS)
+def test_office_inspector_reports_removed_main_parts(tmp_path, format) -> None:
+    import zipfile
+
+    from aegismark.office import ooxml_watermark as office
+
+    raw = embed_office(make_minimal_office(format), KEY, "Publisher", timestamp=0)
+    parts, _, _ = office._unpack(raw)
+    del parts[
+        {
+            "docx": "word/document.xml",
+            "xlsx": "xl/workbook.xml",
+            "pptx": "ppt/presentation.xml",
+        }[format]
+    ]
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w") as archive:
+        for name, data in parts.items():
+            archive.writestr(name, data)
+    path = tmp_path / "removed.bin"
+    path.write_bytes(stream.getvalue())
+    report = inspect_artifact(path, KEY)
+    assert report["modality"] == format and report["detected"]
+    assert report["authenticated"] and not report["verification_passed"]
+    assert report["missing_parts"]
 
 
 @pytest.mark.parametrize(

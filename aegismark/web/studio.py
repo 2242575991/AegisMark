@@ -46,6 +46,13 @@ from aegismark.code import (
 from aegismark.crypto.payload import PAYLOAD_SIZE, verify_payload
 from aegismark.ecc import WatermarkCodec
 from aegismark.image import DEFAULT_ROTATION_ANGLES, BlindWatermarker, TamperGuard
+from aegismark.office import (
+    OFFICE_FORMATS,
+    embed_office,
+    extract_office,
+    make_minimal_office,
+    verify_office,
+)
 from aegismark.pdf import embed_pdf, make_minimal_pdf, verify_pdf
 from aegismark.report.html_dashboard import residual_heatmap
 from aegismark.vector import embed_svg, extract_svg, svg_capacity, verify_svg
@@ -449,7 +456,56 @@ def _audio(data: Json, operation: str) -> Json:
     )
 
 
+def _office(data: Json, operation: str) -> Json:
+    format = data.get("format", "docx")
+    if format not in OFFICE_FORMATS:
+        raise ValueError("Office format must be docx, xlsx or pptx")
+    if data.get("demo") is True and "office_b64" not in data:
+        raw = make_minimal_office(format)
+    else:
+        encoded = _string(data, "office_b64")
+        if encoded.startswith("data:") and ";base64," in encoded:
+            encoded = encoded.split(";base64,", 1)[1]
+        try:
+            raw = base64.b64decode(encoded, validate=True)
+        except binascii.Error as exc:
+            raise ValueError("invalid Base64 Office package") from exc
+    if len(raw) > 8 * 1024 * 1024:
+        raise ValueError("Studio Office upload exceeds 8 MiB")
+    secret = data.get("secret")
+    if secret is not None and not isinstance(secret, str):
+        raise ValueError("secret must be a string")
+    public_pem = data.get("public_key_pem")
+    if public_pem is not None and not isinstance(public_pem, str):
+        raise ValueError("public_key_pem must be a PEM string")
+    public = public_pem.encode("utf-8") if public_pem is not None else None
+    if operation != "embed":
+        verify = verify_office if operation == "verify" else extract_office
+        return verify(raw, secret or None, public_key=public)
+    signing_pem = data.get("signing_key_pem")
+    if signing_pem is not None and not isinstance(signing_pem, str):
+        raise ValueError("signing_key_pem must be a PEM string")
+    timestamp = data.get("timestamp")
+    marked = embed_office(
+        raw,
+        None if signing_pem else secret or None,
+        _string(data, "owner"),
+        _string(data, "asset_id", "studio-office"),
+        timestamp,
+        signing_key=signing_pem.encode("utf-8") if signing_pem is not None else None,
+    )
+    return {
+        "office_b64": base64.b64encode(marked).decode("ascii"),
+        "original_b64": base64.b64encode(raw).decode("ascii"),
+        "document_parts_preserved": True,
+        **verify_office(marked, secret or None, public_key=public),
+    }
+
+
 _ROUTES: dict[str, Callable[[Json], Json]] = {
+    "/api/office/embed": lambda data: _office(data, "embed"),
+    "/api/office/extract": lambda data: _office(data, "extract"),
+    "/api/office/verify": lambda data: _office(data, "verify"),
     "/api/pdf/embed": lambda data: _pdf(data, "embed"),
     "/api/pdf/extract": lambda data: _pdf(data, "extract"),
     "/api/pdf/verify": lambda data: _pdf(data, "verify"),
