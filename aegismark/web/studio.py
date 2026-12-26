@@ -44,6 +44,7 @@ from aegismark.crypto.payload import PAYLOAD_SIZE, verify_payload
 from aegismark.ecc import WatermarkCodec
 from aegismark.image import DEFAULT_ROTATION_ANGLES, BlindWatermarker, TamperGuard
 from aegismark.report.html_dashboard import residual_heatmap
+from aegismark.vector import embed_svg, extract_svg, svg_capacity, verify_svg
 
 HTML = files("aegismark.web").joinpath("studio.html").read_text(encoding="utf-8")
 
@@ -311,7 +312,45 @@ def _source(data: Json, modality: str, embed: bool) -> Json:
     return result
 
 
+def _svg(data: Json, operation: str) -> Json:
+    if data.get("demo") is True and "source" not in data:
+        points = " ".join(f"{i % 32},{(i * 7) % 32}" for i in range(100))
+        source = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
+            f'<polygon points="{points}" fill="none" stroke="black"/></svg>'
+        )
+    else:
+        source = _string(data, "source")
+    if len(source.encode("utf-8")) > MAX_SOURCE_BYTES:
+        raise ValueError(f"source exceeds {MAX_SOURCE_BYTES} UTF-8 bytes")
+    secret = _string(data, "secret")
+    if operation != "embed":
+        evidence = (
+            verify_svg(source, secret)
+            if operation == "verify"
+            else extract_svg(source, secret).to_dict()
+        )
+        return _evidence(evidence)
+    structural = _boolean(data, "structural", False)
+    marked = embed_svg(
+        source,
+        secret,
+        _string(data, "owner"),
+        _string(data, "asset_id", "studio-demo"),
+        structural=structural,
+    )
+    return {
+        "source": marked,
+        "original_source": source,
+        **svg_capacity(marked),
+        **_evidence(verify_svg(marked, secret)),
+    }
+
+
 _ROUTES: dict[str, Callable[[Json], Json]] = {
+    "/api/svg/embed": lambda data: _svg(data, "embed"),
+    "/api/svg/extract": lambda data: _svg(data, "extract"),
+    "/api/svg/verify": lambda data: _svg(data, "verify"),
     "/api/image/embed": _image_embed,
     "/api/image/extract": _image_extract,
     "/api/tamper/protect": lambda data: _tamper(data, True),

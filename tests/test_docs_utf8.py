@@ -53,7 +53,8 @@ def test_readme_metrics_match_measured_benchmark() -> None:
         assert text.count(start) == text.count(end) == 1
         block = text.split(start)[1].split(end)[0].strip()
         assert block == render_verified_metrics(report, language)
-        assert "**36/36**" in block and "10⁻⁶" in block
+        recovered = report["summary"]["image_recovered"]
+        assert f"**{recovered}/60**" in block and "10⁻⁶" in block
 
 
 def test_verified_author_metadata_and_release_version() -> None:
@@ -77,7 +78,7 @@ def test_verified_author_metadata_and_release_version() -> None:
         ):
             assert value in text, (name, value)
         assert "garbled" not in text and "pending author confirmation" not in text
-    assert __version__ == "0.4.1"
+    assert __version__ == "0.5.0"
     pyproject_text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert 'version = "' + __version__ + '"' in pyproject_text
     for url_key, expected_url in (

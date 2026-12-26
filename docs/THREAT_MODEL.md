@@ -41,3 +41,27 @@ Images and source files are untrusted input. The CLI performs local reads/writes
 Studio binds to 127.0.0.1 and restricts Host/Origin, JSON bodies (16 MiB), image pixel counts (1,048,576), source bytes (256 KiB) and Markdown paragraphs (128). Requests operate in memory and do not execute uploaded Python. Image robustness transforms and the optional splice are deliberate demonstrations; TamperGuard still requires lossless storage. The prefilled secret is public. Source limits and same-origin checks reduce local input exposure; the service is intended for a single user's local demos.
 
 Public-key repository verification requires both the signature and exact artifact index, including copied binary files. Dual verification also checks HMAC and recoverable watermarks. Secret-only checks retain their provenance-after-edits semantics and do not certify exact release integrity. User-supplied exclusions intentionally reduce the checked scope. CI must obtain its trust key from a publisher-controlled channel independent of the release checkout. Private signing keys are never needed by the verifier. The issue seeder performs no network I/O by default; only explicit `--apply` invokes authenticated `gh` to create issues and missing labels.
+
+## v0.5.0 SBOM and SVG boundaries
+
+SBOM statements bind both canonical document content and the scanned file set.
+Generation inventories files and a named application/package; dependency resolution
+and license inference remain external. An explicitly declared watermarked artifact
+is an issuer assertion about exact bytes, not a successful-extraction certificate.
+Exclusions reduce coverage and are signed. The CLI omits its own SBOM and key paths.
+Default key/cache/build omissions and filesystem snapshot limitations are documented
+in [SBOM/SVG usage](SBOM_SVG.md). Verification requires the supplied HMAC secret or
+an independently trusted Ed25519 public key; an embedded key alone is insufficient.
+
+SVG metadata uses a full 256-bit HMAC and normalized artwork digest. Coordinate
+recovery uses the existing compact 48-bit authenticated identifier, with no artwork
+integrity claim when metadata is missing (`content_matches: null`). XML formatting
+and metadata removal are covered, while geometry changes, precision reduction and
+carrier reordering may erase structural evidence. Coordinate perturbations are
+bounded in SVG user units, so transforms can magnify them. DTDs/entities are
+rejected, and Studio displays uploaded SVG as inert text without executing markup.
+
+The expanded 60-case image benchmark records failures alongside successes. Its
+rotation cases compare ordinary extraction with a fixed bounded search, without
+using the true angle as a hint. Measured recovery on three synthetic fixtures
+does not establish general geometric or adversarial robustness.

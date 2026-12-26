@@ -13,11 +13,11 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 
 > **一键体验与可视化审计入口**
 > - **在线演示门户（GitHub Pages）**：[`https://2242575991.github.io/AegisMark/`](https://2242575991.github.io/AegisMark/)（零外部 CDN 双语架构门户 + 内嵌完整交互式视觉审计仪表盘；构建与镜像部署见 [`docs/PAGES.md`](docs/PAGES.md)）
-> - **仓库内置离线单文件审计报告**：克隆后直接用浏览器打开 [`examples/visual_audit_dashboard.html`](examples/visual_audit_dashboard.html)（含 20× 亮度残差热图、篡改定位叠加、可筛选 SVG 图与 36 项鲁棒性排序矩阵，100% 离线可用）
+> - **仓库内置离线单文件审计报告**：克隆后直接用浏览器打开 [`examples/visual_audit_dashboard.html`](examples/visual_audit_dashboard.html)（含 20× 亮度残差热图、篡改定位叠加、可筛选 SVG 图与 60 项鲁棒性排序矩阵，100% 离线可用）
 > - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
-> - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验四大模态实时水印与篡改定位
+> - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验五类模态实时水印与篡改定位
 
-**给图像、Python 源码和技术 Markdown 嵌入可验证的发布者标识，并为无损图像提供块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.4.1，适合研究、教学和受控部署验证。
+**给图像、SVG 矢量图、Python 源码和技术 Markdown 嵌入可验证的发布者标识，并为无损图像提供块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.5.0，适合研究、教学和受控部署验证。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
@@ -35,7 +35,23 @@ Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开�
 | 离线审计 | 单文件 HTML、Base64 PNG、内联 SVG、筛选与排序 | 全部数据来自实时测量，无外部资源 |
 | 仓库溯源 | Python/Markdown 批量嵌入、AST 检查与认证清单 | 分开报告哈希完整性与编辑后溯源留存 |
 | 媒体批溯源 | PNG/JPEG/WebP 目录递归盲水印、PSNR/SSIM 记录与 Ed25519 清单 | 区分原样无损资产、旋转/重压缩幸存者与未标记/伪造图像 |
-| 基准 | 12 种图像变换 × 3 幅原创程序生成图；代码/文本变换、负对照、定位实验 | JSON、CSV、Markdown 和实际样例一起生成，保留失败项 |
+| SBOM | CycloneDX 1.5 / SPDX 2.3 文件清单与 Ed25519/HMAC 认证 | 绑定组件、签发者、时间戳和资产摘要；非依赖解析器 |
+| SVG | RDF/JSON 元数据 + 可选六位小数坐标微编码 | 至少 168 个坐标才支持独立结构通道；坐标优化会丢失证据 |
+| 基准 | 20 种图像变换 × 3 幅原创程序生成图；代码/文本变换、负对照、定位实验 | JSON、CSV、Markdown 和实际样例一起生成，保留失败项 |
+
+## SBOM 与 SVG（v0.5.0）
+
+新增 `aegismark sbom generate/attest/verify` 与 `aegismark svg embed/extract/verify`。
+SBOM 原生支持 CycloneDX 1.5 和 SPDX 2.3，签名绑定组件元数据与仓库文件摘要，
+并分别报告文件修改、删除和新增；Ed25519 校验必须提供独立可信公钥。
+SVG 默认使用非渲染元数据，可选 `--structural` 用至少 168 个坐标承载微编码，
+在 XML 重排及元数据移除后恢复认证标识。结构通道恢复不代表作品内容完整性；
+`content_matches: null` 表示元数据已缺失。CLI 示例、SDK、排除策略与边界见
+[SBOM/SVG 使用指南](docs/SBOM_SVG.md)。Studio 第五个标签与离线报告均包含实测 SVG 证据。
+
+扩展基准保留全部失败项：默认公开密钥实测 57/60 恢复，旋转搜索 9/9，
+同一组旋转的普通提取 0/9。纹理图的半径 1.2 模糊、纹理图与图表图的 1% 椒盐噪声
+未恢复。v0.4.1 随附原始记录保留在 `examples/benchmark_results/history/`。
 
 ## 安装
 
@@ -79,7 +95,7 @@ aegismark benchmark --output-dir examples/benchmark_results --report examples/be
 
 输出为 JSON。退出码 `0` 表示操作成功/验证通过，`1` 表示未检测到认证水印或发现篡改，`2` 表示输入/参数错误。图像输出统一为无损 `.png`；输入支持 JPEG、PNG、RGB、RGBA、L、LA，保留尺寸与 alpha。文本/代码 CLI 使用 UTF-8。
 
-图像默认 `--strength 28`，嵌入/提取必须一致。任意非整倍数尺寸会使用完整 16×16 像素块并保留边缘。最少需要 432 个系数载体，例如 176×176；建议 ≥512×512 以获得足够冗余。裁剪提取默认尝试邻近标准画布的中心/边缘注册。未知的非标准原始尺寸可提供 `--reference-size WIDTH HEIGHT`，仅包含尺寸，不包含原图像素。开启 `--allow-rotation`（或 SDK `allow_rotation=True`）后，提取器在正交 `90°/180°/270°`、水平翻转与有界小角度（默认 `±1°/±2°/±3°`）逆变换空间上联合搜索 96 位导频与 MAC，将全部计划假设总数严格乘入 Bonferroni 校正（维持 `p < 10⁻⁶` 误报上界），并在证据中记录 `recovered_transform`；任意无界透视或未知重采样仍不保证恢复。
+图像默认 `--strength 28`，嵌入/提取必须一致。任意非整倍数尺寸会使用完整 16×16 像素块并保留边缘。最少需要 432 个系数载体，例如 176×176；建议 ≥512×512 以获得足够冗余。裁剪提取默认尝试邻近标准画布的中心/边缘注册。未知的非标准原始尺寸可提供 `--reference-size WIDTH HEIGHT`，仅包含尺寸，不包含原图像素。开启 `--allow-rotation`（或 SDK `allow_rotation=True`）后，提取器在正交 `90°/180°/270°`、水平翻转与有界小角度（默认 `±1°/±2°/±3°/±5°`）逆变换空间上联合搜索 96 位导频与 MAC，将全部计划假设总数严格乘入 Bonferroni 校正（维持 `p < 10⁻⁶` 误报上界），并在证据中记录 `recovered_transform`；任意无界透视或未知重采样仍不保证恢复。
 
 `tamper-protect` 与鲁棒图像水印是两个独立配置。篡改通道默认 `--block-size 32 --tolerance 1`，提取时使用同样参数；所有边缘均由平衡分块覆盖。JPEG 重压缩可能让大部分块失效，不能用于该通道的无损认证流程。
 
@@ -99,7 +115,7 @@ aegismark image-batch-verify --input-dir suspect_media --secret-file private-key
 aegismark html-report --output examples/visual_audit_dashboard.html --secret "aegismark-benchmark-demo-key" --owner "SEU-CyberSec" --strength 28
 ```
 
-打开 [单文件 HTML 仪表盘](examples/visual_audit_dashboard.html)，即可离线查看三幅原创样例的原图/水印图/20 倍亮度残差热图、篡改掩膜与红色定位叠加、可筛选 SVG 图和可排序的 36 项鲁棒性表，以及 Python AST 哈希与 Markdown 截断恢复证据。所有指标在生成时重新运行测量；图像以优化 PNG 数据 URI 嵌入，显示缩略图不超过 256×256，报告小于 2.5 MB，无需额外依赖或网络服务。
+打开 [单文件 HTML 仪表盘](examples/visual_audit_dashboard.html)，即可离线查看三幅原创样例的原图/水印图/20 倍亮度残差热图、篡改掩膜与红色定位叠加、可筛选 SVG 图和可排序的 60 项鲁棒性表，以及 Python AST 哈希与 Markdown 截断恢复证据。所有指标在生成时重新运行测量；图像以优化 PNG 数据 URI 嵌入，显示缩略图不超过 256×256，报告小于 2.5 MB，无需额外依赖或网络服务。
 
 支持 `--secret-file` 或 `AEGISMARK_SECRET`；密钥不写入报告。PSNR/SSIM 在原始 512×512 图像上测量，裁剪改变尺寸的攻击质量显示为 `n/a`，原样变换 PSNR 显示为 `∞`。页内可下载完整运行 JSON。不同密钥的实测数值可能有所变化；本节演示密钥与默认 benchmark 的公开密钥不同。
 
@@ -122,7 +138,7 @@ JSON 报告同时给出 `verified_watermarks`、`modified_but_provenance_intact`
 aegismark studio --open-browser
 ```
 
-打开 `http://127.0.0.1:8765`，右上角切换中文 / English。四个标签均有“一键加载演示样例”：图像页生成 512×512 原创样例、嵌入并模拟 JPEG Q=65，展示原图、水印图、20 倍残差、变换后图像与提取证据；篡改页完成保护、区域拼接与红色热图；Python/Markdown 页展示双通道或零宽 ECC 提取，Python 同时显示 AST 等价标记。也可上传自己的图片或 UTF-8 文本。
+打开 `http://127.0.0.1:8765`，右上角切换中文 / English。五个标签均有“一键加载演示样例”：图像页生成 512×512 原创样例、嵌入并模拟 JPEG Q=65，展示原图、水印图、20 倍残差、变换后图像与提取证据；篡改页完成保护、区域拼接与红色热图；Python/Markdown 页展示双通道或零宽 ECC 提取，Python 同时显示 AST 等价标记。也可上传自己的图片或 UTF-8 文本。
 
 HTTP 服务完全基于 Python 标准库，不增加 Flask/FastAPI 等 Web 依赖；媒体处理使用现有 SDK 依赖。支持 `--host 127.0.0.1 --port 8765`；主机仅允许本地回环，Ctrl+C 停止。上传内容与密钥仅在内存中处理，请求体上限 16 MiB、图片上限 1,048,576 像素、源码上限 256 KiB、文本至多 128 段。请求检查 Host/Origin，不开放跨域调用；错误统一返回 JSON。
 
@@ -140,9 +156,9 @@ aegismark repo-verify --input-dir signed_release --public-key ed25519_public.pem
 
 可信公钥应由独立渠道分发。省略回执的 `--public-key` 仅检验内嵌公钥下的签名一致性，返回 `key_trusted: false`；8 位十六进制指纹只是查找提示，实际匹配完整公钥。时间戳是发布者声明的水印时间，不是可信时间证明。私钥保持本地；`keygen` 原子写入各 PEM 文件并拒绝覆盖已有密钥。
 
-## 即插即用 CI、自动化签名发布与协作（v0.4.1）
+## 即插即用 CI、自动化签名发布与协作（v0.5.0）
 
-仓库根目录的 [action.yml](action.yml) 提供 **AegisMark Provenance Verify** 复合 Action（可直接引用 `2242575991/AegisMark@v0.4.1`），支持可信公钥公开校验、共享密钥检查或双重验证。[.pre-commit-hooks.yaml](.pre-commit-hooks.yaml) 提供 `aegismark-repo-verify`，可在提交/推送前执行。[.github/workflows/release.yml](.github/workflows/release.yml) 在推送 `v*` 标签时自动构建 `wheel` / `sdist` 与离线视觉审计报告，自举调用 AegisMark 生成 `Ed25519` 签名回执 `RELEASE_PROVENANCE_RECEIPT.json` 并执行 `aegismark receipt-verify` 自校验后发布至 GitHub Releases。完整配置见 [CI 指南](docs/CI.md) 与 [静态门户指南](docs/PAGES.md)。
+仓库根目录的 [action.yml](action.yml) 提供 **AegisMark Provenance Verify** 复合 Action（可直接引用 `2242575991/AegisMark@v0.5.0`），支持可信公钥公开校验、共享密钥检查或双重验证。[.pre-commit-hooks.yaml](.pre-commit-hooks.yaml) 提供 `aegismark-repo-verify`，可在提交/推送前执行。[.github/workflows/release.yml](.github/workflows/release.yml) 在推送 `v*` 标签时自动构建 `wheel` / `sdist` 与离线视觉审计报告，自举调用 AegisMark 生成 `Ed25519` 签名回执 `RELEASE_PROVENANCE_RECEIPT.json` 并执行 `aegismark receipt-verify` 自校验后发布至 GitHub Releases。完整配置见 [CI 指南](docs/CI.md) 与 [静态门户指南](docs/PAGES.md)。
 
 ```powershell
 python scripts/build_pages_site.py --output-dir _site
@@ -160,7 +176,9 @@ from aegismark.code import embed_code, extract_code, embed_text, extract_text
 
 key = "demo-only-key-use-a-secret-in-production"
 marker = BlindWatermarker(key, strength=28)
-marked = marker.embed(Image.open("in.png"), owner="SEU-CyberSec", asset_id="release-001")
+marked = marker.embed(
+    Image.open("in.png"), owner="SEU-CyberSec", asset_id="release-001"
+)
 marked.save("out.png")
 evidence = marker.extract("out.png")
 assert evidence.detected
@@ -212,12 +230,12 @@ docs/           算法、安全模型、演示与真实协作任务
 
 ## 实测结果
 
-以下数据来自本仓库实际执行的默认基准，完整细节见[报告](examples/benchmark_report.md)和[JSON](examples/benchmark_results/benchmark.json)。三幅 512×512 程序生成图不是自然图像总体的代表样本。参考依赖在 [requirements-benchmark.txt](requirements-benchmark.txt)；需要复核具体数值时在独立 Python 3.11 环境安装该文件。[强度对照](examples/strength_comparison.md)保留默认强度选择的全部 72 项测量。
+以下数据来自本仓库实际执行的默认基准，完整细节见[报告](examples/benchmark_report.md)和[JSON](examples/benchmark_results/benchmark.json)。三幅 512×512 程序生成图不是自然图像总体的代表样本。参考依赖在 [requirements-benchmark.txt](requirements-benchmark.txt)；需要复核具体数值时在独立 Python 3.12 环境安装该文件。[强度对照](examples/strength_comparison.md)保留默认强度选择的全部 72 项测量。
 
 <!-- VERIFIED_METRICS_START -->
-- 图像载荷恢复：**36/36**（3 幅图 × 12 种变换）。
+- 图像载荷恢复：**57/60**（3 幅图 × 20 种变换）。
 - 嵌入质量：PSNR **41.10–42.27 dB**; SSIM **0.9550–0.9928**.
-- 最大原始 BER：**6.57%**；最小 NC：**0.8685**；成功恢复案例的最大校正导频 p 值：**1.837e-18**（阈值 p < 10⁻⁶）。
+- 最大原始 BER：**30.60%**；最小 NC：**0.3880**；成功恢复案例的最大校正导频 p 值：**4.850e-07**（阈值 p < 10⁻⁶）。
 - 对齐块拼接定位 IoU：**1.00**；误报像素：**0**。
 - 负对照认证阳性：**0/6**；代码/文本预期符合：**8/8**，含两个预期证据丢失案例。
 <!-- VERIFIED_METRICS_END -->

@@ -1,0 +1,85 @@
+{
+  "release": "0.5.0",
+  "platform": "Windows x64",
+  "baseline_revision": "94c25485092fefb36d84fe62ac5ae1b3bb07261f",
+  "profiles": [
+    {
+      "profile": "stress",
+      "environment": {
+        "python": "3.12.3",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "Pillow": "12.3.0",
+        "cryptography": "51.0.1",
+        "mypy": "2.5.0",
+        "ruff": "0.17.8",
+        "pytest": "9.2.0",
+        "build": "1.6.1"
+      },
+      "gates": [
+        {
+          "command": "ruff check .",
+          "exit_code": 0,
+          "elapsed_seconds": 0.44,
+          "output": "All checks passed!"
+        },
+        {
+          "command": "ruff format --check .",
+          "exit_code": 0,
+          "elapsed_seconds": 0.277,
+          "output": "78 files already formatted"
+        },
+        {
+          "command": "mypy aegismark",
+          "exit_code": 0,
+          "elapsed_seconds": 8.734,
+          "output": "Success: no issues found in 34 source files"
+        },
+        {
+          "command": "pip check",
+          "exit_code": 0,
+          "elapsed_seconds": 2.353,
+          "output": "No broken requirements found."
+        },
+        {
+          "command": "pytest -q",
+          "exit_code": 0,
+          "elapsed_seconds": 178.973,
+          "output": "........................................................................ [ 17%]\n........................................................................ [ 35%]\n........................................................................ [ 53%]\n........................................................................ [ 71%]\n........................................................................ [ 89%]\n..........................................                               [100%]\n402 passed in 171.91s (0:02:51)"
+        },
+        {
+          "command": "python -m build",
+          "exit_code": 0,
+          "elapsed_seconds": 33.94,
+          "output": "Successfully built aegismark-0.5.0.tar.gz and aegismark-0.5.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "profile": "reviewed-pins",
+      "environment": {
+        "python": "3.12.3",
+        "numpy": "2.2.6",
+        "scipy": "1.15.3",
+        "Pillow": "12.3.0",
+        "cryptography": "51.0.1",
+        "mypy": "2.5.0"
+      },
+      "pytest": {
+        "tests": "402",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "172.399"
+      }
+    }
+  ],
+  "additional_checks": {
+    "official_sbom_schema_variants_validated": 6,
+    "installed_wheel_sbom_and_svg_roundtrips": true,
+    "studio_javascript_syntax_valid": true,
+    "pages_manifest_sizes_and_sha256_valid": true,
+    "historical_source_pixel_sha256_unchanged": true
+  },
+  "scope": "Local verification only; no push or tags"
+}

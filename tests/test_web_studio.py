@@ -84,9 +84,71 @@ def test_health_bilingual_page_and_http_errors(studio_port: int) -> None:
         assert label in html
     assert 'data-tab="image"' in html and 'data-tab="tamper"' in html
     assert 'data-tab="code"' in html and 'data-tab="text"' in html
+    assert 'data-tab="svg"' in html and "svg-structural" in html
     assert "https://" not in html and "http://" not in html
     assert request(studio_port, "GET", "/unknown")[0] == 404
     assert request(studio_port, "PUT", "/api/health")[0] == 501
+
+
+@pytest.mark.parametrize("structural", [True, False])
+def test_svg_studio_live_roundtrip_and_metadata_stripping(
+    studio_port: int, structural: bool
+) -> None:
+    import xml.etree.ElementTree as ET
+
+    status, marked = request(
+        studio_port,
+        "POST",
+        "/api/svg/embed",
+        {**BASE, "demo": True, "structural": structural},
+    )
+    assert (
+        status == 200
+        and marked["verification_passed"]
+        and marked["issuer"] == BASE["owner"]
+    )
+    assert marked["source"].startswith("<svg")
+    for operation in ("extract", "verify"):
+        status, result = request(
+            studio_port,
+            "POST",
+            "/api/svg/" + operation,
+            {**BASE, "source": marked["source"]},
+        )
+        assert status == 200 and result["authenticated"] and result["content_matches"]
+    root = ET.fromstring(marked["source"])
+    for child in list(root):
+        if child.tag.endswith("}metadata"):
+            root.remove(child)
+    status, stripped = request(
+        studio_port,
+        "POST",
+        "/api/svg/verify",
+        {**BASE, "source": ET.tostring(root, encoding="unicode")},
+    )
+    assert status == 200 and stripped["authenticated"] is structural
+    assert stripped["content_matches"] is None
+    status, wrong = request(
+        studio_port,
+        "POST",
+        "/api/svg/verify",
+        {**BASE, "source": marked["source"], "secret": "wrong"},
+    )
+    assert status == 200 and not wrong["verification_passed"]
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"source": "<svg/>", "structural": "yes"},
+        {"source": "<html/>"},
+        {"source": "<svg>", "structural": False},
+        {"source": "x" * (256 * 1024 + 1)},
+    ],
+)
+def test_svg_studio_input_validation(studio_port: int, data: dict[str, Any]) -> None:
+    status, result = request(studio_port, "POST", "/api/svg/embed", {**BASE, **data})
+    assert status == 400 and result["error"]
 
 
 def test_image_live_demo_embed_jpeg_and_blind_extraction(studio_port: int) -> None:

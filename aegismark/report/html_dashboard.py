@@ -650,6 +650,11 @@ def render_dashboard(report: dict[str, Any], fixtures: str | Path) -> str:
         f"{key} {value}" for key, value in report["environment"].items()
     )
     boxes = json.dumps(tamper["boxes"])
+    vector_evidence = "".join(
+        f"<tr><td>{_escape(row['attack'])}</td><td>{_escape(row['channel'])}</td>"
+        f"<td>{_escape(row['recovery_success'])}</td><td>{_escape(row['content_matches'])}</td></tr>"
+        for row in report.get("vector_results", [])
+    )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -748,6 +753,13 @@ source expectations met</span></div>
 30% truncation evidence.
 Expected losses remain visible in the source
 matrix.</p>{_source_evidence(report)}</section>
+<section class="panel" id="svg-provenance"><h2>05 · SVG vector provenance</h2>
+<p class="muted">Live metadata and decimal-coordinate recovery, including XML
+reformatting and metadata stripping. Structural-only evidence authenticates compact
+identifiers; artwork integrity is unknown when metadata is absent.</p>
+<div class="table-wrap"><table><thead><tr><th>Transformation</th><th>Channel</th>
+<th>Authenticated recovery</th><th>Artwork matches</th></tr></thead>
+<tbody>{vector_evidence}</tbody></table></div></section>
 <section class="panel"><div class="row-heading"><h2>Reproduction
 record</h2><button id="download-json" type="button">Download run
 JSON</button></div>

@@ -36,7 +36,7 @@ def hamming_encode(bits: Bits) -> Bits:
     words[:, 0] = words[:, 2] ^ words[:, 4] ^ words[:, 6]
     words[:, 1] = words[:, 2] ^ words[:, 5] ^ words[:, 6]
     words[:, 3] = words[:, 4] ^ words[:, 5] ^ words[:, 6]
-    words[:, 7] = np.bitwise_xor.reduce(words[:, :7], axis=1)
+    words[:, 7] = (words[:, :7].sum(axis=1, dtype=np.uint64) % 2).astype(np.uint8)
     return words.ravel()
 
 
@@ -58,7 +58,7 @@ def hamming_decode(bits: Bits) -> tuple[Bits, int]:
     s2 = words[:, 1] ^ words[:, 2] ^ words[:, 5] ^ words[:, 6]
     s4 = words[:, 3] ^ words[:, 4] ^ words[:, 5] ^ words[:, 6]
     syndrome = s1 + 2 * s2 + 4 * s4
-    odd = np.bitwise_xor.reduce(words, axis=1).astype(bool)
+    odd = (words.sum(axis=1, dtype=np.uint64) % 2).astype(bool)
     if np.any((syndrome != 0) & ~odd):
         raise DecodeError("SEC-DED detected an uncorrectable two-bit error")
     rows = np.flatnonzero(odd)

@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.5.0 — 2026-12-26
+
+- Add stdlib repository inventory generation for CycloneDX 1.5 and SPDX 2.3,
+  augmentation of existing SBOMs, canonical HMAC-SHA256/Ed25519 attestations,
+  trusted-key verification and reports of missing, modified and added files.
+  Bind full issuer/timestamp, component metadata and declared artifact digests.
+- Add authenticated SVG RDF/JSON metadata, optional six-decimal coordinate
+  micro-encoding on paths/polygons/rectangles, CLI embed/extract/verify, a fifth
+  bilingual Studio tab and live SVG evidence in the offline dashboard.
+- Expand the image benchmark from 36 to 60 cases with 20% center crop, +2°/−2°/+5°
+  rotation, blur 0.8/1.2 and seeded 0.5%/1% salt-and-pepper noise. Record baseline
+  and rotation-aware metrics with a fixed angle search and corrected pilot tests.
+- Refresh measured JSON/CSV/Markdown, bilingual README metrics and the offline
+  dashboard. Retain the original record shipped with v0.4.1 under benchmark
+  `history/`. Default-key recovery is 57/60, including 9/9 rotations; failures
+  remain visible. Coordinate-only provenance does not establish artwork integrity.
+- Use the reviewed NumPy 2.2.6 / SciPy 1.15.3 / Pillow 12.3.0 benchmark stack,
+  extend reviewed cryptography/mypy bounds, and replace two parity ufunc reductions
+  with equivalently typed integer sums for newer NumPy stubs without suppressions.
+- Add comprehensive protocol, tampering, CLI, HTTP and degradation regression
+  coverage. See [usage and limits](docs/SBOM_SVG.md) and the local release
+  verification record for gates and dependency compatibility evidence.
+
 ## v0.4.1 — 2026-12-25
 
 - Add official package `[project.urls]` (`Homepage`, `LiveDemo`, `Repository`,

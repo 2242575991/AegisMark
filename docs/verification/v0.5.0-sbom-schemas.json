@@ -1,0 +1,47 @@
+{
+  "validator": "jsonschema 4.26.0",
+  "checks": [
+    {
+      "format": "cyclonedx",
+      "variant": "unsigned",
+      "schema_url": "https://raw.githubusercontent.com/CycloneDX/specification/1.5/schema/bom-1.5.schema.json",
+      "schema_sha256": "067f7824b08653839ea050ae9e09ca48375eadc2652b0e2a299476e7db90335b",
+      "valid": true
+    },
+    {
+      "format": "cyclonedx",
+      "variant": "HMAC-SHA256",
+      "schema_url": "https://raw.githubusercontent.com/CycloneDX/specification/1.5/schema/bom-1.5.schema.json",
+      "schema_sha256": "067f7824b08653839ea050ae9e09ca48375eadc2652b0e2a299476e7db90335b",
+      "valid": true
+    },
+    {
+      "format": "cyclonedx",
+      "variant": "Ed25519",
+      "schema_url": "https://raw.githubusercontent.com/CycloneDX/specification/1.5/schema/bom-1.5.schema.json",
+      "schema_sha256": "067f7824b08653839ea050ae9e09ca48375eadc2652b0e2a299476e7db90335b",
+      "valid": true
+    },
+    {
+      "format": "spdx",
+      "variant": "unsigned",
+      "schema_url": "https://raw.githubusercontent.com/spdx/spdx-spec/v2.3/schemas/spdx-schema.json",
+      "schema_sha256": "239208b7ac287b3cf5d9a9af23f9d69863971102a5e1587a27a398b43490b89b",
+      "valid": true
+    },
+    {
+      "format": "spdx",
+      "variant": "HMAC-SHA256",
+      "schema_url": "https://raw.githubusercontent.com/spdx/spdx-spec/v2.3/schemas/spdx-schema.json",
+      "schema_sha256": "239208b7ac287b3cf5d9a9af23f9d69863971102a5e1587a27a398b43490b89b",
+      "valid": true
+    },
+    {
+      "format": "spdx",
+      "variant": "Ed25519",
+      "schema_url": "https://raw.githubusercontent.com/spdx/spdx-spec/v2.3/schemas/spdx-schema.json",
+      "schema_sha256": "239208b7ac287b3cf5d9a9af23f9d69863971102a5e1587a27a398b43490b89b",
+      "valid": true
+    }
+  ]
+}

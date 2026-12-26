@@ -9,6 +9,7 @@ import math
 import platform
 import re
 import time
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -32,11 +33,55 @@ from aegismark.code import (
 from aegismark.crypto import create_payload, verify_payload
 from aegismark.crypto.payload import Secret, secret_bytes
 from aegismark.ecc import WatermarkCodec
-from aegismark.image import BlindWatermarker, TamperGuard
+from aegismark.image import DEFAULT_ROTATION_ANGLES, BlindWatermarker, TamperGuard
 from aegismark.io_utils import atomic_write, save_png
+from aegismark.vector import embed_svg, extract_svg
 
 BENCHMARK_KEY = "aegismark-public-benchmark-key-v1"
 BENCHMARK_EPOCH = 1_700_000_000
+
+
+def _vector_cases(output: Path, secret: Secret, owner: str) -> list[dict[str, Any]]:
+    points = " ".join(f"{i % 32},{(i * 7) % 32}" for i in range(100))
+    source = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
+        f'<polygon points="{points}" fill="none" stroke="black"/></svg>'
+    )
+    metadata = embed_svg(source, secret, owner, "svg-demo", BENCHMARK_EPOCH)
+    structural = embed_svg(
+        source, secret, owner, "svg-demo", BENCHMARK_EPOCH, structural=True
+    )
+    root = ET.fromstring(structural)
+    for child in list(root):
+        if child.tag.endswith("}metadata"):
+            root.remove(child)
+    stripped = ET.tostring(root, encoding="unicode")
+    ET.indent(root)
+    reformatted = ET.tostring(root, encoding="unicode")
+    for name, content in (
+        ("vector_source.svg", source),
+        ("vector_marked.svg", structural),
+        ("vector_stripped.svg", stripped),
+    ):
+        atomic_write(output / name, content.encode("utf-8"))
+    rows = []
+    for attack, content, key, expected in (
+        ("metadata_identity", metadata, secret, True),
+        ("structural_identity", structural, secret, True),
+        ("metadata_stripped", stripped, secret, True),
+        ("xml_reformatted_stripped", reformatted, secret, True),
+        ("wrong_key", structural, secret_bytes(secret) + b"/wrong", False),
+    ):
+        result = extract_svg(content, key)
+        rows.append(
+            {
+                "attack": attack,
+                "expected_recovery": expected,
+                "recovery_success": result.detected,
+                **result.to_dict(),
+            }
+        )
+    return rows
 
 
 def _finite(value: float) -> float | None:
@@ -199,12 +244,18 @@ def render_report(report: dict[str, Any]) -> str:
         f"the key profile is {config['key_profile']}. "
         "No original pixels, image metadata, or reference-size hint are "
         "given to extraction. "
-        "Center cropping removes approximately 10% of area; edge cropping"
+        "Center cropping removes approximately 10% or 20% of area; edge cropping"
         " removes 10% of width. "
         "A bounded center/edge canvas search performs registration and "
         "all planned pilot tests "
         "receive Bonferroni correction. JPEG uses Pillow quality and "
         "explicit 4:2:0 subsampling.",
+        "Rotation cases (+2°, −2°, +5°) record ordinary extraction first, then "
+        "a fixed bounded rotation search without the true-angle hint. The same "
+        f"candidate list {config['rotation_angles']} is used for every rotation. "
+        "BER/coverage refer to recovered registration, with baseline metrics "
+        "and angle errors retained in JSON/CSV. Blur radii are 0.8/1.2 pixels; "
+        "seeded salt-and-pepper noise replaces 0.5%/1.0% of distinct pixels.",
         "",
         "Embedding PSNR compares source with marked RGB; attacked "
         "PSNR/SSIM compare the marked "
@@ -252,6 +303,26 @@ def render_report(report: dict[str, Any]) -> str:
         "",
         f"Image recovery: **{summary['image_recovered']}/{summary['image_cases']}**. "
         f"Minimum embedding PSNR: **{summary['minimum_embedding_psnr_db']:.3f} dB**.",
+        f"Rotation-aware recovery: **{summary['rotation_recovered']}/"
+        f"{summary['rotation_cases']}**; ordinary extraction on those rotations: "
+        f"**{summary['rotation_baseline_recovered']}/{summary['rotation_cases']}**.",
+        "",
+        "## SVG provenance",
+        "",
+        "| Transformation | Recovery | Expected | Channel | Artwork matches |",
+        "|:--|:--:|:--:|:--|:--:|",
+    ]
+    for row in report["vector_results"]:
+        lines.append(
+            f"| {row['attack']} | {row['recovery_success']} | "
+            f"{row['expected_recovery']} | {row['channel']} | "
+            f"{row['content_matches']} |"
+        )
+    lines += [
+        "",
+        "Structural SVG recovery authenticates compact identifiers; absent metadata "
+        "means artwork integrity is unknown. Coordinate optimization/rounding can "
+        "erase this optional channel. These are separate from image measurements.",
         "",
         "## Python and Markdown",
         "",
@@ -289,7 +360,7 @@ def render_report(report: dict[str, Any]) -> str:
         "",
         "These are synthetic engineering fixtures, not a representative "
         "natural-image corpus. "
-        "The measured successes do not establish robustness to rotation, "
+        "The measured successes do not establish robustness to arbitrary rotation, "
         "arbitrary crop offsets, "
         "geometric resampling, or deliberate watermark removal. Crop "
         "registration recognizes "
@@ -416,11 +487,27 @@ def run_benchmark(
         for attack in image_attacks():
             attacked = attack.transform(marked)
             start = time.perf_counter()
-            result = marker.extract(attacked)
+            baseline = marker.extract(attacked)
+            result = (
+                marker.extract(attacked, allow_rotation=True)
+                if attack.rotation_degrees is not None
+                else baseline
+            )
             elapsed = time.perf_counter() - start
             expected = WatermarkCodec(result.repetition).encode(expected_payload)
             ber, nc, coverage = bit_metrics(
                 expected, result.raw_bits, result.raw_weights > 0
+            )
+            base_ber, base_nc, base_coverage = bit_metrics(
+                WatermarkCodec(baseline.repetition).encode(expected_payload),
+                baseline.raw_bits,
+                baseline.raw_weights > 0,
+            )
+            angle_match = re.fullmatch(
+                r"angle_([+-][\d.]+)deg", result.recovered_transform
+            )
+            recovered_angle = (
+                float(angle_match.group(1)) if angle_match and result.detected else None
             )
             same_size = marked.size == attacked.size
             attack_psnr = psnr(marked, attacked) if same_size else None
@@ -428,6 +515,20 @@ def run_benchmark(
                 {
                     "sample": name,
                     "attack": attack.name,
+                    "rotation_degrees": attack.rotation_degrees,
+                    "rotation_aware": attack.rotation_degrees is not None,
+                    "rotation_error_degrees": abs(
+                        recovered_angle - attack.rotation_degrees
+                    )
+                    if recovered_angle is not None
+                    and attack.rotation_degrees is not None
+                    else None,
+                    "baseline_recovery_success": baseline.detected
+                    and baseline.provenance == expected_provenance,
+                    "baseline_ber": base_ber,
+                    "baseline_nc": base_nc,
+                    "baseline_coverage": base_coverage,
+                    "baseline_p_value": baseline.p_value,
                     "ber": ber,
                     "nc": nc,
                     "coverage": coverage,
@@ -454,10 +555,23 @@ def run_benchmark(
         ]:
             controls.append({"sample": name, "control": kind, **control.to_dict()})
     source_rows = _source_cases(fixtures, secret, owner)
+    vector_rows = _vector_cases(fixtures, secret, owner)
     tamper = _tamper_case(samples["harbor"], fixtures, secret)
     summary = {
         "image_cases": len(image_rows),
         "image_recovered": sum(row["recovery_success"] for row in image_rows),
+        "rotation_cases": sum(row["rotation_aware"] for row in image_rows),
+        "rotation_recovered": sum(
+            row["rotation_aware"] and row["recovery_success"] for row in image_rows
+        ),
+        "rotation_baseline_recovered": sum(
+            row["rotation_aware"] and row["baseline_recovery_success"]
+            for row in image_rows
+        ),
+        "vector_cases": len(vector_rows),
+        "vector_expectations_met": sum(
+            row["recovery_success"] == row["expected_recovery"] for row in vector_rows
+        ),
         "minimum_embedding_psnr_db": min(
             row["embedding_psnr_db"] for row in sample_rows
         ),
@@ -473,7 +587,7 @@ def run_benchmark(
         "tamper_mask_iou": tamper["mask_iou"],
     }
     report: dict[str, Any] = {
-        "schema_version": 1,
+        "schema_version": 2,
         "package_version": __version__,
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "environment": {
@@ -491,11 +605,14 @@ def run_benchmark(
             if secret == BENCHMARK_KEY
             else "CALLER_SUPPLIED",
             "owner": owner,
+            "rotation_angles": list(DEFAULT_ROTATION_ANGLES),
+            "noise_seed": 2027,
         },
         "summary": summary,
         "samples": sample_rows,
         "image_results": image_rows,
         "source_results": source_rows,
+        "vector_results": vector_rows,
         "controls": controls,
         "tamper": tamper,
     }
@@ -517,6 +634,15 @@ def run_benchmark(
         "attack_psnr_db",
         "attack_ssim",
         "extraction_ms",
+        "rotation_degrees",
+        "rotation_aware",
+        "recovered_transform",
+        "rotation_error_degrees",
+        "baseline_recovery_success",
+        "baseline_ber",
+        "baseline_nc",
+        "baseline_coverage",
+        "baseline_p_value",
     ]
     writer = csv.DictWriter(csv_stream, fieldnames=fields, extrasaction="ignore")
     writer.writeheader()

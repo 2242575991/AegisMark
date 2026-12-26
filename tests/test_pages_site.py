@@ -18,6 +18,7 @@ from scripts.build_pages_site import (
     ROOT,
     build_pages_site,
     extract_audit_record,
+    render_portal_index,
 )
 
 
@@ -158,3 +159,26 @@ def test_build_pages_site_rejects_invalid_inputs(tmp_path: Path) -> None:
         )
     with pytest.raises(ValueError, match="audit-data"):
         extract_audit_record("<html><body>no audit script</body></html>")
+
+
+def test_portal_uses_actual_failed_case_metrics_and_matrix_size() -> None:
+    record = extract_audit_record(_synthetic_dashboard_html())
+    record["summary"].update(image_cases=60, image_recovered=57)
+    record["image_results"] = [
+        {"ber": 0.30, "p_value": 1.0, "recovery_success": False},
+        {"ber": 0.01, "p_value": 2e-12, "recovery_success": True},
+    ]
+    page = render_portal_index(record)
+    assert "57/60" in page and "Max BER 30.00%" in page
+    assert "2.00e-12" in page and "60-case matrix" in page
+    assert "CycloneDX 1.5" in page and "SVG Provenance" in page
+
+
+def test_portal_missing_quality_measurements_are_explicit() -> None:
+    record = extract_audit_record(_synthetic_dashboard_html())
+    record["samples"] = []
+    record["summary"].pop("max_raw_ber")
+    record["summary"].pop("max_recovered_pilot_p_value")
+    page = render_portal_index(record)
+    assert "Max BER n/a" in page
+    assert "41.10–42.27 dB" not in page and "0.9550–0.9928" not in page

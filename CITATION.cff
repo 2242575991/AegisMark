@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use AegisMark in research, please cite this software."
 type: software
 title: "AegisMark（神盾印）: Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security Toolkit"
-version: 0.4.1
-date-released: 2026-12-25
+version: 0.5.0
+date-released: 2026-12-26
 license: Apache-2.0
 repository-code: "https://github.com/2242575991/AegisMark"
 url: "https://2242575991.github.io/AegisMark/"

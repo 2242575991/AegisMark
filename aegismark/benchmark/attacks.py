@@ -22,6 +22,7 @@ class ImageAttack:
 
     name: str
     transform: Callable[[Image.Image], Image.Image]
+    rotation_degrees: float | None = None
 
 
 def jpeg(image: Image.Image, quality: int = 85) -> Image.Image:
@@ -90,7 +91,15 @@ def image_attacks() -> list[ImageAttack]:
         ),
         ImageAttack("resize_restore_075", resize_restore),
         ImageAttack("center_crop_area10", center_crop),
+        ImageAttack("center_crop_area20", lambda image: center_crop(image, 0.20)),
         ImageAttack("edge_crop_area10", edge_crop),
+        ImageAttack("rotation_plus2", lambda image: rotate(image, 2), 2),
+        ImageAttack("rotation_minus2", lambda image: rotate(image, -2), -2),
+        ImageAttack("rotation_plus5", lambda image: rotate(image, 5), 5),
+        ImageAttack("gaussian_blur_08", lambda image: gaussian_blur(image, 0.8)),
+        ImageAttack("gaussian_blur_12", lambda image: gaussian_blur(image, 1.2)),
+        ImageAttack("salt_pepper_005", lambda image: salt_and_pepper(image, 0.005)),
+        ImageAttack("salt_pepper_010", lambda image: salt_and_pepper(image, 0.01)),
         ImageAttack(
             "brightness_110", lambda image: ImageEnhance.Brightness(image).enhance(1.1)
         ),
@@ -98,6 +107,41 @@ def image_attacks() -> list[ImageAttack]:
             "contrast_110", lambda image: ImageEnhance.Contrast(image).enhance(1.1)
         ),
     ]
+
+
+def rotate(image: Image.Image, degrees: float) -> Image.Image:
+    """Bicubic same-canvas rotation with neutral fill; positive is CCW."""
+    if not math.isfinite(degrees) or abs(degrees) > 45:
+        raise ValueError("degrees must be finite and within [-45, 45]")
+    source = image.convert("RGB")
+    return source.rotate(
+        degrees,
+        resample=Image.Resampling.BICUBIC,
+        expand=False,
+        fillcolor=(128, 128, 128),
+    )
+
+
+def gaussian_blur(image: Image.Image, radius: float = 0.8) -> Image.Image:
+    """Apply Pillow's Gaussian approximation at an explicit finite radius."""
+    if not math.isfinite(radius) or radius < 0:
+        raise ValueError("blur radius must be finite and nonnegative")
+    return image.filter(ImageFilter.GaussianBlur(radius))
+
+
+def salt_and_pepper(
+    image: Image.Image, fraction: float = 0.005, seed: int = 2027
+) -> Image.Image:
+    """Replace exactly round(fraction * pixels) distinct seeded RGB pixels."""
+    if not math.isfinite(fraction) or not 0 <= fraction <= 1:
+        raise ValueError("noise fraction must lie in [0, 1]")
+    array = np.asarray(image.convert("RGB")).copy()
+    flat = array.reshape(-1, 3)
+    rng = np.random.default_rng(seed)
+    indices = rng.choice(len(flat), size=round(len(flat) * fraction), replace=False)
+    values = rng.integers(0, 2, len(indices), dtype=np.uint8) * np.uint8(255)
+    flat[indices] = values[:, None]
+    return Image.fromarray(array)
 
 
 def truncate_text(text: str, removed_fraction: float = 0.30) -> str:

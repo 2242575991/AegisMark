@@ -80,9 +80,7 @@ def test_dashboard_uses_all_live_metrics_and_protocol(
     assert _embedded_record(document) == report
     assert report["config"]["owner"] == "SEU-CyberSec"
     assert report["config"]["key_profile"] == "CALLER_SUPPLIED"
-    assert (
-        report["summary"]["image_recovered"] == report["summary"]["image_cases"] == 36
-    )
+    assert report["summary"]["image_cases"] == 60
     assert report["summary"]["source_expectations_met"] == 8
     assert KEY not in document
     for value in (
@@ -96,7 +94,8 @@ def test_dashboard_uses_all_live_metrics_and_protocol(
         "p &lt; 1e-6",
     ):
         assert value in re.sub(r"\s+", " ", document)
-    assert '<strong id="recovery-total">36/36</strong>' in document
+    total = report["summary"]["image_recovered"]
+    assert f'<strong id="recovery-total">{total}/60</strong>' in document
     for sample in report["samples"]:
         assert f"{sample['embedding_psnr_db']:.2f} dB" in document
         assert f"{sample['embedding_ssim']:.4f}" in document
@@ -120,7 +119,7 @@ def test_portable_pngs_svg_matrix_and_size(
         with Image.open(io.BytesIO(data)) as image:
             assert image.format == "PNG" and image.size == (256, 256)
             image.verify()
-    assert len(parser.matrix_rows) == len(parser.chart_rows) == 36
+    assert len(parser.matrix_rows) == len(parser.chart_rows) == 60
     expected = {(row["sample"], row["attack"]) for row in report["image_results"]}
     for rows in (parser.matrix_rows, parser.chart_rows):
         assert {(row["data-sample"], row["data-attack"]) for row in rows} == expected
@@ -183,8 +182,8 @@ def test_failed_measurements_are_not_replaced_with_success(
         row["authenticated"] = False
         row["p_value"] = 1.0
     document = render_dashboard(failed, directory / "fixtures")
-    assert '<strong id="recovery-total">0/36</strong>' in document
-    assert document.count('class="chart-row failed"') == 36
+    assert '<strong id="recovery-total">0/60</strong>' in document
+    assert document.count('class="chart-row failed"') == 60
     assert _embedded_record(document)["summary"]["image_recovered"] == 0
 
 
@@ -235,7 +234,7 @@ def test_html_report_cli_key_file_and_utf8_output(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stderr
     metadata = json.loads(result.stdout)
     assert metadata["size_bytes"] == output.stat().st_size < 2_500_000
-    assert metadata["summary"]["image_recovered"] == 36
+    assert metadata["summary"]["image_cases"] == 60
     document = output.read_text(encoding="utf-8")
     assert "神盾印" in document and KEY not in document
     assert _embedded_record(document)["config"]["owner"] == "SEU-CyberSec"

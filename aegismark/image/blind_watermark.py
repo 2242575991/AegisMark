@@ -33,7 +33,16 @@ from aegismark.errors import AuthenticationError, CapacityError, DecodeError
 ImageSource = Image.Image | str | Path
 FloatArray = NDArray[np.float64]
 PILOT_SIZE = 96
-DEFAULT_ROTATION_ANGLES: tuple[float, ...] = (-3.0, -2.0, -1.0, 1.0, 2.0, 3.0)
+DEFAULT_ROTATION_ANGLES: tuple[float, ...] = (
+    -5.0,
+    -3.0,
+    -2.0,
+    -1.0,
+    1.0,
+    2.0,
+    3.0,
+    5.0,
+)
 _U = np.array([1, 2, 2, 1])
 _V = np.array([2, 1, 2, 3])
 

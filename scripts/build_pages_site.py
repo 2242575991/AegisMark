@@ -242,17 +242,25 @@ def render_portal_index(record: dict[str, Any]) -> str:
     tamper = record.get("tamper", {})
     psnrs = [float(item["embedding_psnr_db"]) for item in samples]
     ssims = [float(item["embedding_ssim"]) for item in samples]
-    psnr_span = f"{min(psnrs):.2f}–{max(psnrs):.2f} dB" if psnrs else "41.10–42.27 dB"
-    ssim_span = f"{min(ssims):.4f}–{max(ssims):.4f}" if ssims else "0.9550–0.9928"
+    psnr_span = f"{min(psnrs):.2f}–{max(psnrs):.2f} dB" if psnrs else "n/a"
+    ssim_span = f"{min(ssims):.4f}–{max(ssims):.4f}" if ssims else "n/a"
     img_ok = int(summary["image_recovered"])
     img_total = int(summary["image_cases"])
-    max_ber = float(summary.get("max_raw_ber", 0.0)) * 100.0
-    max_p = float(summary.get("max_recovered_pilot_p_value", 0.0))
+    rows = record.get("image_results", [])
+    bers = [r["ber"] for r in rows if r.get("ber") is not None]
+    recovered_p = [r["p_value"] for r in rows if r.get("recovery_success")]
+    max_ber = max(bers) if bers else summary.get("max_raw_ber")
+    max_p = (
+        max(recovered_p) if recovered_p else summary.get("max_recovered_pilot_p_value")
+    )
+    ber_text = f"{max_ber * 100:.2f}%" if max_ber is not None else "n/a"
+    p_text = f"{max_p:.2e}" if max_p is not None else "n/a"
     iou = float(tamper.get("mask_iou", summary.get("tamper_mask_iou", 1.0)))
     src_ok = int(summary["source_expectations_met"])
     src_total = int(summary["source_cases"])
     ctrl_fp = int(summary["control_false_positives"])
     ctrl_total = int(summary["control_cases"])
+    attack_count = img_total // len(samples) if samples else 0
     version_text = _escape(__version__)
 
     quickstart = (
@@ -342,18 +350,18 @@ def render_portal_index(record: dict[str, Any]) -> str:
     </div>
     <p class="muted" data-lang="zh">
       全部指标直接提取自内嵌离线视觉审计报告的真实运行记录（3 幅 512×512 原创程序生成图
-      × 12 种攻击变换、源码/文档通道与负对照实验），不依赖任何静态伪造数值。
+      × {attack_count} 种攻击变换、源码/文档通道与负对照实验），保留全部失败项。
     </p>
     <p class="muted" data-lang="en">
       Metrics below are parsed directly from the live-measured audit payload embedded
-      in <code>visual_audit_dashboard.html</code> across 36 image transformations,
-      source-channel checks, and negative controls.
+      in <code>visual_audit_dashboard.html</code> across {img_total} image
+      transformations, source-channel checks, and negative controls.
     </p>
     <div class="kpi-grid">
       <div class="kpi">
         <span class="label">图像盲提取恢复 / Image Recovery</span>
         <span class="value" id="portal-recovery">{img_ok}/{img_total}</span>
-        <span class="label">3 fixtures × 12 attacks</span>
+        <span class="label">{len(samples)} fixtures × {attack_count} attacks</span>
       </div>
       <div class="kpi">
         <span class="label">嵌入画质 / Embedding PSNR</span>
@@ -361,9 +369,9 @@ def render_portal_index(record: dict[str, Any]) -> str:
         <span class="label">SSIM {_escape(ssim_span)}</span>
       </div>
       <div class="kpi">
-        <span class="label">导频显著性上界 / Max Pilot p</span>
-        <span class="value">{max_p:.2e}</span>
-        <span class="label">Bonferroni p &lt; 10⁻⁶ · Max BER {max_ber:.2f}%</span>
+        <span class="label">恢复案例最大导频 p / Max Recovered Pilot p</span>
+        <span class="value">{p_text}</span>
+        <span class="label">Bonferroni p &lt; 10⁻⁶ · Max BER {ber_text}</span>
       </div>
       <div class="kpi">
         <span class="label">篡改定位精度 / Splice Pixel IoU</span>
@@ -399,7 +407,7 @@ def render_portal_index(record: dict[str, Any]) -> str:
         <h3 data-lang="en">Blind Image Watermark &amp; Rotation Search</h3>
         <p class="muted" data-lang="zh">
           Y 亮度正交 Haar LL 子带 8×8 DCT 中频四系数 QIM 调制；支持裁剪对齐、正交
-          90°/180°/270°、水平翻转与 ±3° 小角度搜索，严格乘入 Bonferroni 误报控制。
+          90°/180°/270°、水平翻转与 ±1°/±2°/±3°/±5° 小角度搜索，采用 Bonferroni 校正。
         </p>
         <p class="muted" data-lang="en">
           Orthonormal Haar-LL 8×8 DCT mid-band QIM with crop registration and
@@ -446,6 +454,15 @@ def render_portal_index(record: dict[str, Any]) -> str:
           Action, and self-bootstrapped Ed25519 release artifact verification.
         </p>
       </article>
+      <article class="feature"><span class="tag">SBOM &amp; SVG</span>
+        <h3 data-lang="zh">供应链 SBOM 与矢量水印</h3>
+        <h3 data-lang="en">SBOM Attestation &amp; SVG Provenance</h3>
+        <p class="muted" data-lang="zh">CycloneDX 1.5 / SPDX 2.3 文件清单认证；
+        SVG 元数据与可选坐标微编码，在元数据移除后恢复认证标识。</p>
+        <p class="muted" data-lang="en">CycloneDX 1.5 / SPDX 2.3 attested inventories;
+        SVG metadata and optional coordinate provenance after metadata stripping.
+        Structural identifiers alone do not establish artwork integrity.</p>
+      </article>
     </div>
   </section>
 
@@ -476,13 +493,13 @@ def render_portal_index(record: dict[str, Any]) -> str:
     </div>
     <p class="muted" data-lang="zh">
       下方完整嵌入零外部依赖的 <code>visual_audit_dashboard.html</code>：包含原图 /
-      水印图 / 20× 残差热图对比、篡改掩膜叠加、可筛选 SVG 图表、可排序 36
+      水印图 / 20× 残差热图对比、篡改掩膜叠加、可筛选 SVG 图表、可排序 {img_total}
       项鲁棒性矩阵与 JSON 数据导出。
     </p>
     <p class="muted" data-lang="en">
       Below is the complete self-contained <code>visual_audit_dashboard.html</code>
       with 20× luminance residual galleries, splice masks, filterable SVG bars,
-      sortable 36-case matrix, and raw JSON export.
+      sortable {img_total}-case matrix, and raw JSON export.
     </p>
     <div class="frame-shell">
       <iframe id="visual-audit-frame" src="visual_audit_dashboard.html"

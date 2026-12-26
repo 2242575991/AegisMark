@@ -54,6 +54,7 @@ def _parser() -> argparse.ArgumentParser:
         "--version", action="version", version=f"AegisMark {__version__}"
     )
     commands = parser.add_subparsers(dest="command", required=True)
+    _add_provenance_commands(commands)
     names = [
         "image-embed",
         "image-extract",
@@ -191,6 +192,8 @@ def _parser() -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     command = args.command
+    if command in {"svg", "sbom"}:
+        return _run_provenance(args)
     if command == "studio":
         from aegismark.web.studio import serve_studio
 
@@ -433,3 +436,144 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+
+
+def _add_provenance_commands(commands: Any) -> None:
+    for modality, operations in (
+        ("svg", ("embed", "extract", "verify")),
+        ("sbom", ("generate", "attest", "verify")),
+    ):
+        group = commands.add_parser(modality, help=f"{modality.upper()} provenance")
+        subs = group.add_subparsers(dest="operation", required=True)
+        for operation in operations:
+            sub = subs.add_parser(operation)
+            keys = sub.add_mutually_exclusive_group()
+            keys.add_argument("--secret")
+            keys.add_argument("--secret-file", type=Path)
+            if modality == "sbom":
+                sub.add_argument("--input-dir", type=Path, required=True)
+                if operation != "verify":
+                    sub.add_argument(
+                        "--exclude", action="append", default=[], metavar="GLOB"
+                    )
+            if operation != "generate":
+                sub.add_argument("--input", type=Path, required=True)
+            if operation in {"generate", "attest", "embed"}:
+                sub.add_argument("--output", type=Path, required=True)
+                sub.add_argument("--timestamp", type=int)
+            if modality == "svg" and operation == "embed":
+                sub.add_argument("--owner", required=True)
+                sub.add_argument("--asset-id")
+                sub.add_argument("--structural", action="store_true")
+            if modality == "sbom" and operation == "generate":
+                sub.add_argument(
+                    "--format", choices=("cyclonedx", "spdx"), default="cyclonedx"
+                )
+                sub.add_argument("--name")
+                sub.add_argument("--component-version", default="NOASSERTION")
+            if modality == "sbom" and operation == "attest":
+                sub.add_argument("--issuer", required=True)
+                keys.add_argument("--signing-key", type=Path)
+                sub.add_argument(
+                    "--artifact", action="append", default=[], metavar="RELATIVE_PATH"
+                )
+            if modality == "sbom" and operation == "verify":
+                sub.add_argument("--public-key", type=Path)
+
+
+def _run_provenance(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
+    operation = args.operation
+    if args.command == "svg":
+        from aegismark.vector import embed_svg, extract_svg, svg_capacity, verify_svg
+
+        source = args.input.read_text(encoding="utf-8")
+        secret = _secret(args)
+        if operation == "embed":
+            if args.secret_file and args.output.resolve() == args.secret_file.resolve():
+                raise ValueError("SVG output must not overwrite the secret file")
+            marked = embed_svg(
+                source,
+                secret,
+                args.owner,
+                args.asset_id,
+                args.timestamp,
+                structural=args.structural,
+            )
+            atomic_write(args.output, marked.encode("utf-8"))
+            return {
+                "output": str(args.output),
+                **svg_capacity(marked),
+                **verify_svg(marked, secret),
+            }, 0
+        result = (
+            verify_svg(source, secret)
+            if operation == "verify"
+            else extract_svg(source, secret).to_dict()
+        )
+        passed = (
+            result["verification_passed"]
+            if operation == "verify"
+            else result["detected"]
+        )
+        return result, 0 if passed else 1
+    from aegismark.sbom import attest_sbom, generate_sbom, verify_sbom
+
+    if operation == "verify":
+        document = json.loads(args.input.read_text(encoding="utf-8"))
+        if not isinstance(document, dict):
+            raise ValueError("SBOM must be a JSON object")
+        result = verify_sbom(
+            document,
+            args.input_dir,
+            secret=_optional_secret(args),
+            public_key=args.public_key.read_bytes() if args.public_key else None,
+        )
+        return result, 0 if result["verification_passed"] else 1
+    excludes = list(args.exclude)
+    root = args.input_dir.resolve()
+    for field in ("input", "output", "secret_file", "signing_key"):
+        path = getattr(args, field, None)
+        if path is None:
+            continue
+        if (
+            field in {"secret_file", "signing_key"}
+            and path.resolve() == args.output.resolve()
+        ):
+            raise ValueError("SBOM output must not overwrite a key file")
+        if path.resolve().is_relative_to(root):
+            excludes.append(path.resolve().relative_to(root).as_posix())
+    if operation == "generate":
+        document = generate_sbom(
+            args.input_dir,
+            args.format,
+            name=args.name,
+            version=args.component_version,
+            timestamp=args.timestamp,
+            exclude=excludes,
+        )
+    else:
+        document = json.loads(args.input.read_text(encoding="utf-8"))
+        if not isinstance(document, dict):
+            raise ValueError("SBOM must be a JSON object")
+        signing_secret = None if args.signing_key else _secret(args)
+        document = attest_sbom(
+            document,
+            args.input_dir,
+            args.issuer,
+            secret=signing_secret,
+            signing_key=args.signing_key.read_bytes() if args.signing_key else None,
+            timestamp=args.timestamp,
+            exclude=excludes,
+            artifacts=args.artifact,
+        )
+    atomic_write(
+        args.output,
+        (
+            json.dumps(document, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+        ).encode("utf-8"),
+    )
+    return {
+        "output": str(args.output),
+        "format": document.get("bomFormat", document.get("spdxVersion")),
+        "attested": operation == "attest",
+    }, 0

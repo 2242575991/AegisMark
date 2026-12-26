@@ -28,7 +28,7 @@ def cli(
 
 
 def test_version_and_help() -> None:
-    assert "0.4.1" in cli("--version").stdout
+    assert "0.5.0" in cli("--version").stdout
     assert "image-embed" in cli("--help").stdout
 
 
@@ -136,3 +136,137 @@ def test_cli_key_file_and_input_errors(tmp_path: Path) -> None:
         "image-extract", "--input", str(tmp_path / "missing.png"), "--secret", "key"
     )
     assert result.returncode == 2
+
+
+@pytest.mark.parametrize("format", ["cyclonedx", "spdx"])
+@pytest.mark.parametrize("algorithm", ["hmac", "ed25519"])
+def test_sbom_cli_generate_attest_verify_and_removal(
+    tmp_path: Path, capsys, format: str, algorithm: str
+) -> None:
+    from aegismark.cli import main
+    from aegismark.crypto.asymmetric import generate_ed25519_keypair
+
+    root = tmp_path / "repo"
+    root.mkdir()
+    artifact = root / "marked.svg"
+    artifact.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
+    bom = root / "sbom.json"
+    signed = root / "attested.json"
+    assert (
+        main(
+            [
+                "sbom",
+                "generate",
+                "--input-dir",
+                str(root),
+                "--output",
+                str(bom),
+                "--format",
+                format,
+                "--timestamp",
+                "0",
+            ]
+        )
+        == 0
+    )
+    assert json.loads(capsys.readouterr().out)["attested"] is False
+    private, public, _ = generate_ed25519_keypair()
+    private_path, public_path = tmp_path / "private.pem", tmp_path / "public.pem"
+    private_path.write_bytes(private)
+    public_path.write_bytes(public)
+    signing = (
+        ["--secret", "cli-test-key"]
+        if algorithm == "hmac"
+        else ["--signing-key", str(private_path)]
+    )
+    verifying = (
+        ["--secret", "cli-test-key"]
+        if algorithm == "hmac"
+        else ["--public-key", str(public_path)]
+    )
+    assert (
+        main(
+            [
+                "sbom",
+                "attest",
+                "--input-dir",
+                str(root),
+                "--input",
+                str(bom),
+                "--output",
+                str(signed),
+                "--issuer",
+                "梁子恒",
+                "--artifact",
+                "marked.svg",
+                "--timestamp",
+                "0",
+                *signing,
+            ]
+        )
+        == 0
+    )
+    assert json.loads(capsys.readouterr().out)["attested"]
+    args = [
+        "sbom",
+        "verify",
+        "--input-dir",
+        str(root),
+        "--input",
+        str(signed),
+        *verifying,
+    ]
+    assert main(args) == 0
+    assert json.loads(capsys.readouterr().out)["verification_passed"]
+    artifact.unlink()
+    assert main(args) == 1
+    assert json.loads(capsys.readouterr().out)["missing_files"] == ["marked.svg"]
+
+
+@pytest.mark.parametrize("structural", [True, False])
+def test_svg_cli_end_to_end(tmp_path: Path, capsys, structural: bool) -> None:
+    import xml.etree.ElementTree as ET
+
+    from aegismark.cli import main
+
+    source, marked = tmp_path / "source.svg", tmp_path / "marked.svg"
+    points = " ".join(f"{i},{i}" for i in range(100))
+    source.write_text(f'<svg><polygon points="{points}"/></svg>', encoding="utf-8")
+    args = [
+        "svg",
+        "embed",
+        "--input",
+        str(source),
+        "--output",
+        str(marked),
+        "--secret",
+        "key",
+        "--owner",
+        "owner",
+        "--timestamp",
+        "0",
+    ]
+    assert main([*args, *(["--structural"] if structural else [])]) == 0
+    assert json.loads(capsys.readouterr().out)["verification_passed"]
+    for operation in ("extract", "verify"):
+        assert main(["svg", operation, "--input", str(marked), "--secret", "key"]) == 0
+        assert json.loads(capsys.readouterr().out)["authenticated"]
+        assert (
+            main(["svg", operation, "--input", str(marked), "--secret", "wrong"]) == 1
+        )
+        assert not json.loads(capsys.readouterr().out)["authenticated"]
+    root = ET.fromstring(marked.read_text(encoding="utf-8"))
+    for child in list(root):
+        if child.tag == "metadata":
+            root.remove(child)
+    marked.write_text(ET.tostring(root, encoding="unicode"), encoding="utf-8")
+    assert main(["svg", "verify", "--input", str(marked), "--secret", "key"]) == (
+        0 if structural else 1
+    )
+    assert json.loads(capsys.readouterr().out)["content_matches"] is None
+
+
+@pytest.mark.parametrize("modality", ["sbom", "svg"])
+def test_new_command_help(modality: str) -> None:
+    result = cli(modality, "--help")
+    assert result.returncode == 0 and "verify" in result.stdout

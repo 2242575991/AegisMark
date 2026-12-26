@@ -12,11 +12,11 @@
 
 > **Quick Experience & Visual Audit Entry Points**
 > - **Online Demo Portal (GitHub Pages)**: [`https://2242575991.github.io/AegisMark/`](https://2242575991.github.io/AegisMark/) — zero-external-CDN bilingual architecture showcase embedding the complete interactive visual audit report (see [`docs/PAGES.md`](docs/PAGES.md)).
-> - **Checked-in Offline HTML Dashboard**: open [`examples/visual_audit_dashboard.html`](examples/visual_audit_dashboard.html) directly in any browser for 20× luminance residual galleries, tamper masks/overlays, filterable inline SVG charts, and the sortable 36-case robustness matrix with zero network requests.
+> - **Checked-in Offline HTML Dashboard**: open [`examples/visual_audit_dashboard.html`](examples/visual_audit_dashboard.html) directly in any browser for 20× luminance residual galleries, tamper masks/overlays, filterable inline SVG charts, and the sortable 60-case robustness matrix with zero network requests.
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, Python source and technical Markdown, with a separate lossless image tamper-localization channel.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.4.1 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, Python source and technical Markdown, with a separate lossless image tamper-localization channel.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.5.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
@@ -34,7 +34,28 @@ Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU 
 | Visual audit | Self-contained HTML, PNG data URIs, inline SVG and controls | Live measurements; works offline |
 | Repository | Batch Python/Markdown provenance, AST checks, authenticated release manifest | Distinguishes content integrity from provenance survival |
 | Media batch | Recursive PNG/JPEG/WebP blind watermarking, PSNR/SSIM ledger, Ed25519 manifest | Separates untouched PNGs, rotated/recompressed survivors and unmarked/forged files |
-| Benchmark | Three original procedural fixtures × twelve transformations, source cases and controls | JSON, CSV, Markdown and actual example artifacts; failures remain visible |
+| SBOM | CycloneDX 1.5 / SPDX 2.3 inventories with Ed25519 or HMAC attestation | Component metadata, issuer, timestamp and file digests; no dependency resolution |
+| SVG | RDF/JSON metadata and optional six-decimal coordinate encoding | Independent structural channel needs 168 coordinates; optimization can erase it |
+| Benchmark | Three original procedural fixtures × twenty transformations, source cases and controls | JSON, CSV, Markdown and actual example artifacts; failures remain visible |
+
+## SBOM and SVG (v0.5.0)
+
+Use `aegismark sbom generate/attest/verify` for CycloneDX 1.5 / SPDX 2.3 inventories
+and authenticated augmentation. Signatures bind component metadata and the actual
+repository inventory; verification distinguishes changed, removed and added files.
+Ed25519 verification requires an independently trusted full public key.
+`aegismark svg embed/extract/verify` adds non-rendering metadata and optional
+`--structural` coordinate encoding (168 scalar coordinates). XML reformatting and
+metadata stripping preserve compact structural identifiers; structural recovery
+with `content_matches: null` does not establish artwork integrity. See the
+[SBOM/SVG guide](docs/SBOM_SVG.md) for CLI examples, SDK APIs and coverage limits.
+The fifth Studio tab and offline dashboard include measured SVG evidence.
+
+The expanded default-key image matrix recovers 57/60 cases, including 9/9 with
+rotation search versus 0/9 ordinary extraction on those rotations. Texture at blur
+radius 1.2 and texture/diagram at 1% salt-and-pepper noise fail recovery; all remain
+visible in the reports. The original record shipped with v0.4.1 is retained under
+`examples/benchmark_results/history/`.
 
 ## Installation
 
@@ -75,7 +96,7 @@ aegismark benchmark --output-dir examples/benchmark_results --report examples/be
 
 Commands emit JSON. Exit status: `0` success/verified, `1` absent provenance or detected tampering, `2` invalid input. Image output must use lossless `.png`; inputs accept JPEG/PNG, RGB/RGBA/grayscale L/LA. Alpha and dimensions are preserved. The text/code CLI reads UTF-8.
 
-The image profile defaults to `--strength 28`; extraction must use the same value. Complete 16×16 pixel blocks carry the watermark; leftover edges remain unchanged. Capacity requires ≥432 slots, for example 176×176, while ≥512×512 is recommended for redundancy. Extraction can register center/edge crops against nearby standard canvas sizes. For nonstandard original dimensions use `--reference-size WIDTH HEIGHT`: this reveals dimensions, not original pixels. Passing `--allow-rotation` (or `allow_rotation=True` in the SDK and Studio `/api/image/extract`) searches orthogonal `90°/180°/270°` orientations, horizontal flips and bounded small angles (`±1°/±2°/±3°` by default), strictly multiplying the total planned hypothesis count into the Bonferroni `p_value` bound (`< 10⁻⁶`) and recording `recovered_transform`; unbounded perspective warps and unknown resampling remain outside the guaranteed profile.
+The image profile defaults to `--strength 28`; extraction must use the same value. Complete 16×16 pixel blocks carry the watermark; leftover edges remain unchanged. Capacity requires ≥432 slots, for example 176×176, while ≥512×512 is recommended for redundancy. Extraction can register center/edge crops against nearby standard canvas sizes. For nonstandard original dimensions use `--reference-size WIDTH HEIGHT`: this reveals dimensions, not original pixels. Passing `--allow-rotation` (or `allow_rotation=True` in the SDK and Studio `/api/image/extract`) searches orthogonal `90°/180°/270°` orientations, horizontal flips and bounded small angles (`±1°/±2°/±3°/±5°` by default), strictly multiplying the total planned hypothesis count into the Bonferroni `p_value` bound (`< 10⁻⁶`) and recording `recovered_transform`; unbounded perspective warps and unknown resampling remain outside the guaranteed profile.
 
 TamperGuard is independent of the robust image channel. The default `--block-size 32 --tolerance 1` must match at protection and verification. Balanced blocks cover all edge pixels. JPEG recompression can invalidate most packets. Feature tolerance permits small mean changes and may miss edits preserving coarse features.
 
@@ -95,7 +116,7 @@ aegismark image-batch-verify --input-dir suspect_media --secret-file private-key
 aegismark html-report --output examples/visual_audit_dashboard.html --secret "aegismark-benchmark-demo-key" --owner "SEU-CyberSec" --strength 28
 ```
 
-Open the [single-file dashboard](examples/visual_audit_dashboard.html) offline for cover/watermarked/20× luminance-residual galleries, binary tamper masks and red overlays, filterable inline SVG bars, a sortable 36-case matrix, AST hash comparisons and Markdown truncation evidence. Every measurement comes from a new live run. Optimized PNG data URIs display at up to 256×256; the report stays below 2.5 MB and adds no runtime dependency or network service.
+Open the [single-file dashboard](examples/visual_audit_dashboard.html) offline for cover/watermarked/20× luminance-residual galleries, binary tamper masks and red overlays, filterable inline SVG bars, a sortable 60-case matrix, AST hash comparisons and Markdown truncation evidence. Every measurement comes from a new live run. Optimized PNG data URIs display at up to 256×256; the report stays below 2.5 MB and adds no runtime dependency or network service.
 
 Use `--secret-file` or `AEGISMARK_SECRET` for normal keys; the secret is never serialized. Quality metrics use full 512×512 images. Geometry-changing crop PSNR/SSIM are `n/a`; identity PSNR is `∞`. Download the complete run JSON from the page. Key-dependent measurements can differ; the dashboard demo key differs from the default benchmark's public key.
 
@@ -136,9 +157,9 @@ Receipts recover the actual 21-byte watermark and sign its binding to the exact 
 
 Distribute trusted public keys independently. Omitting receipt `--public-key` checks consistency with its embedded key and reports `key_trusted: false`. The eight-hex fingerprint is a lookup hint; verification pins the complete key. Timestamps are issuer-declared watermark times, not trusted timestamps. Keep the private key local. Key generation atomically writes each PEM and refuses to overwrite existing keys.
 
-## Reusable CI, signed releases and collaboration (v0.4.1)
+## Reusable CI, signed releases and collaboration (v0.5.0)
 
-The root [action.yml](action.yml) provides **AegisMark Provenance Verify** (`2242575991/AegisMark@v0.4.1`), a composite GitHub Action for pinned public-key, symmetric or dual checks. [.pre-commit-hooks.yaml](.pre-commit-hooks.yaml) exposes `aegismark-repo-verify` for commit/push checks. [.github/workflows/release.yml](.github/workflows/release.yml) builds `wheel` / `sdist` and `visual_audit_dashboard.html`, bootstraps an `Ed25519` signed `RELEASE_PROVENANCE_RECEIPT.json` over `SHA256SUMS.txt`, self-verifies via `aegismark receipt-verify`, and publishes official GitHub Releases. See the [CI guide](docs/CI.md) and [Pages portal guide](docs/PAGES.md).
+The root [action.yml](action.yml) provides **AegisMark Provenance Verify** (`2242575991/AegisMark@v0.5.0`), a composite GitHub Action for pinned public-key, symmetric or dual checks. [.pre-commit-hooks.yaml](.pre-commit-hooks.yaml) exposes `aegismark-repo-verify` for commit/push checks. [.github/workflows/release.yml](.github/workflows/release.yml) builds `wheel` / `sdist` and `visual_audit_dashboard.html`, bootstraps an `Ed25519` signed `RELEASE_PROVENANCE_RECEIPT.json` over `SHA256SUMS.txt`, self-verifies via `aegismark receipt-verify`, and publishes official GitHub Releases. See the [CI guide](docs/CI.md) and [Pages portal guide](docs/PAGES.md).
 
 ```powershell
 python scripts/build_pages_site.py --output-dir _site
@@ -156,7 +177,9 @@ from aegismark.code import embed_code, extract_code, embed_text, extract_text
 
 key = "demo-only-key-use-a-secret-in-production"
 marker = BlindWatermarker(key, strength=28)
-marked = marker.embed(Image.open("in.png"), owner="SEU-CyberSec", asset_id="release-001")
+marked = marker.embed(
+    Image.open("in.png"), owner="SEU-CyberSec", asset_id="release-001"
+)
 marked.save("out.png")
 evidence = marker.extract("out.png")
 assert evidence.detected
@@ -198,12 +221,12 @@ flowchart LR
 
 ## Verified benchmark
 
-The checked-in [Markdown report](examples/benchmark_report.md) and [JSON record](examples/benchmark_results/benchmark.json) are produced by actual execution on three 512×512 procedural fixtures. They are not a representative natural-image corpus. For numerical reproduction, install [requirements-benchmark.txt](requirements-benchmark.txt) in a separate Python 3.11 environment. The [strength comparison](examples/strength_comparison.md) retains all 72 measurements used to select the default profile.
+The checked-in [Markdown report](examples/benchmark_report.md) and [JSON record](examples/benchmark_results/benchmark.json) are produced by actual execution on three 512×512 procedural fixtures. They are not a representative natural-image corpus. For numerical reproduction, install [requirements-benchmark.txt](requirements-benchmark.txt) in a separate Python 3.12 environment. The [strength comparison](examples/strength_comparison.md) retains all 72 measurements used to select the default profile.
 
 <!-- VERIFIED_METRICS_START -->
-- Image payload recovery: **36/36** (3 fixtures × 12 transformations).
+- Image payload recovery: **57/60** (3 fixtures × 20 transformations).
 - Embedding quality: PSNR **41.10–42.27 dB**; SSIM **0.9550–0.9928**.
-- Maximum raw BER: **6.57%**; minimum NC: **0.8685**; maximum corrected pilot p among recovered cases: **1.837e-18** (threshold p < 10⁻⁶).
+- Maximum raw BER: **30.60%**; minimum NC: **0.3880**; maximum corrected pilot p among recovered cases: **4.850e-07** (threshold p < 10⁻⁶).
 - Aligned block-splice mask IoU: **1.00**; false-positive pixels: **0**.
 - Authenticated control positives: **0/6**; code/text expectations met: **8/8**, including two expected evidence-loss cases.
 <!-- VERIFIED_METRICS_END -->

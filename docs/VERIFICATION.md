@@ -101,6 +101,11 @@ limits remain documented in [THREAT_MODEL.md](THREAT_MODEL.md).
 
 ## Publication records
 
+The current release's gate results, dependency compatibility, SBOM schema checks,
+expanded robustness measurements and package inspection are recorded in
+[v0.5.0 verification](VERIFICATION_V0.5.0.md). Earlier sections retain their
+historical scope and measurements.
+
 Author/advisor/program details are recorded in [AUTHORS.md](../AUTHORS.md) and
 [CITATION.cff](../CITATION.cff). Public hosting, hosted CI, additional contributors
 and future reviewed PRs follow the [competition checklist](COMPETITION_CHECKLIST.md).
