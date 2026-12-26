@@ -46,7 +46,7 @@ async function main() {
     roots.push(element);
   };
   for (const id of ['language', 'panels', 'owner', 'asset', 'secret', 'strength']) initial(id);
-  for (const mode of ['image', 'tamper', 'code', 'text', 'svg', 'audio']) initial('tab-' + mode);
+  for (const mode of ['image', 'tamper', 'code', 'text', 'svg', 'audio', 'pdf']) initial('tab-' + mode);
   const walk = () => {
     const all = [];
     const visit = node => { all.push(node); node.children.forEach(visit); };
@@ -103,6 +103,21 @@ async function main() {
   await action('extract').dispatch('click');
   evidence = walk().find(element => element.tagName === 'pre');
   assert.equal(JSON.parse(evidence.textContent).authenticated, false);
+  byId('secret').value = 'public-ui-regression-key';
+  await byId('tab-pdf').dispatch('click');
+  assert.equal(byId('panel-pdf').hidden, false);
+  byId('pdf-public-key');
+  const pdfAction = name => walk().find(element => element.dataset.mode === 'pdf' && element.dataset.action === name);
+  await pdfAction('demo').dispatch('click');
+  assert.equal(byId('status-pdf').className, 'status', byId('status-pdf').textContent);
+  let pdfEvidence = byId('evidence-pdf').children.find(element => element.tagName === 'details').children.find(element => element.tagName === 'pre');
+  assert.equal(JSON.parse(pdfEvidence.textContent).verification_passed, true);
+  assert.equal(JSON.parse(pdfEvidence.textContent).content_matches, true);
+  await pdfAction('verify').dispatch('click');
+  byId('secret').value = 'wrong-ui-regression-key';
+  await pdfAction('verify').dispatch('click');
+  pdfEvidence = byId('evidence-pdf').children.find(element => element.tagName === 'details').children.find(element => element.tagName === 'pre');
+  assert.equal(JSON.parse(pdfEvidence.textContent).verification_passed, false);
   console.log('Studio DOM/API regression passed: bilingual controls, demo, exact receipt, wrong key.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

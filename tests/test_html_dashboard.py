@@ -280,3 +280,67 @@ def test_html_report_cli_invalid_strength_leaves_no_output(tmp_path: Path) -> No
     )
     assert result.returncode == 2
     assert "error" in json.loads(result.stderr) and not output.exists()
+
+
+@pytest.mark.parametrize("section", ["pdf-provenance", "universal-inspector"])
+def test_pdf_and_inspector_sections_contain_live_evidence(
+    live_dashboard, section
+) -> None:
+    document, report, directory = live_dashboard
+    assert section in DashboardParser(document).ids
+    assert (
+        report["summary"]["pdf_cases"]
+        == report["summary"]["pdf_expectations_met"]
+        == 12
+    )
+    assert (
+        report["summary"]["inspect_cases"] == report["summary"]["inspect_verified"] == 7
+    )
+    assert report["summary"]["jsonld_receipts_preserved"] == 7
+    assert {r["modality"] for r in report["inspect_results"]} == {
+        "image",
+        "svg",
+        "audio",
+        "pdf",
+        "source",
+        "sbom",
+        "bundle",
+    }
+    assert all(
+        r["verification_passed"] == r["expected_verification"]
+        for r in report["pdf_results"]
+    )
+    assert "C2PA-inspired JSON-LD" in document and "not a C2PA manifest" in document
+    assert not list(directory.glob(".document-evidence-*"))
+
+
+def test_pdf_dashboard_does_not_hide_failed_expectations(live_dashboard) -> None:
+    _, report, directory = live_dashboard
+    changed = copy.deepcopy(report)
+    changed["pdf_results"][0]["verification_passed"] = False
+    changed["summary"]["pdf_expectations_met"] = 11
+    changed["inspect_results"][0]["verification_passed"] = False
+    changed["summary"]["inspect_verified"] = 6
+    document = render_dashboard(changed, directory / "fixtures")
+    assert (
+        "Measured expectations 11/12" in document
+        and "Measured verified 6/7" in document
+    )
+    assert _embedded_record(document)["pdf_results"][0]["verification_passed"] is False
+
+
+def test_legacy_dashboard_has_no_fabricated_pdf_measurements(live_dashboard) -> None:
+    _, report, directory = live_dashboard
+    changed = copy.deepcopy(report)
+    changed.pop("pdf_results")
+    changed.pop("inspect_results")
+    for field in (
+        "pdf_cases",
+        "pdf_expectations_met",
+        "inspect_cases",
+        "inspect_verified",
+    ):
+        changed["summary"].pop(field)
+    document = render_dashboard(changed, directory / "fixtures")
+    assert "Measured expectations n/a/n/a" in document
+    assert "Measured verified n/a/n/a" in document

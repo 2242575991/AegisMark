@@ -46,6 +46,7 @@ from aegismark.code import (
 from aegismark.crypto.payload import PAYLOAD_SIZE, verify_payload
 from aegismark.ecc import WatermarkCodec
 from aegismark.image import DEFAULT_ROTATION_ANGLES, BlindWatermarker, TamperGuard
+from aegismark.pdf import embed_pdf, make_minimal_pdf, verify_pdf
 from aegismark.report.html_dashboard import residual_heatmap
 from aegismark.vector import embed_svg, extract_svg, svg_capacity, verify_svg
 
@@ -350,6 +351,48 @@ def _svg(data: Json, operation: str) -> Json:
     }
 
 
+def _pdf(data: Json, operation: str) -> Json:
+    if data.get("demo") is True and "pdf_b64" not in data:
+        raw = make_minimal_pdf()
+    else:
+        encoded = _string(data, "pdf_b64")
+        if encoded.startswith("data:application/pdf;base64,"):
+            encoded = encoded.split(",", 1)[1]
+        try:
+            raw = base64.b64decode(encoded, validate=True)
+        except binascii.Error as exc:
+            raise ValueError("invalid Base64 PDF") from exc
+    if len(raw) > 8 * 1024 * 1024:
+        raise ValueError("Studio PDF upload exceeds 8 MiB")
+    public = data.get("public_key_pem")
+    signing = data.get("signing_key_pem")
+    for name, value in (("public_key_pem", public), ("signing_key_pem", signing)):
+        if value is not None and (not isinstance(value, str) or not value.strip()):
+            raise ValueError(f"{name} must be a nonempty PEM string")
+    public_key = public.encode("utf-8") if public is not None else None
+    secret = data.get("secret")
+    if secret is not None and not isinstance(secret, str):
+        raise ValueError("secret must be a string")
+    secret = secret or None
+    if operation != "embed":
+        return verify_pdf(raw, secret, public_key=public_key)
+    timestamp = _integer(data, "timestamp", 0) if "timestamp" in data else None
+    marked = embed_pdf(
+        raw,
+        secret,
+        _string(data, "owner"),
+        _string(data, "asset_id", "studio-pdf"),
+        timestamp,
+        signing_key=signing.encode("utf-8") if signing is not None else None,
+    )
+    return {
+        "pdf_b64": base64.b64encode(marked).decode("ascii"),
+        "original_b64": base64.b64encode(raw).decode("ascii"),
+        "body_preserved": marked.startswith(raw),
+        **verify_pdf(marked, secret, public_key=public_key),
+    }
+
+
 def _audio(data: Json, operation: str) -> Json:
     if data.get("demo") is True and "audio_b64" not in data:
         # Deterministic non-musical test noise, never played automatically.
@@ -407,6 +450,9 @@ def _audio(data: Json, operation: str) -> Json:
 
 
 _ROUTES: dict[str, Callable[[Json], Json]] = {
+    "/api/pdf/embed": lambda data: _pdf(data, "embed"),
+    "/api/pdf/extract": lambda data: _pdf(data, "extract"),
+    "/api/pdf/verify": lambda data: _pdf(data, "verify"),
     "/api/audio/embed": lambda data: _audio(data, "embed"),
     "/api/audio/extract": lambda data: _audio(data, "extract"),
     "/api/audio/verify": lambda data: _audio(data, "verify"),

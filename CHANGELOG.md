@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.7.0 — 2026-12-26
+
+- Add append-only PDF provenance using stdlib COS trailer scanning and existing
+  HMAC-SHA256/Ed25519 signatures, with no new runtime dependencies. Preserve the
+  original byte prefix, classic cross-reference tables and xref streams, linking
+  each incremental revision with `/Prev`. Sign the exact body SHA-256, owner,
+  asset ID, byte length and timestamp; reject altered or missing provenance.
+- Add deterministic one-page PDF fixtures, blind receipt extraction, canonical
+  signature/trailer encoding checks, PDF embed/extract/verify CLI commands and a
+  seventh bilingual Studio tab with bounded in-memory PDF API endpoints.
+- Add a content-driven seven-modality forensic inspector with human, JSON and
+  C2PA-inspired JSON-LD output. Preserve receipts, typed identity/timestamp/digest
+  claims and trust states; distinguish watermark, content and inventory scopes.
+  JSON-LD output is an AegisMark vocabulary, not a C2PA manifest or certification.
+- Expand PDF, inspector, CLI, HTTP, dashboard and Pages tests beyond 800 cases.
+  Exercise every byte of HMAC/Ed25519 PDF fixtures, wrong/pinned keys, stripped
+  marks, malformed trailers, misleading extensions and existing artifact receipts.
+  Add live PDF/inspector evidence to the offline dashboard and bilingual portal.
+
 ## v0.6.0 — 2026-12-26
 
 - Add deterministic blind 16-bit PCM WAV provenance using keyed FFT spread

@@ -502,3 +502,114 @@ def test_studio_cli_without_secret(monkeypatch: pytest.MonkeyPatch) -> None:
     assert seen == [("127.0.0.1", 0, True)]
     with pytest.raises(ValueError, match="127.0.0.1"):
         create_server("0.0.0.0", 0)
+
+
+@pytest.fixture(scope="module")
+def marked_pdf(studio_port: int) -> dict[str, Any]:
+    status, result = request(
+        studio_port, "POST", "/api/pdf/embed", {**BASE, "demo": True, "timestamp": 0}
+    )
+    assert status == 200 and result["verification_passed"]
+    assert result["body_preserved"]
+    assert base64.b64decode(result["pdf_b64"]).startswith(
+        base64.b64decode(result["original_b64"])
+    )
+    return result
+
+
+@pytest.mark.parametrize("operation", ["extract", "verify"])
+@pytest.mark.parametrize("secret", [KEY, "wrong", ""])
+def test_pdf_studio_trust_and_blind_receipt(
+    studio_port: int, marked_pdf, operation: str, secret: str
+) -> None:
+    status, result = request(
+        studio_port,
+        "POST",
+        "/api/pdf/" + operation,
+        {**BASE, "secret": secret, "pdf_b64": marked_pdf["pdf_b64"]},
+    )
+    assert status == 200 and result["detected"] and result["content_matches"]
+    assert result["verification_passed"] is (secret == KEY)
+    assert result["provenance"]["timestamp"] == 0
+
+
+@pytest.mark.parametrize("change", ["body", "footer", "stripped", "appended"])
+def test_pdf_studio_modified_uploads(studio_port: int, marked_pdf, change: str) -> None:
+    raw = base64.b64decode(marked_pdf["pdf_b64"])
+    if change == "body":
+        raw = raw.replace(b"Helvetica", b"Helveticz")
+    elif change == "footer":
+        raw = raw[:-1] + b" "
+    elif change == "stripped":
+        raw = base64.b64decode(marked_pdf["original_b64"])
+    else:
+        raw += b"\n"
+    status, result = request(
+        studio_port,
+        "POST",
+        "/api/pdf/verify",
+        {
+            **BASE,
+            "pdf_b64": "data:application/pdf;base64," + base64.b64encode(raw).decode(),
+        },
+    )
+    assert status == 200 and not result["verification_passed"]
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {},
+        {"pdf_b64": "%%%"},
+        {"pdf_b64": "bm90IFBERg=="},
+        {"demo": True, "owner": 3},
+        {"demo": True, "secret": 3},
+        {"demo": True, "timestamp": True},
+        {"demo": True, "timestamp": -1},
+        {"demo": True, "timestamp": 1.5},
+        {"demo": True, "public_key_pem": 3},
+        {"demo": True, "signing_key_pem": "invalid"},
+    ],
+)
+def test_pdf_studio_invalid_requests(studio_port: int, data: dict[str, Any]) -> None:
+    status, result = request(studio_port, "POST", "/api/pdf/embed", {**BASE, **data})
+    assert status == 400 and result["error"] and KEY not in result["error"]
+
+
+def test_pdf_studio_ed25519_keys_and_ui(studio_port: int) -> None:
+    from aegismark.crypto.asymmetric import generate_ed25519_keypair
+
+    private, public, _ = generate_ed25519_keypair()
+    status, marked = request(
+        studio_port,
+        "POST",
+        "/api/pdf/embed",
+        {
+            **BASE,
+            "demo": True,
+            "secret": "",
+            "signing_key_pem": private.decode(),
+            "public_key_pem": public.decode(),
+        },
+    )
+    assert status == 200 and marked["verification_passed"]
+    assert "PRIVATE KEY" not in json.dumps(marked)
+    status, verified = request(
+        studio_port,
+        "POST",
+        "/api/pdf/verify",
+        {"pdf_b64": marked["pdf_b64"], "public_key_pem": public.decode()},
+    )
+    assert status == 200 and verified["verification_passed"]
+    status, html = request(studio_port, "GET", "/")
+    assert status == 200 and 'data-tab="pdf"' in html
+    for value in (
+        "PDF 文档",
+        "PDF document",
+        "pdf-public-key",
+        "pdf/embed",
+        "application/pdf;base64,",
+    ):
+        assert value in html
+    assert "?" * 4 not in html
+    assert "iframe" not in html and "<object" not in html

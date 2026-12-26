@@ -16,7 +16,7 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, WAV audio, Python source and technical Markdown, with unified signed release bundles and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.6.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, PDF documents, Python source and technical Markdown, with signed bundles, seven-format forensic inspection and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.7.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
@@ -38,7 +38,37 @@ Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU 
 | SVG | RDF/JSON metadata and optional six-decimal coordinate encoding | Independent structural channel needs 168 coordinates; optimization can erase it |
 | WAV audio | 16-bit PCM, keyed FFT spread QIM, existing ECC, full HMAC-SHA256 or Ed25519 | Blind provenance can survive mild noise/scaling; signed PCM receipts check exact content |
 | Unified bundle | One Ed25519/HMAC statement over mixed-asset SHA-256 inventories | Detects changed, missing and added files under a signed exclusion policy; PDF bytes included |
+| PDF | Append-only comments and linked classic/stream cross-reference revisions | Full original bytes, owner, asset and timestamp bound by HMAC-SHA256/Ed25519; no PDF dependency |
+| Universal inspector | Content detection across seven modalities; human, JSON and C2PA-inspired JSON-LD | Preserves raw receipts, identity/digest claims, key trust and verification scope |
 | Benchmark | Three original procedural fixtures × twenty transformations, source cases and controls | JSON, CSV, Markdown and actual example artifacts; failures remain visible |
+
+## PDF provenance and universal inspection (v0.7.0)
+
+```bash
+aegismark pdf embed --input original.pdf --output marked.pdf --secret-file key.txt --owner "Publisher"
+aegismark pdf extract --input marked.pdf
+aegismark pdf verify --input marked.pdf --secret-file key.txt
+aegismark pdf embed --input original.pdf --output signed.pdf --signing-key private.pem --owner "Publisher"
+aegismark pdf verify --input signed.pdf --public-key public.pem
+aegismark inspect marked.pdf --secret-file key.txt
+aegismark inspect marked.pdf --secret-file key.txt --json
+aegismark inspect marked.pdf --secret-file key.txt --c2pa-jsonld
+```
+
+PDF provenance appends comments and a linked cross-reference revision without
+rewriting any original bytes. Existing HMAC-SHA256 or Ed25519 signs the original
+SHA-256, owner, asset, length and timestamp. Exact verification rejects changed
+body/trailer bytes and absent or stripped provenance. No PDF library is added.
+Existing PDF certification policies may disallow appended revisions.
+
+`inspect` detects image (PNG/JPEG), SVG, WAV, PDF, source/text, CycloneDX/SPDX and
+bundles from bytes and structure, even with misleading filenames. It states each
+verification scope; image/source identity does not imply content integrity.
+Use `--input-dir` for SBOM file inventories or a custom bundle root, and
+`--receipt` for existing Ed25519 artifact receipts or exact PCM audio receipts.
+JSON-LD maps identity, timestamps, hashes and signatures while retaining the raw
+receipt and trust state. It is C2PA-inspired, not a C2PA/JUMBF manifest. See
+[PDF and inspector protocol](docs/PDF_INSPECT.md).
 
 ## Audio and unified bundles (v0.6.0)
 

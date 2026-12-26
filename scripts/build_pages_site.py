@@ -274,6 +274,16 @@ def render_portal_index(record: dict[str, Any]) -> str:
         if bundle_cases is not None
         else "n/a"
     )
+    pdf_status = (
+        f"{summary['pdf_expectations_met']}/{summary['pdf_cases']}"
+        if "pdf_expectations_met" in summary and "pdf_cases" in summary
+        else "n/a"
+    )
+    inspect_status = (
+        f"{summary['inspect_verified']}/{summary['inspect_cases']}"
+        if "inspect_verified" in summary and "inspect_cases" in summary
+        else "n/a"
+    )
 
     quickstart = (
         "pip install -e '.[dev]'\n"
@@ -290,7 +300,12 @@ def render_portal_index(record: dict[str, Any]) -> str:
         "aegismark audio verify --input marked.wav --secret-file key.txt\n"
         "aegismark bundle create --input-dir assets "
         '--owner "SEU-CyberSec" --signing-key ed25519_priv.pem\n'
-        "aegismark bundle verify --input-dir assets --public-key ed25519_pub.pem"
+        "aegismark bundle verify --input-dir assets --public-key ed25519_pub.pem\n"
+        "aegismark pdf embed --input input.pdf --output marked.pdf "
+        '--secret-file key.txt --owner "SEU-CyberSec"\n'
+        "aegismark pdf verify --input marked.pdf --secret-file key.txt\n"
+        "aegismark inspect marked.pdf --secret-file key.txt --json\n"
+        "aegismark inspect marked.pdf --secret-file key.txt --c2pa-jsonld"
     )
     bibtex = (
         f"@software{{liang2026aegismark,\n"
@@ -494,6 +509,20 @@ def render_portal_index(record: dict[str, Any]) -> str:
         One signed inventory binds source, images, SVG, WAV, opaque PDF bytes and
         CycloneDX/SPDX SBOM. Measured audio expectations {audio_status}; bundle
         expectations {bundle_status}. Run local Studio for interactive processing.</p>
+      </article>
+      <article class="feature" id="pdf-inspector-features">
+        <span class="tag">PDF &amp; Universal Inspector · v{version_text}</span>
+        <h3 data-lang="zh">PDF 结构溯源与通用取证</h3>
+        <h3 data-lang="en">PDF Provenance &amp; Universal Inspector</h3>
+        <p class="muted" data-lang="zh">PDF 追加签名修订保留原始字节，以 SHA-256
+        绑定完整文档。实测 PDF 预期 {_escape(pdf_status)}，七模态检验
+        {_escape(inspect_status)}。JSON-LD 保留原始回执与信任状态，
+        不属于 C2PA 清单。</p>
+        <p class="muted" data-lang="en">Append-only signed PDF revisions preserve
+        original bytes. Measured PDF expectations {_escape(pdf_status)}; inspector
+        verified {_escape(inspect_status)}. Content detection covers image, SVG,
+        WAV, PDF, source/text, SBOM and bundles. C2PA-inspired JSON-LD retains
+        receipts and verification scope; it is not a C2PA manifest.</p>
       </article>
     </div>
   </section>

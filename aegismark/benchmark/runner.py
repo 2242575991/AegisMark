@@ -21,6 +21,7 @@ from PIL import Image
 
 from aegismark import __version__
 from aegismark.benchmark.attacks import image_attacks, truncate_text
+from aegismark.benchmark.documents import measure_documents
 from aegismark.benchmark.metrics import bit_metrics, psnr, ssim
 from aegismark.benchmark.multimodal import measure_multimodal
 from aegismark.benchmark.samples import make_samples
@@ -645,6 +646,7 @@ def run_benchmark(
         "tamper": tamper,
     }
     report.update(measure_multimodal(output, secret, owner))
+    report.update(measure_documents(output, secret, owner))
     summary.update(
         audio_cases=len(report["audio_results"]),
         audio_expectations_met=sum(
@@ -655,6 +657,19 @@ def run_benchmark(
         bundle_expectations_met=sum(
             row["verification_passed"] == row["expected_verification"]
             for row in report["bundle_results"]
+        ),
+        pdf_cases=len(report["pdf_results"]),
+        pdf_expectations_met=sum(
+            row["verification_passed"] == row["expected_verification"]
+            for row in report["pdf_results"]
+        ),
+        inspect_cases=len(report["inspect_results"]),
+        inspect_verified=sum(
+            row["verification_passed"] for row in report["inspect_results"]
+        ),
+        jsonld_receipts_preserved=sum(
+            row["jsonld_receipt_preserved"] and row["jsonld_trust_preserved"]
+            for row in report["inspect_results"]
         ),
     )
     atomic_write(

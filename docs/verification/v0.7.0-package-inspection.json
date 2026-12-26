@@ -1,0 +1,50 @@
+{
+  "version": "0.7.0",
+  "wheel": "aegismark-0.7.0-py3-none-any.whl",
+  "sdist": "aegismark-0.7.0.tar.gz",
+  "required_wheel_members": [
+    "aegismark/pdf/__init__.py",
+    "aegismark/pdf/pdf_watermark.py",
+    "aegismark/inspect.py",
+    "aegismark/benchmark/documents.py",
+    "aegismark/web/studio.html",
+    "aegismark/py.typed"
+  ],
+  "required_source_members": [
+    "docs/PDF_INSPECT.md",
+    "tests/test_pdf_watermark.py",
+    "tests/test_universal_inspect.py",
+    "tests/test_pdf_inspect_cli.py"
+  ],
+  "runtime_requirements": [
+    "numpy<3,>=1.24",
+    "scipy<2,>=1.10",
+    "Pillow<13,>=10.2",
+    "cryptography<52,>=41.0"
+  ],
+  "new_pdf_runtime_dependencies": [],
+  "no_keys_caches_or_temporary_files": true,
+  "wheel_smoke": {
+    "all_aegismark_modules_from_wheel": true,
+    "isolated": true,
+    "jsonld_receipts_preserved": true,
+    "modalities": [
+      "audio",
+      "bundle",
+      "image",
+      "pdf",
+      "sbom",
+      "source",
+      "svg"
+    ],
+    "module_count": 42,
+    "packaged_studio_pdf_tab": true,
+    "pdf_algorithms": [
+      "HMAC-SHA256",
+      "Ed25519"
+    ],
+    "tamper_rejected": true,
+    "version": "0.7.0",
+    "wheel": "aegismark-0.7.0-py3-none-any.whl"
+  }
+}

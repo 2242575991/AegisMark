@@ -1,0 +1,43 @@
+{
+  "reader": "PyMuPDF",
+  "reader_version": "1.28.2",
+  "validation_only": true,
+  "runtime_dependency_added": false,
+  "cases": [
+    {
+      "fixture": "classic",
+      "opens_without_repair": true,
+      "original_prefix_preserved": true,
+      "text_metadata_and_pixels_unchanged": true,
+      "provenance_verified": true
+    },
+    {
+      "fixture": "xref-stream",
+      "opens_without_repair": true,
+      "original_prefix_preserved": true,
+      "text_metadata_and_pixels_unchanged": true,
+      "provenance_verified": true
+    },
+    {
+      "fixture": "encrypted",
+      "opens_without_repair": true,
+      "original_prefix_preserved": true,
+      "text_metadata_and_pixels_unchanged": true,
+      "provenance_verified": true
+    },
+    {
+      "fixture": "encrypted-xref-stream",
+      "opens_without_repair": true,
+      "original_prefix_preserved": true,
+      "text_metadata_and_pixels_unchanged": true,
+      "provenance_verified": true
+    },
+    {
+      "fixture": "previous-revisions",
+      "opens_without_repair": true,
+      "original_prefix_preserved": true,
+      "text_metadata_and_pixels_unchanged": true,
+      "provenance_verified": true
+    }
+  ]
+}

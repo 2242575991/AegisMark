@@ -1,0 +1,169 @@
+{
+  "version": "0.7.0",
+  "python": "3.12.3",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "gates": [
+    {
+      "command": ".venv/Scripts/python.exe -m ruff check .",
+      "exit_code": 0,
+      "duration_seconds": 0.3,
+      "log": "build/wave9-quality/ruff-check.log"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -m ruff format --check .",
+      "exit_code": 0,
+      "duration_seconds": 0.28,
+      "log": "build/wave9-quality/ruff-format.log"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -m mypy aegismark",
+      "exit_code": 0,
+      "duration_seconds": 1.08,
+      "log": "build/wave9-quality/mypy-aegismark.log"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -m pytest -q",
+      "exit_code": 0,
+      "duration_seconds": 276.31,
+      "log": "build/wave9-quality/pytest--q.log",
+      "passed": 915,
+      "pytest_seconds": 273.54
+    },
+    {
+      "command": ".venv/Scripts/python.exe -m build",
+      "exit_code": 0,
+      "duration_seconds": 36.7,
+      "log": "build/wave9-quality/build.log"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -I scripts/smoke_wheel.py dist/aegismark-0.7.0-py3-none-any.whl",
+      "exit_code": 0,
+      "duration_seconds": 3.22,
+      "log": "build/wave9-quality/wheel-smoke.log"
+    }
+  ],
+  "verified_utc_date": "2026-12-26",
+  "test_basetemp": ".venv/release-tmp/pytest-release",
+  "studio_dom_api": {
+    "exit_code": 0,
+    "stdout": "Studio DOM/API regression passed: bilingual controls, demo, exact receipt, wrong key.",
+    "server_stopped": true
+  },
+  "pages": {
+    "version": "0.7.0",
+    "files": {
+      "index.html": {
+        "size_bytes": 24239,
+        "sha256": "0269c0aeac442e4c8e0c4115a892e759e15be5be4276f60e0f8d1334f4b7d982"
+      },
+      "visual_audit_dashboard.html": {
+        "size_bytes": 1514793,
+        "sha256": "0895be1c475f6fbab39396d7ece585e5491924a0cbb119407be6147065eb340f"
+      },
+      ".nojekyll": {
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "summary": {
+      "image_cases": 60,
+      "image_recovered": 57,
+      "rotation_cases": 9,
+      "rotation_recovered": 9,
+      "rotation_baseline_recovered": 0,
+      "vector_cases": 5,
+      "vector_expectations_met": 5,
+      "minimum_embedding_psnr_db": 41.34790882348432,
+      "mean_embedding_psnr_db": 41.648451844907136,
+      "source_expectations_met": 8,
+      "source_cases": 8,
+      "control_false_positives": 0,
+      "control_cases": 6,
+      "tamper_mask_iou": 1.0,
+      "audio_cases": 12,
+      "audio_expectations_met": 12,
+      "bundle_cases": 8,
+      "bundle_expectations_met": 8,
+      "pdf_cases": 12,
+      "pdf_expectations_met": 12,
+      "inspect_cases": 7,
+      "inspect_verified": 7,
+      "jsonld_receipts_preserved": 7
+    }
+  },
+  "pdf_reader_record": "v0.7.0-pdf-reader-checks.json",
+  "verified_source_sha256": {
+    "aegismark/__init__.py": "9b1ca64f32712c4e76242e2d4ca047ed3486882a24d23c875cbf077372a9e1ca",
+    "aegismark/__main__.py": "b622ceb3dc09a9d0107e8c7ac30f29091320faaafddfa83409ba4d920d5c905f",
+    "aegismark/audio/__init__.py": "049f712c6810cf3fc41cb3eeaf5bef18353d6fb4c598a20df736d55c60b991e6",
+    "aegismark/audio/wav_watermark.py": "59b1f89734c6658d92f970c76260ed5410420ad387234c325eddceda50cb63d8",
+    "aegismark/benchmark/__init__.py": "1ed2b595db4e0ba06ebf0ffe8ffa3b969dbf2f346676fea88dc2e6fc195f6c99",
+    "aegismark/benchmark/attacks.py": "c03f7c90664009923d19103ce23cf40d321c267d719ff2745232aceafb5091eb",
+    "aegismark/benchmark/documents.py": "637e35a4e5dc75dbb134c6200ee202f0f399de8f0b282edf021b00175efc313e",
+    "aegismark/benchmark/metrics.py": "c2cc2aa8af8f1640688a4945b460142534f044c74706b8f40db7dcc71bdc4da8",
+    "aegismark/benchmark/multimodal.py": "7634e0f96165c7ed1aebda5fafc9fb580f1fe87049620e3cf35e69d70c96b161",
+    "aegismark/benchmark/runner.py": "a08c1c4ce563dd6d474596ce6784d352965991bebaf3c3ddc737d8e1203d29aa",
+    "aegismark/benchmark/samples.py": "a06808ddef7b3aedff609c24c7629e9498870ed3a621ef6c9077923e54c7b060",
+    "aegismark/bundle/__init__.py": "76c13457c053b82440c3206d55e21f371246e183ed9c9cc85d5fa4438330d1b8",
+    "aegismark/bundle/manifest.py": "6f4c9e4d7fb0a4e3a84e0a2b8c81fe2ac13fd2428145d8a43424c25868d11c95",
+    "aegismark/cli.py": "ef48d0e413a1fdafcf8ebf102990db4a951f79f8c4d7214c40459a54735e2a69",
+    "aegismark/code/__init__.py": "037bca9055b361c0cf1cb6b44bae58d3744322b3299a0af9587643d64437ab7e",
+    "aegismark/code/ast_watermark.py": "b0b5e9f80ee0b450944c6fc4f481e02329e844f0485dbd31d8154c3108f33bb5",
+    "aegismark/code/common.py": "7dc34e60bd41c8f8f90b9bd2d3f70bcf3a76d66c40322a180346d5f90913869b",
+    "aegismark/code/repo_scanner.py": "2761a4a216e147541e1eea8d752d79aed7d809e63adf5db5052a2c9ae50ca418",
+    "aegismark/code/text_watermark.py": "2ef762fc5883aaa11a1292b3d0cc9ac9d55568270fe14e211730e1902c8e986f",
+    "aegismark/crypto/__init__.py": "872df350baadb16e840d2db5aa39e1887d6ac2204bbd4a727f72e8ebd56cca0f",
+    "aegismark/crypto/asymmetric.py": "ce0f3cd8d9425fcf2939acf632eb08af8c718f590ca9a49a9da39a6ed842a440",
+    "aegismark/crypto/payload.py": "2723367409c3b4265dd1bb56b0e9ad30b0c4dc0c387e3a161609e7337a5b4c39",
+    "aegismark/crypto/statements.py": "a780aedaba77ed85cd773ba228446a80f615fc0f4642de0125976e7ededc982f",
+    "aegismark/crypto/statistics.py": "8bc0a28d18bbce94d9877c5008d3945c91eae6731613eb107d5a56c6aef33ece",
+    "aegismark/ecc/__init__.py": "91b821d0f45247b1665ab358d4add5f7a1f35f0dd49e34ebbbac7f62cf6cf32e",
+    "aegismark/ecc/codec.py": "3224b17edeb2893a5b97ff294dec9b90b71ab5e21434bac8625b47374d9e4634",
+    "aegismark/errors.py": "f9bcb00b8bb02ef408d85f22368d74d92fe8440352e244190c55d1aef1a91647",
+    "aegismark/image/__init__.py": "1a561674d285782238cb4edf80c47e3b75849f607fe9bdab9036047782518545",
+    "aegismark/image/batch_media.py": "d611ef99d87af14824196f6c8a0392c0072bef99ec13fa233e10649ba83ad3fe",
+    "aegismark/image/blind_watermark.py": "2a5a78e893e52358cfbe8d029059dbcca0bc8c569a8a528d9598c48fc4ba37b8",
+    "aegismark/image/tamper_guard.py": "509b7c9104a9eca2d2f2ccae4b83ddeef86e30c43c858378ccc8a5e0e4ff1228",
+    "aegismark/inspect.py": "1abd673ece33251649d74ae455a123e9f1bfd4037313290d66b819d0f745793e",
+    "aegismark/io_utils.py": "c0fa44c1830f8a1888599304100d3856603e7a4d88f2cea605f9b872d557ab4a",
+    "aegismark/pdf/__init__.py": "0b4da558606f1f8a1e4e41a3d2996f9d8bf01b724fd7151d41d35fc5997cf470",
+    "aegismark/pdf/pdf_watermark.py": "a43c60d77bb8aab9bf31464fc733f7a228388f7c09a76aa40d1795fe3afaf913",
+    "aegismark/report/__init__.py": "e1f0e7d98841a71ca72c8eb6adc8c2418384e7754714c93b171c34ec1bf2096b",
+    "aegismark/report/html_dashboard.py": "5af2fc4e54f86965f045956b6adcd864655aba65c72a20d5d14172d6f3939b1b",
+    "aegismark/sbom/__init__.py": "531416fb59465e3802b39a54a1f20f9e3fec3b8cd032802ac4c5b85f4a337404",
+    "aegismark/sbom/attestation.py": "e1d039a828eded60701d537e06118f1a5b8ac6c89942abf60ce9e1c16d245acb",
+    "aegismark/vector/__init__.py": "fee7636167df6c313629af2c84031a02b643f7f994a8b9ce8e4931e4304fdb90",
+    "aegismark/vector/svg_watermark.py": "cefcbdc1c1af1781491a42842f8cdc934458ed4a637f13fbd894a2adb66af84d",
+    "aegismark/web/__init__.py": "6682c965b5b19e810ea6e597625f5935700d1d0fafbda92a4d45674f9fd5e3e5",
+    "aegismark/web/studio.html": "14ecd1e4997b18894cc0833221e394cb1d9a7fc8a1b3592cb3ec4ab5f5ab308e",
+    "aegismark/web/studio.py": "67686d497a1dc6d83e574860ee8c82744c82f7801dc987738afc3b5a2816a4b1",
+    "pyproject.toml": "92f4585d7957e4ea0335c87607b37699f50ba46ef464f7ec7f46d1caf084c026",
+    "scripts/__init__.py": "0a61cc71051365b13f3a48d2ecce9beb46284d5eda990cb1b3a5fdec85283bdc",
+    "scripts/build_pages_site.py": "5e2a241af40e8915c77699fbffe224ab723aa164e61e77c27876b5128e9bbc78",
+    "scripts/check_studio_ui.cjs": "0f9e39c92e5d277909ae29a90c204edf3db1040f136b9c3417c7cb3900f9c4c0",
+    "scripts/seed_github_issues.py": "f2705fc65d50d97be6ea932748cf94c4c49754fbb4b4100a6317746baa194273",
+    "scripts/smoke_wheel.py": "c2255975b2209455ec75dd75db0d973446123c2b252b689e81e8743b6ea499d7",
+    "tests/conftest.py": "41d3b0cdf12431b0fad9b193070f927fa9ea5f1b1ee94e0e41035d5f22375385",
+    "tests/test_asymmetric_receipts.py": "ea2d23f1a6c822c13883c7c93a7bad27c2d586e07f986bed692f1ea94027b4e1",
+    "tests/test_audio_watermark.py": "0116d3d3fd1b793af0f595ce45d2a5b27c7cd9d4e03a0522f90eca24da583062",
+    "tests/test_cli.py": "3f09b1ed8548aa854260a1f1072305fbf37da0b827227e08c255cd3593166f14",
+    "tests/test_code_text.py": "fd937442d0cf5e087d328855d66f3a21f5152761f50eb3a1ffa6bab57211828f",
+    "tests/test_crypto_ecc.py": "a374296e2edadbe6c965ee0f4ae89d9fdd918daa366fe440cddbf35b744d70e6",
+    "tests/test_docs_utf8.py": "200c1e758281f58f2258807e3f26e4c990cf3d54b84963e3a40aea9f9aea2c48",
+    "tests/test_ecosystem_configs.py": "7382b03a8c11a15d23caa1ababc68ce327825cbd61a7835103fd22092caaea94",
+    "tests/test_html_dashboard.py": "4f59bb90420e36c486902900ddfecd9ed710607282bd949f7e5cf65603bf97e7",
+    "tests/test_image.py": "e52a8368bf779968620541fdb6989e2478f370120ccfd6a88e4c285d94ef501a",
+    "tests/test_metrics_benchmark.py": "d4c16fb418899533063796b58d0e113cd63ede9c66eb2dd16b3be97b7e0ece8a",
+    "tests/test_multimodal_bundle.py": "764f662210c9d90bd74da586d85c24c0a774d587b722dd8a419b233c33e1e1ff",
+    "tests/test_pages_site.py": "e4db97c2628edd454d9a674590df758c9c8366d172911942d75cfdb7cf271db8",
+    "tests/test_pdf_inspect_cli.py": "4db6483826f4f935fa7c7ad22cfeb104f78e505caf3c84d99e71aec875e36efd",
+    "tests/test_pdf_watermark.py": "922963eeb532b165b34f42e63811ce9bf78b94ef48512324b83164ada746cede",
+    "tests/test_repo_scanner.py": "520cf51d2af3e167bde5234b20b8b454cbd72261b4a192326d879a50682d613d",
+    "tests/test_rotation_and_batch_media.py": "34e96369d4f6bea89fa4615222145541d0e219eb2e45a308b1cad90ab15102e0",
+    "tests/test_sbom_attestation.py": "f35eb75faa89de82af71f83f79a14baf0b5fb87da98ab0ef11d52121657717f3",
+    "tests/test_svg_watermark.py": "6f07999b78df0793c5d0315fd8215d298d075dd381934dc9e28ff01db7b2d28a",
+    "tests/test_tamper.py": "9207e0b49474c3e3173ab4813da73e1c6815bc8abf26ca8412c3f90ae4444a66",
+    "tests/test_universal_inspect.py": "afc995ad69221558b5b87c628f1afeb8904565ffc32d9f8d6ae3c531e8a771fc",
+    "tests/test_web_studio.py": "d48e4936024f68d3ac568f5cc56c09f3a6a353b12bd7b16a7503c532230446d5"
+  }
+}

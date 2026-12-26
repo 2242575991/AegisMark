@@ -48,7 +48,7 @@ def _secret(args: argparse.Namespace) -> Secret:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="aegismark",
-        description="Authenticated image, SVG, audio, source and bundle provenance",
+        description="Authenticated image, SVG, WAV, PDF, source, SBOM and bundles",
     )
     parser.add_argument(
         "--version", action="version", version=f"AegisMark {__version__}"
@@ -56,6 +56,7 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     _add_provenance_commands(commands)
     _add_multimodal_commands(commands)
+    _add_document_commands(commands)
     names = [
         "image-embed",
         "image-extract",
@@ -193,6 +194,8 @@ def _parser() -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     command = args.command
+    if command in {"pdf", "inspect"}:
+        return _run_document(args)
     if command in {"audio", "bundle"}:
         return _run_multimodal(args)
     if command in {"svg", "sbom"}:
@@ -429,7 +432,16 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         data, status = _run(args)
-        print(json.dumps(data, ensure_ascii=True, allow_nan=False))
+        if args.command == "inspect" and not args.json and not args.c2pa_jsonld:
+            from aegismark.inspect import format_summary
+
+            print(format_summary(data), end="")
+        else:
+            if args.command == "inspect" and args.c2pa_jsonld:
+                from aegismark.inspect import to_c2pa_jsonld
+
+                data = to_c2pa_jsonld(data)
+            print(json.dumps(data, ensure_ascii=True, allow_nan=False))
         return status
     except (AegisMarkError, OSError, ValueError, SyntaxError) as exc:
         print(
@@ -439,6 +451,103 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+
+
+def _add_document_commands(commands: Any) -> None:
+    inspector = commands.add_parser(
+        "inspect", help="auto-detect and inspect seven artifact formats"
+    )
+    inspector.add_argument("path", type=Path)
+    keys = inspector.add_mutually_exclusive_group()
+    keys.add_argument("--secret")
+    keys.add_argument("--secret-file", type=Path)
+    inspector.add_argument("--public-key", type=Path)
+    inspector.add_argument(
+        "--input-dir", type=Path, help="root for SBOM or bundle inventory verification"
+    )
+    inspector.add_argument(
+        "--receipt", type=Path, help="optional audio or Ed25519 artifact receipt"
+    )
+    inspector.add_argument("--strength", type=float, default=28)
+    inspector.add_argument("--audio-strength", type=float, default=0.18)
+    output = inspector.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true")
+    output.add_argument("--c2pa-jsonld", action="store_true")
+    pdf = commands.add_parser("pdf", help="append-only PDF provenance")
+    operations = pdf.add_subparsers(dest="operation", required=True)
+    for operation in ("embed", "extract", "verify"):
+        sub = operations.add_parser(operation)
+        sub.add_argument("--input", type=Path, required=True)
+        keys = sub.add_mutually_exclusive_group()
+        keys.add_argument("--secret")
+        keys.add_argument("--secret-file", type=Path)
+        if operation == "embed":
+            keys.add_argument("--signing-key", type=Path)
+            sub.add_argument("--output", type=Path, required=True)
+            sub.add_argument("--owner", required=True)
+            sub.add_argument("--asset-id")
+            sub.add_argument("--timestamp", type=int)
+        else:
+            sub.add_argument("--public-key", type=Path)
+
+
+def _run_document(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
+    public_path = getattr(args, "public_key", None)
+    public = public_path.read_bytes() if public_path else None
+    if args.command == "inspect":
+        from aegismark.inspect import inspect_artifact
+
+        receipt = None
+        if args.receipt:
+            if args.receipt.stat().st_size > 65536:
+                raise ValueError("audio receipt exceeds 64 KiB")
+            receipt = json.loads(args.receipt.read_text(encoding="utf-8"))
+            if not isinstance(receipt, dict):
+                raise ValueError("audio receipt must be a JSON object")
+        result = inspect_artifact(
+            args.path,
+            _optional_secret(args),
+            public_key=public,
+            input_dir=args.input_dir,
+            receipt=receipt,
+            strength=args.strength,
+            audio_strength=args.audio_strength,
+        )
+        return result, 0 if result["verification_passed"] else 1
+    from aegismark.pdf import embed_pdf, extract_pdf, verify_pdf
+
+    if args.operation == "embed":
+        protected = {args.input.resolve()}
+        for key_path in (args.secret_file, args.signing_key):
+            if key_path:
+                protected.add(key_path.resolve())
+        if args.output.resolve() in protected:
+            raise ValueError("PDF output must differ from input and key files")
+        secret = None if args.signing_key else _secret(args)
+        marked = embed_pdf(
+            args.input,
+            secret,
+            args.owner,
+            args.asset_id,
+            args.timestamp,
+            signing_key=args.signing_key.read_bytes() if args.signing_key else None,
+        )
+        evidence = extract_pdf(marked, secret)
+        atomic_write(args.output, marked)
+        return {
+            "output": str(args.output),
+            "algorithm": evidence.get("algorithm"),
+            "body_preserved": True,
+            "receipt": evidence["receipt"],
+        }, 0
+    secret = _optional_secret(args)
+    result = (verify_pdf if args.operation == "verify" else extract_pdf)(
+        args.input, secret, public_key=public
+    )
+    passed = result["verification_passed"]
+    if args.operation == "extract" and secret is None and public is None:
+        passed = result["receipt"] is not None
+    return result, 0 if passed else 1
 
 
 def _add_provenance_commands(commands: Any) -> None:

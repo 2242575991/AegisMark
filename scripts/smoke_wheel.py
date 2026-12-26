@@ -1,0 +1,167 @@
+"""Smoke the built wheel with `python -I scripts/smoke_wheel.py DIST.whl`.
+
+The wheel is first on sys.path; every AegisMark module must originate there.
+Existing environment dependencies are reused, without installing an editable
+checkout. Disposable artifacts remain beside the wheel and are always removed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import sys
+import wave
+from importlib.metadata import version
+from importlib.resources import files
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any
+
+
+def smoke_wheel(wheel: Path) -> dict[str, Any]:
+    if not sys.flags.isolated:
+        raise ValueError("run this smoke test with Python -I")
+    wheel = wheel.resolve(strict=True)
+    if wheel.suffix != ".whl":
+        raise ValueError("provide a built wheel")
+    sys.path.insert(0, str(wheel))
+
+    import numpy as np
+
+    import aegismark
+    from aegismark.audio import embed_audio
+    from aegismark.audio.wav_watermark import MIN_SAMPLES
+    from aegismark.bundle import create_bundle
+    from aegismark.cli import main as cli_main
+    from aegismark.code import embed_code, embed_text
+    from aegismark.crypto.asymmetric import generate_ed25519_keypair
+    from aegismark.image import BlindWatermarker
+    from aegismark.inspect import inspect_artifact, to_c2pa_jsonld
+    from aegismark.pdf import embed_pdf, make_minimal_pdf, verify_pdf
+    from aegismark.sbom import attest_sbom, generate_sbom
+    from aegismark.vector import embed_svg
+
+    assert aegismark.__version__ == version("aegismark") == "0.7.0"
+    assert 'data-tab="pdf"' in files("aegismark.web").joinpath("studio.html").read_text(
+        encoding="utf-8"
+    )
+    assert files("aegismark").joinpath("py.typed").is_file()
+    key = "public-wheel-smoke-fixture"
+    owner, epoch = "Wheel smoke publisher", 1_700_000_000
+    private, public, _ = generate_ed25519_keypair()
+    original = make_minimal_pdf()
+    for algorithm in ("HMAC-SHA256", "Ed25519"):
+        signing = (
+            {"secret": key} if algorithm == "HMAC-SHA256" else {"signing_key": private}
+        )
+        verification = (
+            {"secret": key} if algorithm == "HMAC-SHA256" else {"public_key": public}
+        )
+        marked = embed_pdf(original, owner=owner, timestamp=epoch, **signing)
+        assert verify_pdf(marked, **verification)["verification_passed"]
+        assert not verify_pdf(marked + b"\n", **verification)["verification_passed"]
+        assert not verify_pdf(original, **verification)["verification_passed"]
+    modalities = set()
+    with TemporaryDirectory(prefix=".wheel-smoke-", dir=wheel.parent) as temporary:
+        root = Path(temporary)
+        (root / "document.bin").write_bytes(
+            embed_pdf(original, key, owner, timestamp=epoch)
+        )
+        (root / "source.bin").write_text(
+            embed_code("VALUE = ['fixture']\n", key, owner, timestamp=epoch),
+            encoding="utf-8",
+        )
+        (root / "text.bin").write_text(
+            embed_text("original procedural words " * 40, key, owner, timestamp=epoch),
+            encoding="utf-8",
+        )
+        (root / "vector.bin").write_text(
+            embed_svg(
+                '<svg><rect width="10" height="10"/></svg>', key, owner, timestamp=epoch
+            ),
+            encoding="utf-8",
+        )
+        from aegismark.benchmark.samples import make_samples
+
+        image = BlindWatermarker(key).embed(
+            make_samples()["harbor"], owner, timestamp=epoch
+        )
+        image.save(root / "image.bin", format="PNG")
+        pcm = np.random.default_rng(2027).normal(0, 2400, MIN_SAMPLES + 1024)
+        buffer = io.BytesIO()
+        with wave.open(buffer, "wb") as wav:
+            wav.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+            wav.writeframes(np.rint(pcm).astype("<i2").tobytes())
+        audio = embed_audio(buffer.getvalue(), key, owner, timestamp=epoch)
+        (root / "audio.bin").write_bytes(audio.wav_bytes)
+        (root / "audio.bin.aegismark.json").write_text(
+            json.dumps(audio.receipt), encoding="utf-8"
+        )
+        inventory = root / "inventory"
+        inventory.mkdir()
+        (inventory / "original.txt").write_text("fixture", encoding="utf-8")
+        sbom = attest_sbom(
+            generate_sbom(inventory, timestamp=epoch),
+            inventory,
+            owner,
+            secret=key,
+            timestamp=epoch,
+        )
+        (root / "sbom.bin").write_text(json.dumps(sbom), encoding="utf-8")
+        manifest = root / "bundle.bin"
+        create_bundle(root, owner, secret=key, timestamp=epoch, output=manifest)
+        for name in (
+            "document",
+            "source",
+            "text",
+            "vector",
+            "image",
+            "audio",
+            "sbom",
+            "bundle",
+        ):
+            report = inspect_artifact(root / (name + ".bin"), key)
+            assert report["verification_passed"], report
+            linked = to_c2pa_jsonld(report)
+            assert linked["assertions"][0]["receipt"] == report["receipt"]
+            assert linked["assertions"][0]["verification"]["verification_passed"]
+            modalities.add(report["modality"])
+        assert (
+            cli_main(["inspect", str(root / "document.bin"), "--secret", key, "--json"])
+            == 0
+        )
+        (inventory / "original.txt").write_text("changed", encoding="utf-8")
+        assert not inspect_artifact(manifest, key)["verification_passed"]
+    assert modalities == {"image", "svg", "audio", "pdf", "source", "sbom", "bundle"}
+    origins = {
+        name: module.__file__
+        for name, module in sys.modules.items()
+        if name == "aegismark" or name.startswith("aegismark.")
+    }
+    assert all(
+        origin is not None and str(wheel) in origin for origin in origins.values()
+    ), origins
+    return {
+        "version": aegismark.__version__,
+        "wheel": wheel.name,
+        "isolated": True,
+        "all_aegismark_modules_from_wheel": True,
+        "module_count": len(origins),
+        "modalities": sorted(modalities),
+        "pdf_algorithms": ["HMAC-SHA256", "Ed25519"],
+        "jsonld_receipts_preserved": True,
+        "packaged_studio_pdf_tab": True,
+        "tamper_rejected": True,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("wheel", type=Path)
+    args = parser.parse_args()
+    print(json.dumps(smoke_wheel(args.wheel), sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

@@ -17,7 +17,7 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 > - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
 > - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验六类模态实时水印与篡改定位
 
-**给图像、SVG 矢量图、WAV 音频、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，并为无损图像提供块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.6.0，适合研究、教学和受控部署验证。
+**给图像、SVG 矢量图、WAV 音频、PDF 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供七模态通用取证与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.7.0，适合研究、教学和受控部署验证。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
@@ -39,7 +39,34 @@ Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开�
 | SVG | RDF/JSON 元数据 + 可选六位小数坐标微编码 | 至少 168 个坐标才支持独立结构通道；坐标优化会丢失证据 |
 | WAV 音频 | 16 位 PCM、中频 FFT 扩频 QIM、既有纠错、完整 HMAC-SHA256 或 Ed25519 | 盲溯源可容忍轻微噪声与幅度变化；签名 PCM 回执校验精确内容 |
 | 统一清单 | 混合资产 SHA-256 清单，以 Ed25519/HMAC 签名 | 在已签名排除策略下报告修改、删除、新增；包含 PDF 原始字节 |
+| PDF | 追加注释与关联交叉引用修订，不改写原始字节 | HMAC-SHA256/Ed25519 绑定原文档、发布者、资产与时间；无新增 PDF 依赖 |
+| 通用取证 | 七模态按内容识别，输出人类摘要、JSON 与 C2PA 风格 JSON-LD | 保留原始回执、身份与摘要声明、密钥信任及验证范围 |
 | 基准 | 20 种图像变换 × 3 幅原创程序生成图；代码/文本变换、负对照、定位实验 | JSON、CSV、Markdown 和实际样例一起生成，保留失败项 |
+
+## PDF 结构溯源与通用取证（v0.7.0）
+
+```bash
+aegismark pdf embed --input original.pdf --output marked.pdf --secret-file key.txt --owner "Publisher"
+aegismark pdf extract --input marked.pdf
+aegismark pdf verify --input marked.pdf --secret-file key.txt
+aegismark pdf embed --input original.pdf --output signed.pdf --signing-key private.pem --owner "Publisher"
+aegismark pdf verify --input signed.pdf --public-key public.pem
+aegismark inspect marked.pdf --secret-file key.txt
+aegismark inspect marked.pdf --secret-file key.txt --json
+aegismark inspect marked.pdf --secret-file key.txt --c2pa-jsonld
+```
+
+PDF 通道仅追加注释与带 `/Prev` 的交叉引用修订，完整保留原始字节，不引入 PDF
+依赖。HMAC-SHA256 或 Ed25519 绑定原文档 SHA-256、发布者、资产、长度和时间戳；
+修改任意正文或溯源修订字节、移除溯源都会使精确验证失败。原 PDF 的认证策略可能
+禁止追加修订；这不是 PDF 数字签章或可信时间戳。
+
+`inspect` 按字节与结构识别 PNG/JPEG、SVG、WAV、PDF、源码/文本、CycloneDX/SPDX
+与跨模态清单，不依赖扩展名。输出明确标注验证范围：身份水印不能证明正文完整。
+`--input-dir` 指定 SBOM 清单文件根目录或自定义 bundle 根目录，`--receipt` 接收已有
+Ed25519 文件回执或精确 PCM 音频回执。JSON-LD 映射身份、时间、摘要和签名，保留
+原始回执与信任状态；它是 C2PA 风格的 AegisMark 断言，不是 C2PA/JUMBF 清单。
+协议与限制见 [PDF_INSPECT.md](docs/PDF_INSPECT.md)。
 
 ## 音频与统一溯源清单（v0.6.0）
 

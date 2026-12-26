@@ -102,7 +102,7 @@ def test_action_runs_cli_with_safe_argument_passing(
 
 def test_citation_release_and_authors() -> None:
     citation = yaml.safe_load((ROOT / "CITATION.cff").read_text(encoding="utf-8"))
-    assert citation["version"] == __version__ == "0.6.0"
+    assert citation["version"] == __version__ == "0.7.0"
     assert citation["repository-code"] == "https://github.com/2242575991/AegisMark"
     assert citation["url"] == "https://2242575991.github.io/AegisMark/"
     assert citation["authors"][0]["family-names"] == "Liang"

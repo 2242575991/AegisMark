@@ -214,3 +214,40 @@ def test_portal_missing_audio_bundle_evidence_has_no_invented_results() -> None:
     assert "Measured audio expectations n/a" in page
     assert "expectations n/a" in page
     assert "12/12" not in page
+
+
+@pytest.mark.parametrize("pdf_ok,inspect_ok", [(12, 7), (11, 6), (0, 0)])
+def test_portal_pdf_inspector_commands_and_actual_metrics(
+    pdf_ok: int, inspect_ok: int
+) -> None:
+    record = extract_audit_record(_synthetic_dashboard_html())
+    record["summary"].update(
+        pdf_cases=12,
+        pdf_expectations_met=pdf_ok,
+        inspect_cases=7,
+        inspect_verified=inspect_ok,
+    )
+    page = render_portal_index(record)
+    for value in (
+        "PDF Provenance",
+        "Universal Inspector",
+        "pdf embed",
+        "pdf verify",
+        "aegismark inspect",
+        "--c2pa-jsonld",
+        "not a C2PA manifest",
+        f"{pdf_ok}/12",
+        f"{inspect_ok}/7",
+    ):
+        assert value in page
+    assert "pdf-inspector-features" in StaticResourceParser(page).ids
+
+
+@pytest.mark.parametrize("summary", [{}, {"pdf_cases": 12}, {"inspect_cases": 7}])
+def test_portal_partial_document_evidence_remains_unmeasured(summary: dict) -> None:
+    record = extract_audit_record(_synthetic_dashboard_html())
+    record["summary"].update(summary)
+    page = render_portal_index(record)
+    assert "Measured PDF expectations n/a" in page
+    assert "verified n/a" in page
+    assert "12/12" not in page and "7/7" not in page

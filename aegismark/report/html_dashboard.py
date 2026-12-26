@@ -668,6 +668,19 @@ def render_dashboard(report: dict[str, Any], fixtures: str | Path) -> str:
         f"<td>{_escape(row['total_files'])}</td></tr>"
         for row in report.get("bundle_results", [])
     )
+    pdf_evidence = "".join(
+        f"<tr><td>{_escape(row['algorithm'])}</td><td>{_escape(row['change'])}</td>"
+        f"<td>{_escape(row['verification_passed'])}</td>"
+        f"<td>{_escape(row['expected_verification'])}</td></tr>"
+        for row in report.get("pdf_results", [])
+    )
+    inspect_evidence = "".join(
+        f"<tr><td>{_escape(row['modality'])}</td><td>{_escape(row['format'])}</td>"
+        f"<td>{_escape(row['verification_scope'])}</td>"
+        f"<td>{_escape(row['verification_passed'])}</td>"
+        f"<td>{_escape(row['jsonld_receipt_preserved'])}</td></tr>"
+        for row in report.get("inspect_results", [])
+    )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -791,6 +804,26 @@ declared by the signed inventory policy. No claim of legal ownership is made.</p
 <th>Inventory change</th>
 <th>Verification passed</th><th>Expected</th><th>Assets</th></tr></thead>
 <tbody>{bundle_evidence}</tbody></table></div></section>
+<section class="panel" id="pdf-provenance"><h2>08 · PDF structural provenance</h2>
+<p class="muted">Append-only PDF comments with linked cross-reference revisions.
+The signed SHA-256 binds every original byte, owner, asset and timestamp; strict
+revision encoding also rejects modified trailers. No external PDF dependency.
+Measured expectations {summary.get("pdf_expectations_met", "n/a")}/\
+{summary.get("pdf_cases", "n/a")}.
+Missing and completely stripped provenance both fail verification.</p>
+<div class="table-wrap"><table><thead><tr><th>Authentication</th><th>Change</th>
+<th>Verification passed</th><th>Expected</th></tr></thead>
+<tbody>{pdf_evidence}</tbody></table></div></section>
+<section class="panel" id="universal-inspector">
+<h2>09 · Universal forensic inspector</h2>
+<p class="muted">Seven content-detected modalities, independent of file extensions.
+Each row states its verification scope. C2PA-inspired JSON-LD preserves receipts
+and trust states; this export is not a C2PA manifest.
+Measured verified {summary.get("inspect_verified", "n/a")}/\
+{summary.get("inspect_cases", "n/a")}.</p>
+<div class="table-wrap"><table><thead><tr><th>Modality</th><th>Format</th>
+<th>Scope</th><th>Verified</th><th>JSON-LD receipt preserved</th></tr></thead>
+<tbody>{inspect_evidence}</tbody></table></div></section>
 <section class="panel"><div class="row-heading"><h2>Reproduction
 record</h2><button id="download-json" type="button">Download run
 JSON</button></div>
