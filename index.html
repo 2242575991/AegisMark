@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AegisMark（神盾印）v0.7.0 · Multimodal Provenance Portal</title>
+<style>
+:root{color-scheme:light;--ink:#132836;--muted:#4f6573;--bg:#f3f6f5;
+--card:#ffffff;--line:#d5e0df;--brand:#0f6b58;--brand-dark:#0d2533;
+--accent:#9ce1c6;--chip:#e7f4f0;--code-bg:#102330;--code-ink:#e9f5f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.65 system-ui,-apple-system,"Segoe UI","PingFang SC",sans-serif}
+body[data-mode="zh"] [data-lang="en"]{display:none}
+body[data-mode="en"] [data-lang="zh"]{display:none}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+.hero{background:linear-gradient(135deg,#0d2533 0%,#153b4d 62%,#11594a 100%);
+color:#f5fbf9;padding:38px max(22px,calc((100vw - 1200px)/2)) 44px}
+.topbar{display:flex;justify-content:space-between;align-items:center;
+gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:12px;
+color:var(--accent);font-weight:600}
+.lang-switch{display:inline-flex;background:#0a1d28;border:1px solid #2b5466;
+border-radius:999px;padding:3px;gap:3px}
+.lang-switch button{border:0;background:transparent;color:#cbe0dd;
+padding:5px 13px;border-radius:999px;font-size:13px;cursor:pointer}
+.lang-switch button[aria-pressed="true"]{background:var(--accent);
+color:#0b232f;font-weight:700}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.15;margin:8px 0 12px}
+.lead{color:#d5e7e4;max-width:900px;font-size:16px;margin:6px 0}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;
+border-radius:999px;font-size:12.5px;font-weight:600;
+background:#173d4e;border:1px solid #2f6578;color:#e7faf4}
+.pill strong{color:var(--accent)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;
+border-radius:10px;font-weight:600;font-size:14px;text-decoration:none;
+border:1px solid transparent}
+.btn:hover{text-decoration:none;opacity:.95}
+.btn-primary{background:var(--accent);color:#0b232f}
+.btn-outline{background:#123243;border-color:#3a6f82;color:#f1fbf8}
+main{max-width:1240px;margin:0 auto;padding:28px 22px 56px}
+section{margin:0 0 28px}
+.panel{background:var(--card);border:1px solid var(--line);
+border-radius:16px;padding:24px;box-shadow:0 3px 14px #102a380d}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;
+gap:14px;flex-wrap:wrap;margin-bottom:14px}
+h2{font-size:22px;margin:0}
+h3{font-size:16.5px;margin:0 0 8px}
+.muted{color:var(--muted);margin:4px 0}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));
+gap:14px;margin-top:14px}
+.kpi{background:#f8fbfa;border:1px solid var(--line);border-radius:12px;
+padding:15px}
+.kpi .value{font-size:24px;font-weight:800;color:var(--brand);
+display:block;margin:4px 0}
+.kpi .label{font-size:12.5px;color:var(--muted)}
+.arch-wrap{overflow-x:auto;margin:14px 0 6px;padding:6px 0}
+.feature-grid{display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.feature{border:1px solid var(--line);border-radius:12px;padding:16px;
+background:#fbfdfd}
+.tag{display:inline-block;background:var(--chip);color:var(--brand);
+font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;
+margin-bottom:8px}
+pre{background:var(--code-bg);color:var(--code-ink);padding:16px;
+border-radius:12px;overflow-x:auto;font:13px/1.55 ui-monospace,Consolas,monospace;
+margin:10px 0 0}
+.code-box{position:relative}
+.copy-btn{border:1px solid #355f72;background:#183b4c;color:#e6f7f3;
+border-radius:8px;padding:5px 11px;font-size:12px;cursor:pointer}
+.frame-shell{border:1px solid var(--line);border-radius:14px;overflow:hidden;
+background:#fff;margin-top:14px}
+iframe{width:100%;height:860px;border:0;display:block}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:14px 0 4px}
+</style>
+</head>
+<body data-mode="bilingual">
+<header class="hero">
+  <div class="topbar">
+    <span class="eyebrow">
+      AegisMark（神盾印）v0.7.0 · Open-Source Security
+    </span>
+    <div class="lang-switch" role="group" aria-label="Language switch">
+      <button type="button" data-set-mode="bilingual" aria-pressed="true">双语</button>
+      <button type="button" data-set-mode="zh" aria-pressed="false">中文</button>
+      <button type="button" data-set-mode="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+  <h1>AegisMark（神盾印）</h1>
+  <p class="lead" data-lang="zh">
+    多模态数字水印与开源软件供应链溯源鉴权工具箱 —— 为图像、Python 源码与技术
+    Markdown 提供带密码学认证的盲溯源水印、无损块级篡改定位与 Ed25519 公开验签回执。
+  </p>
+  <p class="lead" data-lang="en">
+    Open-Source Multimodal Digital Watermarking &amp; Supply-Chain Provenance
+    Security Toolkit — authenticated blind provenance for images, Python and
+    Markdown, lossless image tamper localization, and Ed25519 release receipts.
+  </p>
+  <div class="badges">
+    <span class="pill">Release <strong>v0.7.0</strong></span>
+    <span class="pill">License <strong>Apache-2.0</strong></span>
+    <span class="pill">Python <strong>3.10 | 3.11 | 3.12</strong></span>
+    <span class="pill">Blind Image Matrix <strong>57/60</strong></span>
+    <span class="pill">Tamper IoU <strong>1.00</strong></span>
+    <span class="pill">Zero External CDN <strong>100% Offline-Ready</strong></span>
+  </div>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="#live-audit">
+      浏览内嵌交互式审计报告 / Interactive Visual Audit
+    </a>
+    <a class="btn btn-outline" href="visual_audit_dashboard.html">
+      全屏打开独立审计仪表盘 / Open Standalone Dashboard
+    </a>
+    <a class="btn btn-outline" href="https://github.com/2242575991/AegisMark">GitHub Repository</a>
+    <a class="btn btn-outline" href="https://github.com/2242575991/AegisMark/releases">
+      Signed Releases (Ed25519)
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="panel" id="metrics">
+    <div class="section-head">
+      <h2>
+        <span data-lang="zh">01 · 实测基准指标概览</span>
+        <span data-lang="en">01 · Live Measured Benchmark Summary</span>
+      </h2>
+      <span class="muted">AegisMark v0.7.0 · Strength 28 · Seed 2027</span>
+    </div>
+    <p class="muted" data-lang="zh">
+      全部指标直接提取自内嵌离线视觉审计报告的真实运行记录（3 幅 512×512 原创程序生成图
+      × 20 种攻击变换、源码/文档通道与负对照实验），保留全部失败项。
+    </p>
+    <p class="muted" data-lang="en">
+      Metrics below are parsed directly from the live-measured audit payload embedded
+      in <code>visual_audit_dashboard.html</code> across 60 image
+      transformations, source-channel checks, and negative controls.
+    </p>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <span class="label">图像盲提取恢复 / Image Recovery</span>
+        <span class="value" id="portal-recovery">57/60</span>
+        <span class="label">3 fixtures × 20 attacks</span>
+      </div>
+      <div class="kpi">
+        <span class="label">嵌入画质 / Embedding PSNR</span>
+        <span class="value">41.35–42.23 dB</span>
+        <span class="label">SSIM 0.9554–0.9928</span>
+      </div>
+      <div class="kpi">
+        <span class="label">恢复案例最大导频 p / Max Recovered Pilot p</span>
+        <span class="value">1.04e-11</span>
+        <span class="label">Bonferroni p &lt; 10⁻⁶ · Max BER 29.87%</span>
+      </div>
+      <div class="kpi">
+        <span class="label">篡改定位精度 / Splice Pixel IoU</span>
+        <span class="value">1.00</span>
+        <span class="label">0 false-positive pixels on clean image</span>
+      </div>
+      <div class="kpi">
+        <span class="label">代码与文档溯源 / Source Matrix</span>
+        <span class="value">8/8</span>
+        <span class="label">Negative controls: 0/6 FP</span>
+      </div>
+      <div class="kpi">
+        <span class="label">供应链公开验签 / Release Signing</span>
+        <span class="value">Ed25519</span>
+        <span class="label">Detached receipts &amp; SHA-256 manifests</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="architecture">
+    <div class="section-head">
+      <h2>
+        <span data-lang="zh">02 · 多模态密码学溯源架构</span>
+        <span data-lang="en">02 · Multimodal Cryptographic Architecture</span>
+      </h2>
+      <span class="muted">HKDF-SHA256 · Hamming(8,4) · DWT-DCT-QIM · Ed25519</span>
+    </div>
+    <div class="arch-wrap"><svg viewBox="0 0 960 220" width="100%" role="img"
+aria-label="AegisMark Multimodal Provenance Architecture">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f6b58"/>
+  </marker>
+</defs>
+<rect x="8" y="20" width="185" height="180" rx="12"
+  fill="#edf7f4" stroke="#0f6b58" stroke-width="1.5"/>
+<text x="100" y="54" text-anchor="middle" font-weight="700"
+  font-size="13" fill="#132836">1. Authenticated Payload</text>
+<text x="100" y="76" text-anchor="middle" font-size="11.5"
+  fill="#355261">21-Byte AM v1 Wire Frame</text>
+<text x="100" y="98" text-anchor="middle" font-size="11.5"
+  fill="#355261">HKDF-SHA256 Key Separation</text>
+<text x="100" y="120" text-anchor="middle" font-size="11.5"
+  fill="#355261">48-bit HMAC-SHA256 Tag</text>
+<text x="100" y="144" text-anchor="middle" font-size="11.5"
+  fill="#0f6b58" font-weight="600">96-bit Keyed Pilot Stream</text>
+<text x="100" y="168" text-anchor="middle" font-size="11"
+  fill="#4f6573">紧凑发布者/资产指纹</text>
+
+<rect x="225" y="42" width="175" height="136" rx="12"
+  fill="#f7faf9" stroke="#2c6f82" stroke-width="1.5"/>
+<text x="312" y="74" text-anchor="middle" font-weight="700"
+  font-size="13" fill="#132836">2. ECC &amp; Interleaver</text>
+<text x="312" y="98" text-anchor="middle" font-size="11.5"
+  fill="#355261">Extended Hamming(8,4)</text>
+<text x="312" y="120" text-anchor="middle" font-size="11.5"
+  fill="#355261">SEC-DED + Odd Repetition</text>
+<text x="312" y="142" text-anchor="middle" font-size="11.5"
+  fill="#355261">16-Row Rectangular Matrix</text>
+<text x="312" y="162" text-anchor="middle" font-size="11"
+  fill="#4f6573">软判决加权投票解码</text>
+
+<rect x="434" y="12" width="242" height="196" rx="12"
+  fill="#edf7f4" stroke="#0f6b58" stroke-width="1.5"/>
+<text x="555" y="38" text-anchor="middle" font-weight="700"
+  font-size="13" fill="#132836">3. Multimodal Carriers</text>
+<text x="555" y="64" text-anchor="middle" font-size="11.5"
+  fill="#0f6b58" font-weight="600">Image: Haar-LL + 8x8 DCT + QIM</text>
+<text x="555" y="84" text-anchor="middle" font-size="11"
+  fill="#355261">Crop &amp; Orthogonal/Small-Angle Search</text>
+<text x="555" y="110" text-anchor="middle" font-size="11.5"
+  fill="#0f6b58" font-weight="600">TamperGuard: Fragile Block Auth</text>
+<text x="555" y="136" text-anchor="middle" font-size="11.5"
+  fill="#0f6b58" font-weight="600">Python: Header + AST Quote Channel</text>
+<text x="555" y="160" text-anchor="middle" font-size="11.5"
+  fill="#0f6b58" font-weight="600">Markdown: Zero-Width ECC Frames</text>
+<text x="555" y="184" text-anchor="middle" font-size="11"
+  fill="#4f6573">图像 / 源码 / 文档多模态盲载体</text>
+
+<rect x="710" y="20" width="240" height="180" rx="12"
+  fill="#f7faf9" stroke="#2c6f82" stroke-width="1.5"/>
+<text x="830" y="52" text-anchor="middle" font-weight="700"
+  font-size="13" fill="#132836">4. Supply-Chain Audit</text>
+<text x="830" y="76" text-anchor="middle" font-size="11.5"
+  fill="#355261">Bonferroni Pilot p &lt; 1e-6</text>
+<text x="830" y="98" text-anchor="middle" font-size="11.5"
+  fill="#355261">Ed25519 Detached Receipts</text>
+<text x="830" y="120" text-anchor="middle" font-size="11.5"
+  fill="#355261">Repo &amp; Media Batch Manifests</text>
+<text x="830" y="142" text-anchor="middle" font-size="11.5"
+  fill="#355261">GitHub Action &amp; Offline HTML</text>
+<text x="830" y="168" text-anchor="middle" font-size="11"
+  fill="#0f6b58" font-weight="600">公开公钥验签与供应链取证</text>
+
+<line x1="193" y1="110" x2="221" y2="110"
+  stroke="#0f6b58" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="400" y1="110" x2="430" y2="110"
+  stroke="#0f6b58" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="676" y1="110" x2="706" y2="110"
+  stroke="#0f6b58" stroke-width="2" marker-end="url(#arrow)"/>
+</svg></div>
+    <div class="feature-grid">
+      <article class="feature">
+        <span class="tag">Image DWT-DCT-QIM</span>
+        <h3 data-lang="zh">盲图像水印与几何旋转恢复</h3>
+        <h3 data-lang="en">Blind Image Watermark &amp; Rotation Search</h3>
+        <p class="muted" data-lang="zh">
+          Y 亮度正交 Haar LL 子带 8×8 DCT 中频四系数 QIM 调制；支持裁剪对齐、正交
+          90°/180°/270°、水平翻转与 ±1°/±2°/±3°/±5° 小角度搜索，采用 Bonferroni 校正。
+        </p>
+        <p class="muted" data-lang="en">
+          Orthonormal Haar-LL 8×8 DCT mid-band QIM with crop registration and
+          optional orthogonal/flip/small-angle search under exact Bonferroni bounds.
+        </p>
+      </article>
+      <article class="feature">
+        <span class="tag">TamperGuard</span>
+        <h3 data-lang="zh">无损图像块级脆弱认证与热图</h3>
+        <h3 data-lang="en">Lossless Block Tamper Localization</h3>
+        <p class="muted" data-lang="zh">
+          独立分块特征与每图随机盐认证标签，平衡覆盖全部边缘像素，直接输出二值篡改掩膜、
+          边界框与红色叠加定位热图。
+        </p>
+        <p class="muted" data-lang="en">
+          Independent per-block authenticated coarse luminance features producing
+          pixel masks, bounding boxes, tampered ratios, and red localization overlays.
+        </p>
+      </article>
+      <article class="feature">
+        <span class="tag">Python &amp; Markdown</span>
+        <h3 data-lang="zh">AST 等价源码双通道与零宽文档帧</h3>
+        <h3 data-lang="en">AST-Verified Python &amp; Zero-Width Markdown</h3>
+        <p class="muted" data-lang="zh">
+          Python 同时嵌入 ECC 注释头与安全字符串引号通道，强制执行 AST
+          抽象语法树等价校验且永不执行用户代码；Markdown 跨词边界分散冗余零宽帧，
+          耐受 30% 截断。
+        </p>
+        <p class="muted" data-lang="en">
+          Dual-channel Python provenance with mandatory AST equivalence verification,
+          plus paragraph-redundant zero-width Unicode ECC frames for technical docs.
+        </p>
+      </article>
+      <article class="feature">
+        <span class="tag">Ed25519 Supply Chain</span>
+        <h3 data-lang="zh">自举签名发布与批量资产清单</h3>
+        <h3 data-lang="en">Self-Attested Releases &amp; Batch Manifests</h3>
+        <p class="muted" data-lang="zh">
+          支持单文件脱离式 Ed25519 溯源回执、代码仓库与媒体目录批量签名清单、复合 GitHub
+          Action，以及在 GitHub Release 中使用自身 CLI 对发布包进行自举签名校验。
+        </p>
+        <p class="muted" data-lang="en">
+          Detached Ed25519 receipts, signed repository/media manifests, reusable CI
+          Action, and self-bootstrapped Ed25519 release artifact verification.
+        </p>
+      </article>
+      <article class="feature"><span class="tag">SBOM &amp; SVG</span>
+        <h3 data-lang="zh">供应链 SBOM 与矢量水印</h3>
+        <h3 data-lang="en">SBOM Attestation &amp; SVG Provenance</h3>
+        <p class="muted" data-lang="zh">CycloneDX 1.5 / SPDX 2.3 文件清单认证；
+        SVG 元数据与可选坐标微编码，在元数据移除后恢复认证标识。</p>
+        <p class="muted" data-lang="en">CycloneDX 1.5 / SPDX 2.3 attested inventories;
+        SVG metadata and optional coordinate provenance after metadata stripping.
+        Structural identifiers alone do not establish artwork integrity.</p>
+      </article>
+      <article class="feature" id="audio-bundle-features">
+        <span class="tag">WAV Audio &amp; Unified Bundle · v0.7.0</span>
+        <h3 data-lang="zh">音频盲水印与跨模态签名清单</h3>
+        <h3 data-lang="en">Audio Watermarks &amp; Multimodal Bundles</h3>
+        <p class="muted" data-lang="zh">16 位 PCM WAV 中频 FFT 扩频 QIM，
+        认证溯源与精确 PCM 回执分别校验；统一清单绑定源码、图像、SVG、WAV、PDF
+        文件与 CycloneDX/SPDX SBOM。实测音频预期 12/12，清单预期
+        8/8。静态门户展示实测证据，交互处理请启动本机 Studio。</p>
+        <p class="muted" data-lang="en">Mid-band FFT spread QIM for 16-bit PCM WAV;
+        blind authenticated provenance and exact PCM receipts have separate scopes.
+        One signed inventory binds source, images, SVG, WAV, opaque PDF bytes and
+        CycloneDX/SPDX SBOM. Measured audio expectations 12/12; bundle
+        expectations 8/8. Run local Studio for interactive processing.</p>
+      </article>
+      <article class="feature" id="pdf-inspector-features">
+        <span class="tag">PDF &amp; Universal Inspector · v0.7.0</span>
+        <h3 data-lang="zh">PDF 结构溯源与通用取证</h3>
+        <h3 data-lang="en">PDF Provenance &amp; Universal Inspector</h3>
+        <p class="muted" data-lang="zh">PDF 追加签名修订保留原始字节，以 SHA-256
+        绑定完整文档。实测 PDF 预期 12/12，七模态检验
+        7/7。JSON-LD 保留原始回执与信任状态，
+        不属于 C2PA 清单。</p>
+        <p class="muted" data-lang="en">Append-only signed PDF revisions preserve
+        original bytes. Measured PDF expectations 12/12; inspector
+        verified 7/7. Content detection covers image, SVG,
+        WAV, PDF, source/text, SBOM and bundles. C2PA-inspired JSON-LD retains
+        receipts and verification scope; it is not a C2PA manifest.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel" id="quickstart">
+    <div class="section-head">
+      <h2>
+        <span data-lang="zh">03 · 快速上手与发布包验签</span>
+        <span data-lang="en">03 · Quick Start &amp; Release Receipt Verification</span>
+      </h2>
+      <button class="copy-btn" type="button" data-copy-target="cli-snippet">
+        Copy CLI / 复制命令
+      </button>
+    </div>
+    <div class="code-box">
+      <pre id="cli-snippet">pip install -e &#x27;.[dev]&#x27;
+aegismark image-embed --input in.png --output out.png --secret-file key.txt --owner &quot;SEU-CyberSec&quot;
+aegismark image-extract --input out.png --secret-file key.txt --allow-rotation
+aegismark keygen --private-key ed25519_priv.pem --public-key ed25519_pub.pem
+aegismark receipt-verify --input SHA256SUMS.txt --receipt RELEASE_PROVENANCE_RECEIPT.json --public-key ed25519_pub.pem
+aegismark audio embed --input input.wav --output marked.wav --secret-file key.txt --owner &quot;SEU-CyberSec&quot;
+aegismark audio verify --input marked.wav --secret-file key.txt
+aegismark bundle create --input-dir assets --owner &quot;SEU-CyberSec&quot; --signing-key ed25519_priv.pem
+aegismark bundle verify --input-dir assets --public-key ed25519_pub.pem
+aegismark pdf embed --input input.pdf --output marked.pdf --secret-file key.txt --owner &quot;SEU-CyberSec&quot;
+aegismark pdf verify --input marked.pdf --secret-file key.txt
+aegismark inspect marked.pdf --secret-file key.txt --json
+aegismark inspect marked.pdf --secret-file key.txt --c2pa-jsonld</pre>
+    </div>
+  </section>
+
+  <section class="panel" id="live-audit">
+    <div class="section-head">
+      <h2>
+        <span data-lang="zh">04 · 内嵌离线交互式视觉审计仪表盘</span>
+        <span data-lang="en">04 · Embedded Interactive Visual Audit Dashboard</span>
+      </h2>
+      <a class="btn btn-primary" href="visual_audit_dashboard.html">
+        独立窗口查看 / Fullscreen View →
+      </a>
+    </div>
+    <p class="muted" data-lang="zh">
+      下方完整嵌入零外部依赖的 <code>visual_audit_dashboard.html</code>：包含原图 /
+      水印图 / 20× 残差热图对比、篡改掩膜叠加、可筛选 SVG 图表、可排序 60
+      项鲁棒性矩阵与 JSON 数据导出。
+    </p>
+    <p class="muted" data-lang="en">
+      Below is the complete self-contained <code>visual_audit_dashboard.html</code>
+      with 20× luminance residual galleries, splice masks, filterable SVG bars,
+      sortable 60-case matrix, and raw JSON export.
+    </p>
+    <div class="frame-shell">
+      <iframe id="visual-audit-frame" src="visual_audit_dashboard.html"
+        title="AegisMark Interactive Visual Audit Dashboard" loading="lazy"></iframe>
+    </div>
+  </section>
+
+  <section class="panel" id="citation">
+    <div class="section-head">
+      <h2>
+        <span data-lang="zh">05 · 学术引用与作者信息</span>
+        <span data-lang="en">05 · Academic Citation &amp; Authorship</span>
+      </h2>
+      <button class="copy-btn" type="button" data-copy-target="bibtex-snippet">
+        Copy BibTeX / 复制引用
+      </button>
+    </div>
+    <p class="muted" data-lang="zh">
+      作者与维护者：<strong>梁子恒（Ziheng Liang）</strong>，东南大学网络空间安全学院
+      硕士研究生（<code>2242575991@qq.com</code>）。学术指导：
+      <strong>陈立全 教授（Prof. Liquan Chen）</strong>，东南大学网络空间安全学院
+      （<code>Lqchen@seu.edu.cn</code>）。研究方向：信息隐藏与数字水印。
+      项目背景：中国网络空间安全协会「开源安全奖励计划」— 原创开源软件赛道。
+    </p>
+    <p class="muted" data-lang="en">
+      Author &amp; Maintainer: <strong>Ziheng Liang (梁子恒)</strong>, School of Cyber
+      Science and Engineering, Southeast University (<code>2242575991@qq.com</code>).
+      Academic Advisor: <strong>Prof. Liquan Chen (陈立全 教授)</strong>
+      (<code>Lqchen@seu.edu.cn</code>). GitHub repository metadata includes
+      <code>CITATION.cff</code> for one-click academic citation.
+    </p>
+    <div class="code-box">
+      <pre id="bibtex-snippet">@software{liang2026aegismark,
+  author    = {Liang, Ziheng},
+  title     = {AegisMark: Open-Source Multimodal Digital Watermarking &amp; Supply-Chain Provenance Security Toolkit},
+  version   = {0.7.0},
+  year      = {2026},
+  publisher = {School of Cyber Science and Engineering, Southeast University},
+  url       = {https://github.com/2242575991/AegisMark}
+}</pre>
+    </div>
+  </section>
+
+  <footer>
+    AegisMark（神盾印）v0.7.0 · Apache-2.0 · Zero External CDN Static Portal ·
+    <a href="https://github.com/2242575991/AegisMark">GitHub</a> ·
+    <a href="visual_audit_dashboard.html">Audit HTML</a>
+  </footer>
+</main>
+<script>
+(function(){
+  const buttons = document.querySelectorAll('[data-set-mode]');
+  function setMode(mode){
+    document.body.setAttribute('data-mode', mode);
+    buttons.forEach(function(btn){
+      const active = btn.getAttribute('data-set-mode') === mode;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+  buttons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      setMode(btn.getAttribute('data-set-mode') || 'bilingual');
+    });
+  });
+  document.querySelectorAll('[data-copy-target]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const id = btn.getAttribute('data-copy-target');
+      const target = id ? document.getElementById(id) : null;
+      if (!target || !navigator.clipboard) return;
+      navigator.clipboard.writeText(target.textContent || '').then(function(){
+        const prev = btn.textContent;
+        btn.textContent = 'Copied / 已复制';
+        setTimeout(function(){ btn.textContent = prev; }, 1600);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "project": "AegisMark",
+  "version": "0.7.0",
+  "live_url": "https://2242575991.github.io/AegisMark/",
+  "repository_url": "https://github.com/2242575991/AegisMark",
+  "generated_utc": "2026-12-26T14:59:59.883644Z",
+  "summary": {
+    "image_cases": 60,
+    "image_recovered": 57,
+    "rotation_cases": 9,
+    "rotation_recovered": 9,
+    "rotation_baseline_recovered": 0,
+    "vector_cases": 5,
+    "vector_expectations_met": 5,
+    "minimum_embedding_psnr_db": 41.34790882348432,
+    "mean_embedding_psnr_db": 41.648451844907136,
+    "source_expectations_met": 8,
+    "source_cases": 8,
+    "control_false_positives": 0,
+    "control_cases": 6,
+    "tamper_mask_iou": 1.0,
+    "audio_cases": 12,
+    "audio_expectations_met": 12,
+    "bundle_cases": 8,
+    "bundle_expectations_met": 8,
+    "pdf_cases": 12,
+    "pdf_expectations_met": 12,
+    "inspect_cases": 7,
+    "inspect_verified": 7,
+    "jsonld_receipts_preserved": 7
+  },
+  "files": {
+    "index.html": {
+      "size_bytes": 24239,
+      "sha256": "0269c0aeac442e4c8e0c4115a892e759e15be5be4276f60e0f8d1334f4b7d982"
+    },
+    "visual_audit_dashboard.html": {
+      "size_bytes": 1514793,
+      "sha256": "0895be1c475f6fbab39396d7ece585e5491924a0cbb119407be6147065eb340f"
+    },
+    ".nojekyll": {
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}
