@@ -187,6 +187,23 @@ def test_failed_measurements_are_not_replaced_with_success(
     assert _embedded_record(document)["summary"]["image_recovered"] == 0
 
 
+def test_audio_and_bundle_evidence_is_measured(live_dashboard) -> None:
+    document, report, directory = live_dashboard
+    assert report["summary"]["audio_expectations_met"] == 12
+    assert report["summary"]["bundle_expectations_met"] == 8
+    assert len(report["audio_results"]) == 12 and len(report["bundle_results"]) == 8
+    assert all(row["wrong_key_rejected"] for row in report["audio_results"])
+    assert all(row["snr_db"] > 28 for row in report["audio_results"])
+    for row in report["audio_results"]:
+        assert row["recovery_success"] == row["expected_recovery"]
+        assert row["content_matches"] is (row["attack"] in {"none", "riff_recontainer"})
+    assert 'id="audio-provenance"' in document
+    assert 'id="multimodal-bundle"' in document
+    assert not list(directory.glob(".bundle-evidence-*"))
+    assert not list(directory.rglob("*.pem"))
+    assert not list(directory.rglob("*.wav"))
+
+
 def test_owner_is_escaped_and_json_roundtrips(
     live_dashboard: tuple[str, dict[str, Any], Path],
 ) -> None:

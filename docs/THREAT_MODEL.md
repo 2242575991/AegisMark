@@ -42,6 +42,25 @@ Studio binds to 127.0.0.1 and restricts Host/Origin, JSON bodies (16 MiB), image
 
 Public-key repository verification requires both the signature and exact artifact index, including copied binary files. Dual verification also checks HMAC and recoverable watermarks. Secret-only checks retain their provenance-after-edits semantics and do not certify exact release integrity. User-supplied exclusions intentionally reduce the checked scope. CI must obtain its trust key from a publisher-controlled channel independent of the release checkout. Private signing keys are never needed by the verifier. The issue seeder performs no network I/O by default; only explicit `--apply` invokes authenticated `gh` to create issues and missing labels.
 
+## v0.6.0 audio and bundle boundaries
+
+Audio packets use full HMAC-SHA256 or Ed25519 plus the existing compact payload
+and ECC. A pinned full public key is required for Ed25519 extraction; both modes
+also require the spreading secret. Blind extraction authenticates an identifier,
+not the entire signal. Exact-PCM receipts bind sample bytes and format while
+allowing RIFF metadata changes. A complete WAV file hash in a bundle additionally
+binds the container. Mild noise/scaling can preserve a watermark while failing
+the exact receipt. Cropping, resampling, time shifts, codec loss or significant
+signal edits are outside the robustness contract. SNR is not a perceptual test.
+
+Bundles sign every included regular file and the declared exclusion policy.
+Verification authenticates/pins the manifest before scanning; modified, missing
+or added included assets fail verification. Standard key/build/VCS exclusions
+remain outside its scope. Scan a quiescent release directory and keep SDK signing
+keys outside the asset tree or explicitly excluded. PDF is attested as opaque
+bytes; its metadata is not parsed or modified. A signer attests a provenance
+claim, without proving legal ownership or third-party SBOM assertions.
+
 ## v0.5.0 SBOM and SVG boundaries
 
 SBOM statements bind both canonical document content and the scanned file set.

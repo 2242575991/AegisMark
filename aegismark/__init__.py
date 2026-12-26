@@ -1,7 +1,7 @@
 """AegisMark: authenticated, multimodal digital watermarking.
 
-Image, code and text APIs live in their respective subpackages. Importing the
-package performs no I/O and never configures logging or executes user source.
+Image, audio, vector, bundle, code and text APIs live in their subpackages.
+Importing the package performs no I/O or logging setup and never executes source.
 """
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"

@@ -15,6 +15,7 @@ import json
 import math
 import re
 import socket
+import wave
 import webbrowser
 from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -25,6 +26,8 @@ import numpy as np
 from PIL import Image, ImageFilter, UnidentifiedImageError
 
 from aegismark import __version__
+from aegismark.audio import embed_audio, extract_audio, verify_audio
+from aegismark.audio.wav_watermark import DEFAULT_STRENGTH, MIN_SAMPLES
 from aegismark.benchmark.attacks import (
     center_crop,
     gaussian_noise,
@@ -347,7 +350,66 @@ def _svg(data: Json, operation: str) -> Json:
     }
 
 
+def _audio(data: Json, operation: str) -> Json:
+    if data.get("demo") is True and "audio_b64" not in data:
+        # Deterministic non-musical test noise, never played automatically.
+        samples = np.random.default_rng(2027).normal(0, 2400, MIN_SAMPLES + 1024)
+        stream = io.BytesIO()
+        with wave.open(stream, "wb") as output:
+            output.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+            output.writeframes(np.rint(samples).astype("<i2").tobytes())
+        raw = stream.getvalue()
+    else:
+        encoded = _string(data, "audio_b64")
+        if encoded.startswith(("data:audio/wav;base64,", "data:audio/x-wav;base64,")):
+            encoded = encoded.split(",", 1)[1]
+        try:
+            raw = base64.b64decode(encoded, validate=True)
+        except binascii.Error as exc:
+            raise ValueError("invalid Base64 WAV audio") from exc
+    if len(raw) > 8 * 1024 * 1024:
+        raise ValueError("Studio WAV upload exceeds 8 MiB")
+    secret = _string(data, "secret")
+    strength = _number(data, "audio_strength", DEFAULT_STRENGTH)
+    public_key = data.get("public_key_pem")
+    if public_key is not None and not isinstance(public_key, str):
+        raise ValueError("public_key_pem must be a PEM string")
+    public = public_key.encode("utf-8") if public_key is not None else None
+    if operation == "embed":
+        embedded = embed_audio(
+            raw,
+            secret,
+            _string(data, "owner"),
+            _string(data, "asset_id", "studio-audio"),
+            strength=strength,
+        )
+        return {
+            "audio_b64": base64.b64encode(embedded.wav_bytes).decode("ascii"),
+            "original_b64": base64.b64encode(raw).decode("ascii"),
+            "snr_db": embedded.snr_db,
+            "receipt": embedded.receipt,
+            **_evidence(
+                verify_audio(
+                    embedded.wav_bytes, secret, embedded.receipt, strength=strength
+                )
+            ),
+        }
+    if operation == "extract":
+        return _evidence(
+            extract_audio(raw, secret, strength=strength, public_key=public).to_dict()
+        )
+    receipt = data.get("receipt")
+    if receipt is not None and not isinstance(receipt, dict):
+        raise ValueError("receipt must be a JSON object")
+    return _evidence(
+        verify_audio(raw, secret, receipt, strength=strength, public_key=public)
+    )
+
+
 _ROUTES: dict[str, Callable[[Json], Json]] = {
+    "/api/audio/embed": lambda data: _audio(data, "embed"),
+    "/api/audio/extract": lambda data: _audio(data, "extract"),
+    "/api/audio/verify": lambda data: _audio(data, "verify"),
     "/api/svg/embed": lambda data: _svg(data, "embed"),
     "/api/svg/extract": lambda data: _svg(data, "extract"),
     "/api/svg/verify": lambda data: _svg(data, "verify"),
@@ -385,7 +447,7 @@ class StudioHandler(BaseHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             "default-src 'none'; "
-            "img-src data: blob:; style-src 'unsafe-inline'; "
+            "img-src data: blob:; media-src data: blob:; style-src 'unsafe-inline'; "
             "script-src 'unsafe-inline'; connect-src 'self'; "
             "base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
         )

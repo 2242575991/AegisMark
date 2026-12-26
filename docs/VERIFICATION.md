@@ -101,9 +101,10 @@ limits remain documented in [THREAT_MODEL.md](THREAT_MODEL.md).
 
 ## Publication records
 
-The current release's gate results, dependency compatibility, SBOM schema checks,
-expanded robustness measurements and package inspection are recorded in
-[v0.5.0 verification](VERIFICATION_V0.5.0.md). Earlier sections retain their
+The current release's gate results, audio/bundle measurements, Studio checks and
+package inspection are recorded in [v0.6.0 verification](VERIFICATION_V0.6.0.md).
+The [v0.5.0 verification](VERIFICATION_V0.5.0.md) retains dependency compatibility,
+SBOM schema checks and earlier robustness records. Earlier sections retain their
 historical scope and measurements.
 
 Author/advisor/program details are recorded in [AUTHORS.md](../AUTHORS.md) and

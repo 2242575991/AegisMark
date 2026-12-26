@@ -1,6 +1,6 @@
 # AegisMark — Reproducible Multimodal Benchmark
 
-Generated: 2026-12-26T00:01:04.986927+00:00. AegisMark 0.5.0.
+Generated: 2026-12-26T09:42:28.765059+00:00. AegisMark 0.6.0.
 
 ## Protocol
 
@@ -111,6 +111,36 @@ Structural SVG recovery authenticates compact identifiers; absent metadata means
 | text | tail_truncate30 | True | True | zero-width-frames | n/a |
 | text | paragraph_delete_3_of_9 | True | True | zero-width-frames | n/a |
 | text | unicode_sanitization | False | False | none | n/a |
+
+## WAV audio and multimodal bundles
+
+Audio uses non-musical seeded PCM noise. SNR measures signal error, not perceptual inaudibility. Provenance survival and exact PCM integrity are independent checks.
+
+| Authentication | Transformation | Recovered | Exact PCM | SNR dB |
+|:--|:--|:--:|:--:|--:|
+| HMAC-SHA256 | none | True | True | 34.81 |
+| HMAC-SHA256 | amplitude_90 | True | False | 34.81 |
+| HMAC-SHA256 | amplitude_110 | True | False | 34.81 |
+| HMAC-SHA256 | noise_sigma5_pcm | True | False | 34.81 |
+| HMAC-SHA256 | riff_recontainer | True | True | 34.81 |
+| HMAC-SHA256 | replacement | False | False | 34.81 |
+| Ed25519 | none | True | True | 34.76 |
+| Ed25519 | amplitude_90 | True | False | 34.76 |
+| Ed25519 | amplitude_110 | True | False | 34.76 |
+| Ed25519 | noise_sigma5_pcm | True | False | 34.76 |
+| Ed25519 | riff_recontainer | True | True | 34.76 |
+| Ed25519 | replacement | False | False | 34.76 |
+
+| Authentication | Bundle change | Passed | Expected | Assets |
+|:--|:--|:--:|:--:|--:|
+| HMAC-SHA256 | none | True | True | 9 |
+| HMAC-SHA256 | modified | False | False | 9 |
+| HMAC-SHA256 | missing | False | False | 9 |
+| HMAC-SHA256 | added | False | False | 9 |
+| Ed25519 | none | True | True | 9 |
+| Ed25519 | modified | False | False | 9 |
+| Ed25519 | missing | False | False | 9 |
+| Ed25519 | added | False | False | 9 |
 
 ## Tamper localization
 

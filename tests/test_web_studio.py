@@ -68,6 +68,114 @@ def decoded(encoded: str) -> Image.Image:
         return image.copy()
 
 
+@pytest.fixture(scope="module")
+def marked_audio(studio_port: int) -> dict[str, Any]:
+    status, result = request(
+        studio_port, "POST", "/api/audio/embed", {**BASE, "demo": True}
+    )
+    assert status == 200 and result["verification_passed"]
+    assert result["snr_db"] > 28 and result["content_matches"]
+    return result
+
+
+@pytest.mark.parametrize("operation", ["extract", "verify"])
+@pytest.mark.parametrize("correct_key", [True, False])
+def test_audio_studio_provenance_and_receipt(
+    studio_port: int, marked_audio, operation: str, correct_key: bool
+) -> None:
+    status, result = request(
+        studio_port,
+        "POST",
+        "/api/audio/" + operation,
+        {
+            **BASE,
+            "secret": KEY if correct_key else "wrong",
+            "audio_b64": marked_audio["audio_b64"],
+            "receipt": marked_audio["receipt"],
+        },
+    )
+    assert status == 200 and result["authenticated"] is correct_key
+    if operation == "verify":
+        assert result["verification_passed"] is correct_key
+        assert result["content_matches"] is correct_key
+    else:
+        assert result["content_matches"] is None
+
+
+def test_audio_studio_upload_and_tampered_receipt(
+    studio_port: int, audio_wav: bytes
+) -> None:
+    status, result = request(
+        studio_port,
+        "POST",
+        "/api/audio/embed",
+        {
+            **BASE,
+            "audio_b64": "data:audio/wav;base64,"
+            + base64.b64encode(audio_wav).decode(),
+            "audio_strength": 0.25,
+        },
+    )
+    assert status == 200 and result["verification_passed"]
+    result["receipt"]["statement"]["owner"] = "forged"
+    status, failed = request(
+        studio_port,
+        "POST",
+        "/api/audio/verify",
+        {
+            **BASE,
+            "audio_b64": result["audio_b64"],
+            "audio_strength": 0.25,
+            "receipt": result["receipt"],
+        },
+    )
+    assert status == 200 and not failed["verification_passed"]
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {},
+        {"audio_b64": "%%%"},
+        {"audio_b64": "bm90IFdBVg=="},
+        {"demo": True, "audio_strength": True},
+        {"demo": True, "audio_strength": 0},
+        {"demo": True, "public_key_pem": 3},
+    ],
+)
+def test_audio_studio_invalid_inputs(studio_port: int, data: dict[str, Any]) -> None:
+    status, result = request(studio_port, "POST", "/api/audio/embed", {**BASE, **data})
+    assert status == 400 and result["error"]
+
+
+def test_audio_studio_ui_and_media_policy(studio_port: int) -> None:
+    status, document = request(studio_port, "GET", "/")
+    assert status == 200 and 'data-tab="audio"' in document
+    for value in (
+        "WAV 音频",
+        "WAV audio",
+        "audio-strength",
+        "audio-receipt-file",
+        "audio-public-key",
+        "player.controls=true",
+        "player.preload='none'",
+        "snr_db",
+    ):
+        assert value in document
+    assert "autoplay" not in document.replace("no autoplay", "")
+    assert "?" * 4 not in document
+    connection = http.client.HTTPConnection("127.0.0.1", studio_port)
+    try:
+        connection.request("GET", "/")
+        response = connection.getresponse()
+        assert "media-src data: blob:" in response.getheader(
+            "Content-Security-Policy", ""
+        )
+        response.read()
+    finally:
+        connection.close()
+
+
 def test_health_bilingual_page_and_http_errors(studio_port: int) -> None:
     assert request(studio_port, "GET", "/api/health") == (
         200,

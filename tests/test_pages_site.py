@@ -182,3 +182,35 @@ def test_portal_missing_quality_measurements_are_explicit() -> None:
     page = render_portal_index(record)
     assert "Max BER n/a" in page
     assert "41.10–42.27 dB" not in page and "0.9550–0.9928" not in page
+
+
+def test_portal_audio_bundle_commands_and_measured_status() -> None:
+    record = extract_audit_record(_synthetic_dashboard_html())
+    record["summary"].update(
+        audio_cases=12,
+        audio_expectations_met=11,
+        bundle_cases=8,
+        bundle_expectations_met=7,
+    )
+    page = render_portal_index(record)
+    for value in (
+        "Audio Watermarks",
+        "音频盲水印",
+        "11/12",
+        "7/8",
+        "audio embed",
+        "audio verify",
+        "bundle create",
+        "bundle verify",
+        "exact PCM receipts",
+        "opaque PDF bytes",
+    ):
+        assert value in page
+    assert "audio-bundle-features" in StaticResourceParser(page).ids
+
+
+def test_portal_missing_audio_bundle_evidence_has_no_invented_results() -> None:
+    page = render_portal_index(extract_audit_record(_synthetic_dashboard_html()))
+    assert "Measured audio expectations n/a" in page
+    assert "expectations n/a" in page
+    assert "12/12" not in page

@@ -655,6 +655,19 @@ def render_dashboard(report: dict[str, Any], fixtures: str | Path) -> str:
         f"<td>{_escape(row['recovery_success'])}</td><td>{_escape(row['content_matches'])}</td></tr>"
         for row in report.get("vector_results", [])
     )
+    audio_evidence = "".join(
+        f"<tr><td>{_escape(row['algorithm'])}</td><td>{_escape(row['attack'])}</td>"
+        f"<td>{_escape(row['recovery_success'])}</td>"
+        f"<td>{_escape(row['content_matches'])}</td><td>{row['snr_db']:.2f}</td></tr>"
+        for row in report.get("audio_results", [])
+    )
+    bundle_evidence = "".join(
+        f"<tr><td>{_escape(row['algorithm'])}</td><td>{_escape(row['change'])}</td>"
+        f"<td>{_escape(row['verification_passed'])}</td>"
+        f"<td>{_escape(row['expected_verification'])}</td>"
+        f"<td>{_escape(row['total_files'])}</td></tr>"
+        for row in report.get("bundle_results", [])
+    )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -760,6 +773,24 @@ identifiers; artwork integrity is unknown when metadata is absent.</p>
 <div class="table-wrap"><table><thead><tr><th>Transformation</th><th>Channel</th>
 <th>Authenticated recovery</th><th>Artwork matches</th></tr></thead>
 <tbody>{vector_evidence}</tbody></table></div></section>
+<section class="panel" id="audio-provenance"><h2>06 · WAV audio provenance</h2>
+<p class="muted">Non-musical synthetic PCM test noise, 44.1 kHz mono. Keyed
+mid-band FFT spread QIM, Hamming(8,4) and full HMAC-SHA256 or pinned Ed25519.
+Mild noise and ±10% amplitude scaling can preserve provenance while exact PCM
+receipts reject changed samples. RIFF metadata changes preserve exact PCM.
+SNR measures signal error; it is not a listening test or an inaudibility claim.</p>
+<div class="table-wrap"><table><thead><tr><th>Authentication</th><th>Transformation</th>
+<th>Provenance recovered</th><th>Exact PCM matches</th><th>Embedding SNR dB</th>
+</tr></thead><tbody>{audio_evidence}</tbody></table></div></section>
+<section class="panel" id="multimodal-bundle"><h2>07 · Unified provenance bundle</h2>
+<p class="muted">One trusted signature binds source, images, SVG, WAV, opaque PDF
+bytes and CycloneDX/SPDX SBOM files. Changed, missing and added assets fail exact
+inventory verification. Standard secret/build exclusions and custom globs are
+declared by the signed inventory policy. No claim of legal ownership is made.</p>
+<div class="table-wrap"><table><thead><tr><th>Authentication</th>
+<th>Inventory change</th>
+<th>Verification passed</th><th>Expected</th><th>Assets</th></tr></thead>
+<tbody>{bundle_evidence}</tbody></table></div></section>
 <section class="panel"><div class="row-heading"><h2>Reproduction
 record</h2><button id="download-json" type="button">Download run
 JSON</button></div>

@@ -12,6 +12,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
+from aegismark import __version__
+
 
 def cli(
     *arguments: str, env: dict[str, str] | None = None
@@ -28,8 +30,146 @@ def cli(
 
 
 def test_version_and_help() -> None:
-    assert "0.5.0" in cli("--version").stdout
+    assert __version__ in cli("--version").stdout
     assert "image-embed" in cli("--help").stdout
+
+
+@pytest.mark.parametrize("algorithm", ["hmac", "ed25519"])
+def test_audio_cli_full_roundtrip(
+    tmp_path: Path, audio_wav: bytes, algorithm: str
+) -> None:
+    from aegismark.crypto import generate_ed25519_keypair
+
+    source, output = tmp_path / "in.wav", tmp_path / "out.wav"
+    secret = tmp_path / "secret.txt"
+    secret.write_bytes(b"audio-cli-secret\n")
+    source.write_bytes(audio_wav)
+    sign_options: list[str] = []
+    verify_options: list[str] = []
+    if algorithm == "ed25519":
+        private, public, _ = generate_ed25519_keypair()
+        (tmp_path / "private.pem").write_bytes(private)
+        (tmp_path / "public.pem").write_bytes(public)
+        sign_options = ["--signing-key", str(tmp_path / "private.pem")]
+        verify_options = ["--public-key", str(tmp_path / "public.pem")]
+    embedded = cli(
+        "audio",
+        "embed",
+        "--input",
+        str(source),
+        "--output",
+        str(output),
+        "--secret-file",
+        str(secret),
+        "--owner",
+        "梁子恒",
+        "--asset-id",
+        "demo",
+        "--timestamp",
+        "1700000000",
+        *sign_options,
+    )
+    assert embedded.returncode == 0, embedded.stderr
+    metadata = json.loads(embedded.stdout)
+    assert metadata["snr_db"] > 28 and Path(metadata["receipt"]).exists()
+    for operation in ("extract", "verify"):
+        verified = cli(
+            "audio",
+            operation,
+            "--input",
+            str(output),
+            "--secret-file",
+            str(secret),
+            *verify_options,
+        )
+        assert verified.returncode == 0, verified.stderr
+        result = json.loads(verified.stdout)
+        assert result["authenticated"]
+        if operation == "verify":
+            assert (
+                result["content_matches"]
+                and result["verification_scope"] == "exact-pcm"
+            )
+    wrong = cli(
+        "audio", "extract", "--input", str(output), "--secret", "wrong", *verify_options
+    )
+    assert wrong.returncode == 1 and not json.loads(wrong.stdout)["detected"]
+
+
+@pytest.mark.parametrize("algorithm", ["hmac", "ed25519"])
+def test_bundle_cli_roundtrip_and_inventory_changes(
+    tmp_path: Path, audio_wav: bytes, algorithm: str
+) -> None:
+    from aegismark.crypto import generate_ed25519_keypair
+
+    root = tmp_path / "assets"
+    root.mkdir()
+    (root / "audio.wav").write_bytes(audio_wav)
+    (root / "app.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (root / "graphic.svg").write_text("<svg/>", encoding="utf-8")
+    key = root / "custom-credential.txt"
+    verification: list[str]
+    if algorithm == "hmac":
+        key.write_text("bundle-cli-secret", encoding="utf-8")
+        signing = ["--secret-file", str(key)]
+        verification = signing
+    else:
+        private, public, _ = generate_ed25519_keypair()
+        key.write_bytes(private)
+        (tmp_path / "public.pem").write_bytes(public)
+        signing = ["--signing-key", str(key)]
+        verification = ["--public-key", str(tmp_path / "public.pem")]
+    created = cli(
+        "bundle",
+        "create",
+        "--input-dir",
+        str(root),
+        "--owner",
+        "owner",
+        "--timestamp",
+        "1700000000",
+        *signing,
+    )
+    assert created.returncode == 0, created.stderr
+    assert json.loads(created.stdout)["total_files"] == 3
+    verified = cli("bundle", "verify", "--input-dir", str(root), *verification)
+    assert verified.returncode == 0 and json.loads(verified.stdout)["files_match"]
+    (root / "graphic.svg").write_text("<svg>changed</svg>", encoding="utf-8")
+    failed = cli("bundle", "verify", "--input-dir", str(root), *verification)
+    assert failed.returncode == 1
+    assert json.loads(failed.stdout)["modified_files"] == ["graphic.svg"]
+
+
+@pytest.mark.parametrize("collision", ["source", "secret", "receipt-output"])
+def test_audio_cli_output_collision_is_non_destructive(
+    tmp_path: Path, audio_wav: bytes, collision: str
+) -> None:
+    source, secret = tmp_path / "source.wav", tmp_path / "secret.wav"
+    source.write_bytes(audio_wav)
+    secret.write_bytes(b"key-material")
+    output = (
+        source
+        if collision == "source"
+        else secret
+        if collision == "secret"
+        else tmp_path / "out.wav"
+    )
+    extra = ["--receipt", str(output)] if collision == "receipt-output" else []
+    failed = cli(
+        "audio",
+        "embed",
+        "--input",
+        str(source),
+        "--output",
+        str(output),
+        "--secret-file",
+        str(secret),
+        "--owner",
+        "owner",
+        *extra,
+    )
+    assert failed.returncode == 2 and "error" in json.loads(failed.stderr)
+    assert source.read_bytes() == audio_wav and secret.read_bytes() == b"key-material"
 
 
 def test_image_cli_end_to_end(tmp_path: Path, samples: dict[str, Image.Image]) -> None:

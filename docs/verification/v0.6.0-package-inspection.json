@@ -1,0 +1,29 @@
+{
+  "version": "0.6.0",
+  "wheel_required_members": [
+    "aegismark/audio/__init__.py",
+    "aegismark/audio/wav_watermark.py",
+    "aegismark/bundle/__init__.py",
+    "aegismark/bundle/manifest.py",
+    "aegismark/benchmark/multimodal.py",
+    "aegismark/web/studio.html",
+    "aegismark/py.typed"
+  ],
+  "sdist_has_audio_bundle_tests_and_guide": true,
+  "temporary_or_key_archive_members": [],
+  "runtime_dependencies": [
+    "numpy<3,>=1.24",
+    "scipy<2,>=1.10",
+    "Pillow<13,>=10.2",
+    "cryptography<52,>=41.0"
+  ],
+  "isolated_wheel_smoke": {
+    "version": "0.6.0",
+    "imported_from_wheel": true,
+    "packaged_audio_tab": true,
+    "audio_hmac": true,
+    "bundle_hmac": true,
+    "audio_ed25519": true,
+    "bundle_ed25519": true
+  }
+}

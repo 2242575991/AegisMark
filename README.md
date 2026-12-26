@@ -15,9 +15,9 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 > - **在线演示门户（GitHub Pages）**：[`https://2242575991.github.io/AegisMark/`](https://2242575991.github.io/AegisMark/)（零外部 CDN 双语架构门户 + 内嵌完整交互式视觉审计仪表盘；构建与镜像部署见 [`docs/PAGES.md`](docs/PAGES.md)）
 > - **仓库内置离线单文件审计报告**：克隆后直接用浏览器打开 [`examples/visual_audit_dashboard.html`](examples/visual_audit_dashboard.html)（含 20× 亮度残差热图、篡改定位叠加、可筛选 SVG 图与 60 项鲁棒性排序矩阵，100% 离线可用）
 > - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
-> - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验五类模态实时水印与篡改定位
+> - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验六类模态实时水印与篡改定位
 
-**给图像、SVG 矢量图、Python 源码和技术 Markdown 嵌入可验证的发布者标识，并为无损图像提供块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.5.0，适合研究、教学和受控部署验证。
+**给图像、SVG 矢量图、WAV 音频、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，并为无损图像提供块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.6.0，适合研究、教学和受控部署验证。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
@@ -37,9 +37,32 @@ Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开�
 | 媒体批溯源 | PNG/JPEG/WebP 目录递归盲水印、PSNR/SSIM 记录与 Ed25519 清单 | 区分原样无损资产、旋转/重压缩幸存者与未标记/伪造图像 |
 | SBOM | CycloneDX 1.5 / SPDX 2.3 文件清单与 Ed25519/HMAC 认证 | 绑定组件、签发者、时间戳和资产摘要；非依赖解析器 |
 | SVG | RDF/JSON 元数据 + 可选六位小数坐标微编码 | 至少 168 个坐标才支持独立结构通道；坐标优化会丢失证据 |
+| WAV 音频 | 16 位 PCM、中频 FFT 扩频 QIM、既有纠错、完整 HMAC-SHA256 或 Ed25519 | 盲溯源可容忍轻微噪声与幅度变化；签名 PCM 回执校验精确内容 |
+| 统一清单 | 混合资产 SHA-256 清单，以 Ed25519/HMAC 签名 | 在已签名排除策略下报告修改、删除、新增；包含 PDF 原始字节 |
 | 基准 | 20 种图像变换 × 3 幅原创程序生成图；代码/文本变换、负对照、定位实验 | JSON、CSV、Markdown 和实际样例一起生成，保留失败项 |
 
-## SBOM 与 SVG（v0.5.0）
+## 音频与统一溯源清单（v0.6.0）
+
+```bash
+aegismark audio embed --input input.wav --output marked.wav --secret-file key.txt --owner "Publisher"
+aegismark audio extract --input marked.wav --secret-file key.txt
+aegismark audio verify --input marked.wav --secret-file key.txt
+aegismark bundle create --input-dir assets --owner "Publisher" --signing-key private.pem
+aegismark bundle verify --input-dir assets --public-key public.pem
+```
+
+嵌入时生成 `marked.wav.aegismark.json`，`audio verify` 自动读取相邻回执并校验
+精确 PCM 内容；`audio extract` 无需回执即可认证盲提取的溯源标识。Ed25519 音频
+同时需要嵌入密钥与独立可信的 `--public-key`。固定配置至少需要每声道 273408 个
+样本（44.1 kHz 约 6.2 秒），支持单声道或双声道 16 位 PCM。Studio 第六个标签
+支持 WAV 上传、手动播放、SNR、回执下载与验签，离线审计报告包含音频和清单实测。
+
+统一清单按公开发布策略覆盖全部纳入的常规文件，包括源码、PNG/JPEG、SVG、WAV、
+CycloneDX/SPDX JSON 与 PDF。其签名将发布者声明绑定到精确字节，不注入 PDF
+元数据、不验证第三方 SBOM 声明，也不代替法律确权。容量、排除策略和 SDK 见
+[音频与清单指南](docs/AUDIO_BUNDLE.md)。
+
+## SBOM 与 SVG（始于 v0.5.0）
 
 新增 `aegismark sbom generate/attest/verify` 与 `aegismark svg embed/extract/verify`。
 SBOM 原生支持 CycloneDX 1.5 和 SPDX 2.3，签名绑定组件元数据与仓库文件摘要，

@@ -48,13 +48,14 @@ def _secret(args: argparse.Namespace) -> Secret:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="aegismark",
-        description="Authenticated image, Python and Markdown provenance",
+        description="Authenticated image, SVG, audio, source and bundle provenance",
     )
     parser.add_argument(
         "--version", action="version", version=f"AegisMark {__version__}"
     )
     commands = parser.add_subparsers(dest="command", required=True)
     _add_provenance_commands(commands)
+    _add_multimodal_commands(commands)
     names = [
         "image-embed",
         "image-extract",
@@ -192,6 +193,8 @@ def _parser() -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     command = args.command
+    if command in {"audio", "bundle"}:
+        return _run_multimodal(args)
     if command in {"svg", "sbom"}:
         return _run_provenance(args)
     if command == "studio":
@@ -479,6 +482,151 @@ def _add_provenance_commands(commands: Any) -> None:
                 )
             if modality == "sbom" and operation == "verify":
                 sub.add_argument("--public-key", type=Path)
+
+
+def _add_multimodal_commands(commands: Any) -> None:
+    from aegismark.audio.wav_watermark import DEFAULT_STRENGTH
+
+    for modality, operations in (
+        ("audio", ("embed", "extract", "verify")),
+        ("bundle", ("create", "verify")),
+    ):
+        group = commands.add_parser(modality, help=f"{modality} provenance")
+        subs = group.add_subparsers(dest="operation", required=True)
+        for operation in operations:
+            sub = subs.add_parser(operation)
+            keys = sub.add_mutually_exclusive_group()
+            keys.add_argument("--secret")
+            keys.add_argument("--secret-file", type=Path)
+            if modality == "audio":
+                sub.add_argument("--input", type=Path, required=True)
+                sub.add_argument("--strength", type=float, default=DEFAULT_STRENGTH)
+                if operation == "embed":
+                    sub.add_argument("--output", type=Path, required=True)
+                    sub.add_argument("--owner", required=True)
+                    sub.add_argument("--asset-id")
+                    sub.add_argument("--timestamp", type=int)
+                    sub.add_argument("--signing-key", type=Path)
+                else:
+                    sub.add_argument("--public-key", type=Path)
+                if operation != "extract":
+                    sub.add_argument(
+                        "--receipt",
+                        type=Path,
+                        help="exact PCM receipt; embed default: OUTPUT.aegismark.json",
+                    )
+            else:
+                sub.add_argument("--input-dir", type=Path, required=True)
+                if operation == "create":
+                    sub.add_argument("--output", "--manifest", dest="output", type=Path)
+                    sub.add_argument("--owner", required=True)
+                    sub.add_argument("--timestamp", type=int)
+                    sub.add_argument(
+                        "--exclude", action="append", default=[], metavar="GLOB"
+                    )
+                    keys.add_argument("--signing-key", type=Path)
+                else:
+                    sub.add_argument(
+                        "--manifest", "--input", dest="manifest", type=Path
+                    )
+                    sub.add_argument("--public-key", type=Path)
+
+
+def _run_multimodal(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
+    if args.command == "bundle":
+        from aegismark.bundle import BUNDLE_NAME, create_bundle, verify_bundle
+
+        if args.operation == "verify":
+            result = verify_bundle(
+                args.input_dir,
+                args.manifest,
+                secret=_optional_secret(args),
+                public_key=args.public_key.read_bytes() if args.public_key else None,
+            )
+            return result, 0 if result["verification_passed"] else 1
+        output = args.output or args.input_dir / BUNDLE_NAME
+        excludes = list(args.exclude)
+        root = args.input_dir.resolve()
+        for field in ("secret_file", "signing_key"):
+            key_path = getattr(args, field, None)
+            if key_path is not None:
+                if output.resolve() == key_path.resolve():
+                    raise ValueError("bundle output must not overwrite a key file")
+                if key_path.resolve().is_relative_to(root):
+                    excludes.append(key_path.resolve().relative_to(root).as_posix())
+        document = create_bundle(
+            args.input_dir,
+            args.owner,
+            secret=None if args.signing_key else _secret(args),
+            signing_key=args.signing_key.read_bytes() if args.signing_key else None,
+            timestamp=args.timestamp,
+            exclude=excludes,
+            output=output,
+        )
+        return {
+            "output": str(output),
+            "algorithm": document["algorithm"],
+            "total_files": len(document["statement"]["files"]),
+        }, 0
+    from aegismark.audio import audio_capacity, embed_audio, extract_audio, verify_audio
+
+    secret = _secret(args)
+    if args.operation == "embed":
+        receipt_path = args.receipt or Path(str(args.output) + ".aegismark.json")
+        if args.output.suffix.lower() != ".wav":
+            raise ValueError("audio output must use a .wav extension")
+        protected = {args.input.resolve()}
+        for path in (args.secret_file, args.signing_key):
+            if path:
+                protected.add(path.resolve())
+        if (
+            args.output.resolve() in protected
+            or receipt_path.resolve() in protected
+            or args.output.resolve() == receipt_path.resolve()
+        ):
+            raise ValueError(
+                "audio output and receipt must differ from input and key files"
+            )
+        embedded = embed_audio(
+            args.input,
+            secret,
+            args.owner,
+            args.asset_id,
+            args.timestamp,
+            strength=args.strength,
+            signing_key=args.signing_key.read_bytes() if args.signing_key else None,
+        )
+        atomic_write(
+            receipt_path,
+            (json.dumps(embedded.receipt, ensure_ascii=False, indent=2) + "\n").encode(
+                "utf-8"
+            ),
+        )
+        atomic_write(args.output, embedded.wav_bytes)
+        return {
+            "output": str(args.output),
+            "receipt": str(receipt_path),
+            "snr_db": embedded.snr_db,
+            "authenticated": True,
+            "algorithm": embedded.receipt["algorithm"],
+            **audio_capacity(embedded.wav_bytes),
+        }, 0
+    public_key = args.public_key.read_bytes() if args.public_key else None
+    if args.operation == "extract":
+        detection = extract_audio(
+            args.input, secret, strength=args.strength, public_key=public_key
+        )
+        return detection.to_dict(), 0 if detection.detected else 1
+    receipt_path = args.receipt or Path(str(args.input) + ".aegismark.json")
+    receipt = None
+    if args.receipt is not None or receipt_path.exists():
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        if not isinstance(receipt, dict):
+            raise ValueError("audio receipt must be a JSON object")
+    result = verify_audio(
+        args.input, secret, receipt, strength=args.strength, public_key=public_key
+    )
+    return result, 0 if result["verification_passed"] else 1
 
 
 def _run_provenance(args: argparse.Namespace) -> tuple[dict[str, Any], int]:

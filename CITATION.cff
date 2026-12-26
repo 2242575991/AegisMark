@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use AegisMark in research, please cite this software."
 type: software
 title: "AegisMark（神盾印）: Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security Toolkit"
-version: 0.5.0
+version: 0.6.0
 date-released: 2026-12-26
 license: Apache-2.0
 repository-code: "https://github.com/2242575991/AegisMark"
@@ -23,8 +23,9 @@ contact:
     affiliation: "School of Cyber Science and Engineering, Southeast University"
 abstract: >-
   AegisMark（神盾印）— 多模态数字水印与开源软件供应链溯源鉴权工具箱。
-  Authenticated provenance for images, Python and Markdown, repository scanning,
-  and reproducible visual audits. Author and maintainer: 梁子恒 (Ziheng Liang),
+  Authenticated provenance for images, SVG, WAV audio, Python and Markdown,
+  signed multimodal bundles, SBOM attestations and reproducible visual audits.
+  Author and maintainer: 梁子恒 (Ziheng Liang),
   Master's Student, School of Cyber Science and Engineering, Southeast University.
   Academic advisor: 陈立全 教授 (Prof. Liquan Chen, Lqchen@seu.edu.cn),
   School of Cyber Science and Engineering, Southeast University.

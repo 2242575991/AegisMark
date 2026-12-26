@@ -1,0 +1,41 @@
+{
+  "version": "0.6.0",
+  "started_utc": "2026-12-26T09:49:36.819780+00:00",
+  "python": "3.12.3 (tags/v3.12.3:f6650f9, Apr  9 2024, 14:05:25) [MSC v.1938 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "gates": [
+    {
+      "name": "ruff-check",
+      "command": "python -m ruff check .",
+      "exit_code": 0,
+      "duration_seconds": 0.272
+    },
+    {
+      "name": "ruff-format",
+      "command": "python -m ruff format --check .",
+      "exit_code": 0,
+      "duration_seconds": 0.273
+    },
+    {
+      "name": "mypy",
+      "command": "python -m mypy aegismark",
+      "exit_code": 0,
+      "duration_seconds": 1.311
+    },
+    {
+      "name": "pytest",
+      "command": "python -m pytest -q",
+      "exit_code": 0,
+      "duration_seconds": 259.221,
+      "passed_tests": 654
+    },
+    {
+      "name": "build",
+      "command": "python -m build",
+      "exit_code": 0,
+      "duration_seconds": 35.059
+    }
+  ],
+  "completed_utc": "2026-12-26T09:54:33.305203+00:00",
+  "all_passed": true
+}

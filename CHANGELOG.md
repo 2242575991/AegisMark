@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.6.0 — 2026-12-26
+
+- Add deterministic blind 16-bit PCM WAV provenance using keyed FFT spread
+  projections, amplitude-normalized QIM, existing Hamming/repetition ECC, full
+  HMAC-SHA256 tags and optional embedded Ed25519 signatures with pinned keys.
+  Report measured SNR and capacity; reject unsupported PCM, silence and clipping.
+- Separate robust provenance extraction from exact-PCM signed receipts. Mild
+  noise and ±10% scaling can preserve provenance; exact receipts reject sample
+  edits and permit RIFF metadata changes. Add audio embed/extract/verify CLI,
+  a sixth bilingual Studio tab and three bounded in-memory HTTP routes.
+- Add unified HMAC-SHA256/Ed25519 bundles for source, image, SVG, WAV, PDF and
+  CycloneDX/SPDX files. Sign sorted SHA-256/size/modality inventories and the
+  exclusion policy, pin public keys, and report modified/missing/added files.
+- Expand functional, tampering, CLI, Web Studio and Pages coverage beyond 500
+  tests. Add live audio/bundle evidence to benchmarks, the offline dashboard
+  and the bilingual static portal without new runtime dependencies.
+- Document capacity, robustness and trust boundaries in docs/AUDIO_BUNDLE.md;
+  PDF support attests exact bytes through bundles without metadata injection.
+
 ## v0.5.0 — 2026-12-26
 
 - Add stdlib repository inventory generation for CycloneDX 1.5 and SPDX 2.3,

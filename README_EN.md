@@ -16,7 +16,7 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, Python source and technical Markdown, with a separate lossless image tamper-localization channel.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.5.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, Python source and technical Markdown, with unified signed release bundles and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.6.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
@@ -36,9 +36,35 @@ Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU 
 | Media batch | Recursive PNG/JPEG/WebP blind watermarking, PSNR/SSIM ledger, Ed25519 manifest | Separates untouched PNGs, rotated/recompressed survivors and unmarked/forged files |
 | SBOM | CycloneDX 1.5 / SPDX 2.3 inventories with Ed25519 or HMAC attestation | Component metadata, issuer, timestamp and file digests; no dependency resolution |
 | SVG | RDF/JSON metadata and optional six-decimal coordinate encoding | Independent structural channel needs 168 coordinates; optimization can erase it |
+| WAV audio | 16-bit PCM, keyed FFT spread QIM, existing ECC, full HMAC-SHA256 or Ed25519 | Blind provenance can survive mild noise/scaling; signed PCM receipts check exact content |
+| Unified bundle | One Ed25519/HMAC statement over mixed-asset SHA-256 inventories | Detects changed, missing and added files under a signed exclusion policy; PDF bytes included |
 | Benchmark | Three original procedural fixtures × twenty transformations, source cases and controls | JSON, CSV, Markdown and actual example artifacts; failures remain visible |
 
-## SBOM and SVG (v0.5.0)
+## Audio and unified bundles (v0.6.0)
+
+```bash
+aegismark audio embed --input input.wav --output marked.wav --secret-file key.txt --owner "Publisher"
+aegismark audio extract --input marked.wav --secret-file key.txt
+aegismark audio verify --input marked.wav --secret-file key.txt
+aegismark bundle create --input-dir assets --owner "Publisher" --signing-key private.pem
+aegismark bundle verify --input-dir assets --public-key public.pem
+```
+
+Audio embedding writes `marked.wav.aegismark.json`; `audio verify` automatically
+uses this adjacent receipt for exact PCM verification. `audio extract` authenticates
+provenance without requiring a receipt. Ed25519 audio needs the embedding secret
+and a separately trusted `--public-key`. The fixed profile needs 273,408 samples
+per channel (about 6.2 seconds at 44.1 kHz); supported carriers are mono/stereo PCM.
+The sixth Studio tab provides WAV upload, playback controls, SNR, receipt download
+and verification. The offline audit includes measured audio and bundle cases.
+
+Bundles include every regular file admitted by the documented release policy,
+including source, PNG/JPEG, SVG, WAV, CycloneDX/SPDX JSON and opaque PDF documents.
+They bind a signer's provenance assertion to exact file bytes; they do not inject
+PDF metadata, validate SBOM claims, or establish legal ownership. See the
+[audio/bundle guide](docs/AUDIO_BUNDLE.md) for capacities, exclusions and SDK usage.
+
+## SBOM and SVG (introduced in v0.5.0)
 
 Use `aegismark sbom generate/attest/verify` for CycloneDX 1.5 / SPDX 2.3 inventories
 and authenticated augmentation. Signatures bind component metadata and the actual

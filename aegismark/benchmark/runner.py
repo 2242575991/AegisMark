@@ -22,6 +22,7 @@ from PIL import Image
 from aegismark import __version__
 from aegismark.benchmark.attacks import image_attacks, truncate_text
 from aegismark.benchmark.metrics import bit_metrics, psnr, ssim
+from aegismark.benchmark.multimodal import measure_multimodal
 from aegismark.benchmark.samples import make_samples
 from aegismark.code import (
     embed_code,
@@ -335,6 +336,33 @@ def render_report(report: dict[str, Any]) -> str:
             f"{row['expected_recovery']} | {row['channel']} | "
             f"{row.get('ast_equal', 'n/a')} |"
         )
+    lines += [
+        "",
+        "## WAV audio and multimodal bundles",
+        "",
+        "Audio uses non-musical seeded PCM noise. SNR measures signal error, "
+        "not perceptual inaudibility. Provenance survival and exact PCM "
+        "integrity are independent checks.",
+        "",
+        "| Authentication | Transformation | Recovered | Exact PCM | SNR dB |",
+        "|:--|:--|:--:|:--:|--:|",
+    ]
+    for row in report.get("audio_results", []):
+        lines.append(
+            f"| {row['algorithm']} | {row['attack']} | {row['recovery_success']} | "
+            f"{row['content_matches']} | {row['snr_db']:.2f} |"
+        )
+    lines += [
+        "",
+        "| Authentication | Bundle change | Passed | Expected | Assets |",
+        "|:--|:--|:--:|:--:|--:|",
+    ]
+    for row in report.get("bundle_results", []):
+        lines.append(
+            f"| {row['algorithm']} | {row['change']} | "
+            f"{row['verification_passed']} | {row['expected_verification']} | "
+            f"{row['total_files']} |"
+        )
     tamper = report["tamper"]
     lines += [
         "",
@@ -616,6 +644,19 @@ def run_benchmark(
         "controls": controls,
         "tamper": tamper,
     }
+    report.update(measure_multimodal(output, secret, owner))
+    summary.update(
+        audio_cases=len(report["audio_results"]),
+        audio_expectations_met=sum(
+            row["recovery_success"] == row["expected_recovery"]
+            for row in report["audio_results"]
+        ),
+        bundle_cases=len(report["bundle_results"]),
+        bundle_expectations_met=sum(
+            row["verification_passed"] == row["expected_verification"]
+            for row in report["bundle_results"]
+        ),
+    )
     atomic_write(
         output / "benchmark.json",
         (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8"),

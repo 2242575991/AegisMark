@@ -262,6 +262,18 @@ def render_portal_index(record: dict[str, Any]) -> str:
     ctrl_total = int(summary["control_cases"])
     attack_count = img_total // len(samples) if samples else 0
     version_text = _escape(__version__)
+    audio_cases = summary.get("audio_cases")
+    bundle_cases = summary.get("bundle_cases")
+    audio_status = (
+        f"{summary['audio_expectations_met']}/{audio_cases}"
+        if audio_cases is not None
+        else "n/a"
+    )
+    bundle_status = (
+        f"{summary['bundle_expectations_met']}/{bundle_cases}"
+        if bundle_cases is not None
+        else "n/a"
+    )
 
     quickstart = (
         "pip install -e '.[dev]'\n"
@@ -272,7 +284,13 @@ def render_portal_index(record: dict[str, Any]) -> str:
         "aegismark keygen --private-key ed25519_priv.pem "
         "--public-key ed25519_pub.pem\n"
         "aegismark receipt-verify --input SHA256SUMS.txt "
-        "--receipt RELEASE_PROVENANCE_RECEIPT.json --public-key ed25519_pub.pem"
+        "--receipt RELEASE_PROVENANCE_RECEIPT.json --public-key ed25519_pub.pem\n"
+        "aegismark audio embed --input input.wav --output marked.wav "
+        '--secret-file key.txt --owner "SEU-CyberSec"\n'
+        "aegismark audio verify --input marked.wav --secret-file key.txt\n"
+        "aegismark bundle create --input-dir assets "
+        '--owner "SEU-CyberSec" --signing-key ed25519_priv.pem\n'
+        "aegismark bundle verify --input-dir assets --public-key ed25519_pub.pem"
     )
     bibtex = (
         f"@software{{liang2026aegismark,\n"
@@ -462,6 +480,20 @@ def render_portal_index(record: dict[str, Any]) -> str:
         <p class="muted" data-lang="en">CycloneDX 1.5 / SPDX 2.3 attested inventories;
         SVG metadata and optional coordinate provenance after metadata stripping.
         Structural identifiers alone do not establish artwork integrity.</p>
+      </article>
+      <article class="feature" id="audio-bundle-features">
+        <span class="tag">WAV Audio &amp; Unified Bundle · v{version_text}</span>
+        <h3 data-lang="zh">音频盲水印与跨模态签名清单</h3>
+        <h3 data-lang="en">Audio Watermarks &amp; Multimodal Bundles</h3>
+        <p class="muted" data-lang="zh">16 位 PCM WAV 中频 FFT 扩频 QIM，
+        认证溯源与精确 PCM 回执分别校验；统一清单绑定源码、图像、SVG、WAV、PDF
+        文件与 CycloneDX/SPDX SBOM。实测音频预期 {audio_status}，清单预期
+        {bundle_status}。静态门户展示实测证据，交互处理请启动本机 Studio。</p>
+        <p class="muted" data-lang="en">Mid-band FFT spread QIM for 16-bit PCM WAV;
+        blind authenticated provenance and exact PCM receipts have separate scopes.
+        One signed inventory binds source, images, SVG, WAV, opaque PDF bytes and
+        CycloneDX/SPDX SBOM. Measured audio expectations {audio_status}; bundle
+        expectations {bundle_status}. Run local Studio for interactive processing.</p>
       </article>
     </div>
   </section>
