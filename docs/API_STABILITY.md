@@ -1,0 +1,111 @@
+# AegisMark 1.0.0 API stability contract
+
+AegisMark follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
+from 1.0.0. This contract covers the documented Python SDK, CLI, versioned JSON
+protocols and bundled Studio API. It preserves each modality's stated scope:
+watermark identity, exact byte/member integrity and publisher trust remain
+separate claims. A stable release does not promise survival of every media edit.
+
+## Version policy
+
+- Patch releases fix compatible defects, improve diagnostics and update supported
+  dependencies. A verifier can reject input previously accepted through a bug.
+- Minor releases can add commands, optional keyword arguments, output fields,
+  capabilities and rules. Existing supported invocations and field meanings stay
+  compatible. Readers must tolerate unknown output fields; signed protocol
+  objects retain their strict canonical schemas.
+- Removing or renaming a public symbol/flag, changing a default's meaning,
+  requiring a new argument, or incompatibly changing a wire protocol requires a
+  major release. A dependency's security fix can narrow supported environments;
+  that exception is called out in release notes.
+
+## Python SDK
+
+`aegismark.__all__` explicitly exports `__version__`. Operations are imported
+from their documented subpackages. The exports of `audio`, `bundle`, `code`,
+`crypto`, `ecc`, `image`, `office`, `pdf`, `report`, `sbom`, `trust` and `vector`,
+plus the documented `audit`, `inspect` and `doctor.run_diagnostics` entry points,
+are recorded in [the machine-readable v1 contract](schemas/v1-contract.json).
+It freezes 100 callable signatures and 13 export lists. Existing positional and
+keyword names, parameter kinds and defaults are preserved through v1.x. New
+optional keyword-only parameters are compatible. Methods are also recorded for
+the watermark, codec, keyring, checkpoint and transparency-log classes.
+
+Private names beginning with `_`, benchmark internals, HTML/CSS structure,
+human-readable messages and undocumented implementation helpers are outside
+this guarantee. Public exception classes retain their `AegisMarkError` ancestry.
+Normal imports do not execute user source or configure logging.
+
+`Keyring.from_json(bytes)` creates a validated read-only memory snapshot with
+`path=None`; persistence methods reject mutation. File-backed instances retain
+their existing semantics. `parse_log_bytes` and `verify_log_bytes` never
+interpret input as a filename. The latter accepts in-memory policy/checkpoint
+objects. Existing `verify_log` continues to discover a sibling checkpoint.
+
+## Frozen v1.x CLI
+
+The [v1 contract](schemas/v1-contract.json) records all 56 parser paths,
+including parent command groups: flags/aliases, positional arguments, choices,
+defaults, argument types and requiredness. Compatibility tests check every path.
+Existing flags and defaults are frozen; optional additions are allowed.
+
+| Command family | Preserved interface |
+|:--|:--|
+| Root | `--version`, `--help` and all existing command names |
+| Image/tamper/source/text | Input/output, owner, asset, timestamp, strength, rotation and secret options |
+| PDF/Office/SVG/audio | Existing embed/extract/verify operations, key, format and receipt options |
+| Inspector | `inspect ARTIFACT`, `--json`, `--c2pa-jsonld`, `--receipt`, `--keyring`, key/profile options |
+| Directory audit | `audit-dir DIRECTORY`, `--format json/html/markdown/sarif`, `--output`, `--workers`, repeatable `--exclude`, key/profile options, all three `--fail-on-*` flags |
+| Trust/log | Existing init/add/list/rotate/revoke and append/verify/prove/checkpoint flags |
+| Other tools | Existing SBOM, bundle, repository/media, benchmark, report and Studio options |
+| Diagnostics | `doctor`, optional `--json`; success 0, failed readiness 1 |
+
+Existing command exit statuses remain 0 for success, 1 for a verification or
+selected compliance failure, and 2 for input/I/O/configuration errors. Directory
+inspection errors take precedence and return 2. `doctor` records probe failures
+in its report and returns 1; argparse usage errors retain standard exit 2.
+`audit-dir --format sarif` changes representation, not compliance flags.
+
+## Wire formats and schemas
+
+| Format | v1 guarantee |
+|:--|:--|
+| Inspection JSON | `schema_version: 1`, detected modality/format, raw receipt, verification scope, signature/key/content verdicts and `verification_passed` retain meaning |
+| Audit JSON | `schema_version: 1`, `auditor_version`, `path_base: audit-directory`, relative paths, `summary`, `files`; existing seven statuses and deterministic ordering remain stable |
+| SARIF | SARIF `version: 2.1.0`; five baseline rule IDs, levels and `aegismark/v1` partial fingerprint algorithm are documented in [SARIF.md](SARIF.md). Additional rules may be introduced in a minor release |
+| Doctor JSON | `schema_version: 1`, `version`, Boolean `ready`, `checks` with `name`, `status` (`passed`/`failed`) and details or error; additional probes/fields can be added |
+| Studio trust JSON | `schema_version: 1`, `keyring`, `key_count`, `log`, `inclusion`, `proof_valid`, `authenticated`, `verification_passed`, `verification_scope`, `limitations`. Keyring-only validation never authenticates policy distribution |
+| Compact watermark | Existing 21-byte payload layout, version, compact IDs and HMAC validation remain readable; no silent wire-layout changes |
+| Receipt envelopes | Existing modality statement kinds, schema/version fields, signature domains, canonical UTF-8 JSON, byte/member digest scopes and HMAC-SHA256/Ed25519 algorithms remain verifiable |
+| Keyring/log | Keyring `schema_version: 1`, exact key-record rules, canonical JSONL entry fields, domain-separated SHA-256 Merkle construction and checkpoint signature message remain unchanged |
+| Inclusion proof | `entry_hash`, zero-based `index`, `tree_size`, leaf-to-root `proof`, `merkle_root`; root and size must refer to the same retained checkpoint |
+
+Schemas and canonical encodings are defined by [algorithms](ALGORITHMS.md),
+[Office/audit](OFFICE_AUDIT.md), [trust/transparency](TRUST_TRANSPARENCY.md),
+[PDF/inspection](PDF_INSPECT.md) and the protocol implementations tested by
+round-trip and invalid-input fixtures. The JSON-LD exporter remains
+C2PA-inspired AegisMark vocabulary; it does not create a C2PA manifest.
+Trust is never inferred solely from an embedded public key. Unknown/revoked
+policy keys fail enforced verification; historically rotated keys retain their
+documented warning. No keyring file or retained checkpoint authenticates itself.
+
+## Deprecation policy
+
+A documented public API can be deprecated only with a replacement and migration
+guide in the changelog. Keep it functional for at least two minor releases and
+six months, whichever is longer, and remove it no earlier than the next major
+release. Deprecation warnings belong to explicit deprecated usage, never normal
+imports or supported commands. Human-readable text may improve without a
+deprecation period; integrations should consume JSON, SARIF and exit statuses.
+Security fixes that close unintended acceptance are described with migration
+impact and regression evidence.
+
+## Release verification
+
+All release gates must pass: Ruff lint/format, mypy, the complete pytest suite,
+sdist and wheel build, and `python -I scripts/smoke_wheel.py` against the built
+wheel. Tests validate SARIF using a vendored official OASIS schema, run actual
+doctor probes, freeze SDK/CLI contracts, and exercise the trust workspace over
+loopback HTTP. Studio DOM/API evidence explicitly distinguishes its modeled DOM
+from rendered-browser inspection. No GitHub upload or publication is implied
+by these local checks.

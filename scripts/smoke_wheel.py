@@ -39,6 +39,7 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
     from aegismark.cli import main as cli_main
     from aegismark.code import embed_code, embed_text
     from aegismark.crypto.asymmetric import generate_ed25519_keypair
+    from aegismark.doctor import run_diagnostics
     from aegismark.image import BlindWatermarker
     from aegismark.inspect import inspect_artifact, to_c2pa_jsonld
     from aegismark.office import (
@@ -48,6 +49,7 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         verify_office,
     )
     from aegismark.pdf import embed_pdf, make_minimal_pdf, verify_pdf
+    from aegismark.report.sarif import render_audit_sarif
     from aegismark.sbom import attest_sbom, generate_sbom
     from aegismark.trust import Keyring, key_id
     from aegismark.trust.transparency import (
@@ -56,15 +58,34 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         verify_log,
     )
     from aegismark.vector import embed_svg
+    from aegismark.web.trust import verify_trust_request
 
-    assert aegismark.__version__ == version("aegismark") == "0.9.0"
+    assert aegismark.__version__ == version("aegismark") == "1.0.0"
     package_metadata = metadata("aegismark")
     assert package_metadata["License-Expression"] == "Apache-2.0"
     assert set(package_metadata.get_all("License-File", [])) == {"LICENSE", "NOTICE"}
+    assert "Development Status :: 5 - Production/Stable" in package_metadata.get_all(
+        "Classifier", []
+    )
+    assert aegismark.__all__ == ["__version__"]
     assert 'data-tab="pdf"' in files("aegismark.web").joinpath("studio.html").read_text(
         encoding="utf-8"
     )
     assert files("aegismark").joinpath("py.typed").is_file()
+    studio_html = (
+        files("aegismark.web").joinpath("studio.html").read_text(encoding="utf-8")
+    )
+    assert 'data-tab="trust"' in studio_html and studio_html.count('role="tab"') == 9
+    diagnostic_report = run_diagnostics()
+    assert diagnostic_report["ready"], diagnostic_report
+    trust_demo = verify_trust_request({"demo": True})
+    assert (
+        trust_demo["authenticated"] and trust_demo["inclusion"]["verification_passed"]
+    )
+    demo_inputs = trust_demo["demo_inputs"]
+    assert verify_trust_request({**demo_inputs, "proof": trust_demo["inclusion"]})[
+        "proof_valid"
+    ]
     assert 'data-tab="office"' in files("aegismark.web").joinpath(
         "studio.html"
     ).read_text(encoding="utf-8")
@@ -191,6 +212,8 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         parallel = audit_directory(root, key, workers=4, excludes=("inventory/**",))
         assert render_audit_json(serial) == render_audit_json(parallel)
         assert serial["summary"]["status_counts"]["verified"] == 11, serial
+        sarif = json.loads(render_audit_sarif(serial))
+        assert sarif["version"] == "2.1.0" and sarif["runs"][0]["results"] == []
         assert (
             audit_exit_code(serial, fail_on_tampered=True, fail_on_unsigned=True) == 0
         )
@@ -210,6 +233,15 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         historical = inspect_artifact(signed_pdf, keyring=policy)
         assert historical["verification_passed"]
         assert historical["trust_state"] == "trusted-rotated"
+        # A real keyring rejection must survive packaged SARIF serialization.
+        unknown_policy = Keyring.from_json(b'{"schema_version":1,"keys":[]}')
+        untrusted_audit = audit_directory(trust_root, keyring=unknown_policy)
+        untrusted_results = json.loads(render_audit_sarif(untrusted_audit))["runs"][0][
+            "results"
+        ]
+        assert any(
+            row["ruleId"] == "AEGIS-KEY-UNTRUSTED-003" for row in untrusted_results
+        )
         log = TransparencyLog(trust_root / "receipts.jsonl")
         log.append(
             artifact_path="signed.pdf",
@@ -267,6 +299,11 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         "jsonld_receipts_preserved": True,
         "packaged_studio_pdf_tab": True,
         "packaged_studio_office_tab": True,
+        "packaged_studio_trust_tab": True,
+        "doctor_all_probes_passed": True,
+        "sarif_export_and_trust_mapping": True,
+        "in_memory_checkpoint_and_inclusion": True,
+        "production_stable_classifier": True,
         "office_algorithms": ["HMAC-SHA256", "Ed25519"],
         "audit_serial_parallel_identical": True,
         "tamper_rejected": True,

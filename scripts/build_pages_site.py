@@ -324,6 +324,8 @@ def render_portal_index(record: dict[str, Any]) -> str:
         "--fail-on-tampered --fail-on-unsigned --output audit.json\n"
         "aegismark audit-dir assets --secret-file key.txt "
         "--format html --output audit.html\n"
+        "aegismark audit-dir . --format sarif --output audit.sarif\n"
+        "aegismark doctor --json\n"
         "aegismark trust init --keyring trust.json\n"
         "aegismark trust add --keyring trust.json --public-key ed25519_pub.pem "
         '--label release --owner "SEU-CyberSec"\n'
@@ -561,13 +563,13 @@ def render_portal_index(record: dict[str, Any]) -> str:
         <p class="muted" data-lang="zh">DOCX / XLSX / PPTX 使用已有
         Ed25519 或 HMAC-SHA256 签名，绑定全部原始 ZIP 部件，保留用户 XML。
         实测 Office 预期 {_escape(office_status)}，目录审计预期
-        {_escape(audit_status)}。十模态递归扫描支持确定性 JSON、HTML、Markdown
+        {_escape(audit_status)}。十模态递归扫描支持确定性 JSON、HTML、Markdown、SARIF
         报告与 CI 失败策略。</p>
         <p class="muted" data-lang="en">DOCX / XLSX / PPTX bind every original
         ZIP member with existing Ed25519 or HMAC-SHA256 signatures and preserve
         document XML. Measured Office expectations {_escape(office_status)};
         directory audit expectations {_escape(audit_status)}. Ten modalities,
-        deterministic JSON / HTML / Markdown, bounded parallel workers and
+        deterministic JSON / HTML / Markdown / SARIF 2.1.0, bounded parallel workers and
         CI flags for tampered, unsigned or unverified evidence.</p>
       </article>
       <article class="feature" id="trust-transparency-features">
@@ -582,6 +584,21 @@ def render_portal_index(record: dict[str, Any]) -> str:
         binary Merkle inclusion proofs and signed checkpoints expose changes to
         retained history. Complete-tail deletion requires an independently
         retained trusted checkpoint to detect.</p>
+      </article>
+      <article class="feature" id="stable-ga-features">
+        <span class="tag">Production / Stable · v{version_text}</span>
+        <h3 data-lang="zh">SARIF 代码扫描、环境自检与稳定 API</h3>
+        <h3 data-lang="en">SARIF Code Scanning, Doctor &amp; Stable API</h3>
+        <p class="muted" data-lang="zh">SARIF 2.1.0 使用稳定规则与相对路径，
+        支持 GitHub Code Scanning。doctor 检查十模态、Ed25519、DCT/ECC 与
+        Merkle 引擎。Studio 第九个双语标签页在内存中验证信任库、日志、检查点和
+        包含证明。v1.x CLI、JSON 与回执遵循 SemVer 兼容性和弃用政策。</p>
+        <p class="muted" data-lang="en">SARIF 2.1.0 provides stable rule IDs,
+        fingerprints and relative paths for GitHub Code Scanning. Doctor checks
+        ten modalities, Ed25519, DCT/ECC and the Merkle engine. The ninth bilingual
+        Studio tab verifies policy, logs, checkpoints and inclusion proofs in
+        bounded memory. v1.x CLI, JSON and receipts have a SemVer
+        stability contract.</p>
       </article>
     </div>
   </section>

@@ -178,6 +178,50 @@ advance the prefix; the creation method refuses rollback below an existing
 sibling anchor. This is a local prefix check, not a compact Merkle consistency
 proof protocol.
 
+## Offline Studio workspace (v1.0.0)
+
+The ninth bilingual tab, **Trust & Transparency / 信任库与透明日志**, accepts
+keyring JSON, canonical JSONL, an optional independently retained checkpoint,
+an optional pinned Ed25519 public key and an optional inclusion index/proof.
+Files can be loaded or pasted. Demo data uses an ephemeral public test key;
+the private key is never returned. Results and proofs can be inspected as JSON
+and verification results downloaded. All operations run offline without CDNs.
+
+`POST /api/trust/verify-log` takes a JSON object with these optional fields:
+
+| Field | Contract and bound |
+|:--|:--|
+| `keyring` | JSON object or JSON text; 256 KiB; same strict v1 key-record/rotation validation |
+| `log_jsonl` | UTF-8 JSONL text; 1 MiB, at most 2048 entries; existing 16 KiB per-entry limit |
+| `checkpoint` | JSON object/text; 16 KiB; same signed/unsigned checkpoint protocol |
+| `public_key_pem` | One Ed25519 SPKI PEM; 4096 UTF-8 bytes |
+| `index` | Nonnegative integer; generates a proof at that index |
+| `proof` | Proof JSON object/text; 16 KiB; required entry hash, index, tree size, siblings and root |
+| `demo` | Boolean; `true` must be the only field and generates public illustrative inputs |
+
+The route rejects bodies above 2 MiB before reading them, duplicate JSON fields,
+nonfinite values, malformed schemas, out-of-bounds indexes and unknown request
+fields. The existing loopback Host, same-origin, no-cache and CSP controls apply.
+Filenames inside records are inert text; this route never opens paths or saves
+uploads. `Keyring.from_json`, `parse_log_bytes` and `verify_log_bytes` share the
+file engine's validation without filesystem access.
+
+A keyring without a log returns `verification_scope: keyring-structure-only`
+and `authenticated: false`; syntax validation cannot authenticate policy
+distribution. An empty JSONL log is valid but has no inclusion indexes.
+A log without a checkpoint can pass chain validation while remaining
+unauthenticated. A supplied key/policy requires a signed checkpoint for log
+verification. A revoked/unknown signer or a conflicting full-key pin fails.
+
+When the log extends a valid checkpoint, generated proofs use its retained
+prefix, so the proof root and size match that checkpoint. A supplied proof must
+agree with the uploaded log's entry, root and tree size as well as verify its
+Merkle path. Results separate `log`, `inclusion`, `proof_valid` and overall
+`verification_passed`/`authenticated`. Invalid evidence can return HTTP 200 with
+a false verification verdict; malformed input returns HTTP 400 JSON, and an
+oversized HTTP body returns 413. No result asserts receipt-content authenticity
+or immutable storage solely because a log's structure is valid.
+
 ## Honest threat boundaries
 
 - Deleting/reordering interior entries, modifying fields and breaking hashes or

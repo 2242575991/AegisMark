@@ -174,11 +174,22 @@ def _read_entries(path: Path) -> tuple[bytes, list[dict[str, Any]]]:
     if path.stat().st_size > MAX_LOG_BYTES:
         raise ValueError("transparency log exceeds 64 MiB")
     raw = path.read_bytes()
+    return raw, parse_log_bytes(raw)
+
+
+def parse_log_bytes(
+    raw: bytes, *, max_entries: int | None = None
+) -> list[dict[str, Any]]:
+    """Validate a bounded canonical JSONL snapshot without filesystem access."""
+    if len(raw) > MAX_LOG_BYTES:
+        raise ValueError("transparency log exceeds 64 MiB")
     if raw and not raw.endswith(b"\n"):
         raise ValueError("incomplete log tail: missing final newline")
     entries: list[dict[str, Any]] = []
     prior = GENESIS_HASH
     for index, line in enumerate(raw.split(b"\n")[:-1]):
+        if max_entries is not None and index >= max_entries:
+            raise ValueError("transparency log entry limit exceeded")
         if not line or len(line) > MAX_ENTRY_BYTES:
             raise ValueError(f"empty or oversized log entry at index {index}")
         entry = strict_json(line)
@@ -201,7 +212,7 @@ def _read_entries(path: Path) -> tuple[bytes, list[dict[str, Any]]]:
             raise ValueError(f"noncanonical log JSON at index {index}")
         entries.append(entry)
         prior = entry["entry_hash"]
-    return raw, entries
+    return entries
 
 
 @dataclass(frozen=True)
@@ -293,7 +304,24 @@ def verify_log(
     an anchor is reported explicitly. Pass a separately retained checkpoint to defend
     against an actor able to replace or delete both local files.
     """
-    result: dict[str, Any] = {
+    try:
+        path = Path(log_path)
+        raw, _ = _read_entries(path)
+        sibling = Path(str(path) + ".checkpoint.json")
+        if checkpoint is None and sibling.exists():
+            checkpoint = sibling
+        return verify_log_bytes(
+            raw,
+            checkpoint=_checkpoint(checkpoint) if checkpoint is not None else None,
+            public_key=public_key,
+            keyring=load_keyring(keyring),
+        )
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        return {**_log_result(), "reason": str(exc)}
+
+
+def _log_result() -> dict[str, Any]:
+    return {
         "verification_passed": False,
         "chain_valid": False,
         "checkpoint_valid": None,
@@ -305,18 +333,32 @@ def verify_log(
         "tail_protected": False,
         "reason": "",
     }
+
+
+def verify_log_bytes(
+    raw: bytes,
+    *,
+    checkpoint: Checkpoint | Mapping[str, Any] | None = None,
+    public_key: str | bytes | None = None,
+    keyring: Keyring | None = None,
+) -> dict[str, Any]:
+    """Verify an in-memory snapshot and optional in-memory retained anchor.
+
+    No filenames are accepted for policy or checkpoint inputs. An unsigned
+    checkpoint checks consistency only; signature_valid and key_trusted report
+    whether an anchor is authenticated by a configured key.
+    """
+    result = _log_result()
     try:
-        path = Path(log_path)
-        _, entries = _read_entries(path)
+        entries = parse_log_bytes(raw)
         result.update(
             chain_valid=True,
             tree_size=len(entries),
             merkle_root=compute_merkle_root(entries),
         )
-        policy = load_keyring(keyring)
-        sibling = Path(str(path) + ".checkpoint.json")
-        if checkpoint is None and sibling.exists():
-            checkpoint = sibling
+        if keyring is not None and not isinstance(keyring, Keyring):
+            raise ValueError("in-memory verification requires a Keyring snapshot")
+        policy = keyring
         if checkpoint is None:
             if public_key is not None or policy is not None:
                 raise ValueError(
@@ -329,7 +371,11 @@ def verify_log(
                 "deletion and rewrites are not detectable",
             )
             return result
-        anchor = _checkpoint(checkpoint)
+        anchor = (
+            checkpoint
+            if isinstance(checkpoint, Checkpoint)
+            else Checkpoint.from_dict(dict(checkpoint))
+        )
         result.update(checkpoint_valid=False, checkpoint_tree_size=anchor.tree_size)
         _check_prefix(entries, anchor)
         if anchor.signature_b64 is not None:

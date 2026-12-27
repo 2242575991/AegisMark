@@ -56,6 +56,7 @@ from aegismark.office import (
 from aegismark.pdf import embed_pdf, make_minimal_pdf, verify_pdf
 from aegismark.report.html_dashboard import residual_heatmap
 from aegismark.vector import embed_svg, extract_svg, svg_capacity, verify_svg
+from aegismark.web.trust import MAX_TRUST_BODY_BYTES, verify_trust_request
 
 HTML = files("aegismark.web").joinpath("studio.html").read_text(encoding="utf-8")
 
@@ -503,6 +504,7 @@ def _office(data: Json, operation: str) -> Json:
 
 
 _ROUTES: dict[str, Callable[[Json], Json]] = {
+    "/api/trust/verify-log": verify_trust_request,
     "/api/office/embed": lambda data: _office(data, "embed"),
     "/api/office/extract": lambda data: _office(data, "extract"),
     "/api/office/verify": lambda data: _office(data, "verify"),
@@ -622,8 +624,13 @@ class StudioHandler(BaseHTTPRequestHandler):
         except ValueError:
             self.send_error(400, "invalid Content-Length")
             return
-        if length > MAX_BODY_BYTES:
-            self.send_error(413, f"request exceeds {MAX_BODY_BYTES} bytes")
+        limit = (
+            MAX_TRUST_BODY_BYTES
+            if self.path == "/api/trust/verify-log"
+            else MAX_BODY_BYTES
+        )
+        if length > limit:
+            self.send_error(413, f"request exceeds {limit} bytes")
             return
         if self.headers.get_content_type() != "application/json":
             self.send_error(415, "Content-Type must be application/json")
@@ -632,7 +639,9 @@ class StudioHandler(BaseHTTPRequestHandler):
             raw = self.rfile.read(length)
             if len(raw) != length:
                 raise ValueError("incomplete request body")
-            data = json.loads(raw.decode("utf-8"), parse_constant=_reject_constant)
+            from aegismark.trust._validation import strict_json
+
+            data = strict_json(raw)
             if not isinstance(data, dict):
                 raise ValueError("request must be a JSON object")
             self._json(200, _ROUTES[self.path](data))

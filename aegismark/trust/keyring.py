@@ -152,10 +152,23 @@ class Keyring:
     """A validated snapshot; call methods to persist changes atomically."""
 
     def __init__(self, path: str | Path) -> None:
-        self.path = Path(path)
+        self.path: Path | None = Path(path)
         if self.path.stat().st_size > MAX_KEYRING_BYTES:
             raise ValueError("keyring exceeds 4 MiB")
-        self._source = self.path.read_bytes()
+        self._load(self.path.read_bytes())
+
+    @classmethod
+    def from_json(cls, raw: bytes) -> Keyring:
+        """Validate a read-only policy snapshot entirely in memory."""
+        snapshot = cls.__new__(cls)
+        snapshot.path = None
+        snapshot._load(raw)
+        return snapshot
+
+    def _load(self, raw: bytes) -> None:
+        if len(raw) > MAX_KEYRING_BYTES:
+            raise ValueError("keyring exceeds 4 MiB")
+        self._source = raw
         document = strict_json(self._source)
         if (
             not isinstance(document, dict)
@@ -221,6 +234,8 @@ class Keyring:
         return {"schema_version": 1, "keys": [r.to_dict() for r in self.keys]}
 
     def _save(self, records: list[KeyRecord]) -> None:
+        if self.path is None:
+            raise ValueError("in-memory keyring snapshots are read-only")
         indexed = self._validate(records)
         raw = (
             canonical_json(

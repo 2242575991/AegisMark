@@ -7,25 +7,14 @@ import json
 import os
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from aegismark import __version__
-from aegismark.code import (
-    code_capacity,
-    embed_code,
-    embed_text,
-    extract_code,
-    extract_text,
-)
-from aegismark.crypto.payload import Secret
 from aegismark.errors import AegisMarkError
-from aegismark.image import (
-    DEFAULT_ROTATION_ANGLES,
-    MEDIA_MANIFEST_NAME,
-    BlindWatermarker,
-    TamperGuard,
-)
 from aegismark.io_utils import atomic_write, save_png
+
+if TYPE_CHECKING:
+    from aegismark.crypto.payload import Secret
 
 
 def _optional_secret(args: argparse.Namespace) -> Secret | None:
@@ -45,7 +34,7 @@ def _secret(args: argparse.Namespace) -> Secret:
     return value
 
 
-def _parser() -> argparse.ArgumentParser:
+def _parser(*, doctor_only: bool = False) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="aegismark",
         description="Authenticated image, SVG, WAV, PDF, Office, source, "
@@ -55,6 +44,14 @@ def _parser() -> argparse.ArgumentParser:
         "--version", action="version", version=f"AegisMark {__version__}"
     )
     commands = parser.add_subparsers(dest="command", required=True)
+    doctor = commands.add_parser(
+        "doctor", help="check local environment and crypto readiness"
+    )
+    doctor.add_argument(
+        "--json", action="store_true", help="emit a structured readiness report"
+    )
+    if doctor_only:
+        return parser
     _add_provenance_commands(commands)
     _add_multimodal_commands(commands)
     _add_document_commands(commands)
@@ -199,6 +196,25 @@ def _parser() -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     command = args.command
+    if command == "doctor":
+        from aegismark.doctor import run_diagnostics
+
+        diagnostic_report = run_diagnostics()
+        return diagnostic_report, 0 if diagnostic_report["ready"] else 1
+    from aegismark.code import (
+        code_capacity,
+        embed_code,
+        embed_text,
+        extract_code,
+        extract_text,
+    )
+    from aegismark.image import (
+        DEFAULT_ROTATION_ANGLES,
+        MEDIA_MANIFEST_NAME,
+        BlindWatermarker,
+        TamperGuard,
+    )
+
     if command in {"trust", "log"}:
         from aegismark.trust.cli import run
 
@@ -440,13 +456,20 @@ def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
 
 def main(argv: list[str] | None = None) -> int:
     """Return 0 for success, 1 for absent/tampered evidence, 2 for input errors."""
-    args = _parser().parse_args(argv)
+    arguments = sys.argv[1:] if argv is None else argv
+    # Diagnostics must start even when a runtime dependency cannot be imported.
+    doctor_only = bool(arguments and arguments[0] in {"doctor", "--version"})
+    args = _parser(doctor_only=doctor_only).parse_args(arguments)
     try:
         data, status = _run(args)
         if args.command == "audit-dir":
             from aegismark.audit import render_audit_json
 
             print(data.pop("rendered_report", "") or render_audit_json(data), end="")
+        elif args.command == "doctor" and not args.json:
+            from aegismark.doctor import format_diagnostics
+
+            print(format_diagnostics(data), end="")
         elif args.command == "inspect" and not args.json and not args.c2pa_jsonld:
             from aegismark.inspect import format_summary
 
@@ -595,7 +618,7 @@ def _add_audit_command(commands: Any) -> None:
     auditor.add_argument("--workers", type=int, default=4)
     auditor.add_argument("--exclude", action="append", default=[], metavar="GLOB")
     auditor.add_argument(
-        "--format", choices=("json", "html", "markdown"), default="json"
+        "--format", choices=("json", "html", "markdown", "sarif"), default="json"
     )
     auditor.add_argument("--output", type=Path)
     auditor.add_argument("--strength", type=float, default=28)
@@ -613,6 +636,7 @@ def _run_audit(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
         render_audit_json,
         render_audit_markdown,
     )
+    from aegismark.report.sarif import render_audit_sarif
 
     excludes = list(args.exclude)
     if args.output:
@@ -637,15 +661,15 @@ def _run_audit(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
         strength=args.strength,
         audio_strength=args.audio_strength,
     )
+    render = {
+        "json": render_audit_json,
+        "html": render_audit_html,
+        "markdown": render_audit_markdown,
+        "sarif": render_audit_sarif,
+    }[args.format]
     if args.output:
-        render = {
-            "json": render_audit_json,
-            "html": render_audit_html,
-            "markdown": render_audit_markdown,
-        }[args.format]
         atomic_write(args.output, render(result).encode("utf-8"))
     elif args.format != "json":
-        render = render_audit_html if args.format == "html" else render_audit_markdown
         # main() handles textual formats so stdout remains one complete report.
         result = {**result, "rendered_report": render(result)}
     return result, audit_exit_code(

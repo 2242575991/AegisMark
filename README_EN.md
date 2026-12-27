@@ -16,9 +16,31 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.9.0 adds local publisher trust, key rotation and checkpointed Merkle transparency, with explicit formats, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.0.0 is the stable release, adding SARIF 2.1.0 export, environment diagnostics and an offline trust workspace, with explicit formats, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
+
+## Stable release 1.0.0
+
+```bash
+aegismark doctor
+aegismark doctor --json
+aegismark audit-dir . --format sarif --output audit.sarif
+aegismark studio --open-browser
+```
+
+The ninth Studio tab, **Trust & Transparency**, inspects keyring JSON, verifies
+canonical JSONL logs and optional signed checkpoints, and generates/verifies
+Merkle inclusion proofs. Uploads remain in bounded memory; no external CDN is
+used. An unanchored chain cannot expose complete-tail deletion. The operator
+must authenticate policy distribution and retain trusted checkpoints separately.
+
+`doctor` checks the Python/package versions, Ed25519, image DCT/ECC recovery,
+all ten modality handlers, key rotation/revocation and signed Merkle checkpoints;
+readiness failures return 1. See [API stability](docs/API_STABILITY.md) for the
+SemVer and deprecation contract and [SARIF](docs/SARIF.md) for rule mappings and
+a ready-to-use GitHub Actions upload workflow. Release gates run the complete
+suite of over 2,000 tests plus lint, types, build and isolated wheel checks.
 
 ## Features
 
@@ -41,7 +63,7 @@ Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU 
 | PDF | Append-only comments and linked classic/stream cross-reference revisions | Full original bytes, owner, asset and timestamp bound by HMAC-SHA256/Ed25519; no PDF dependency |
 | Office | DOCX/XLSX/PPTX, stdlib ZIP/XML and existing Ed25519/HMAC signatures | Binds every original package member; document XML/media retained; only content types augmented |
 | Universal inspector | Content detection across ten modalities; human, JSON and C2PA-inspired JSON-LD | Preserves raw receipts, identity/digest claims, key trust and verification scope |
-| Directory audit | Bounded parallel recursive inspection; deterministic JSON/HTML/Markdown | Per-file status and coverage; independent CI flags for tampered, unsigned or unverified evidence |
+| Directory audit | Bounded parallel recursive inspection; deterministic JSON/HTML/Markdown/SARIF | Per-file status and coverage; independent CI flags for tampered, unsigned or unverified evidence |
 | Benchmark | Three original procedural fixtures × twenty transformations, source cases and controls | JSON, CSV, Markdown and actual example artifacts; failures remain visible |
 
 ## Publisher trust and transparency (v0.9.0)

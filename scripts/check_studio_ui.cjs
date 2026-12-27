@@ -1,7 +1,7 @@
 /* Optional Node-only UI regression check against an already running local Studio.
  * This small DOM model checks control lifecycle and JS/API wiring, not rendering.
- * Usage: node scripts/check_studio_ui.cjs http://127.0.0.1:8766
- * No npm dependency, external browser, audio playback or persistent file writes.
+ * Usage: node scripts/check_studio_ui.cjs http://127.0.0.1:8766 [evidence.json]
+ * No npm dependency, external browser or audio playback. Optional JSON evidence.
  */
 'use strict';
 const assert = require('node:assert/strict');
@@ -46,7 +46,7 @@ async function main() {
     roots.push(element);
   };
   for (const id of ['language', 'panels', 'owner', 'asset', 'secret', 'strength']) initial(id);
-  for (const mode of ['image', 'tamper', 'code', 'text', 'svg', 'audio', 'pdf', 'office']) initial('tab-' + mode);
+  for (const mode of ['image', 'tamper', 'code', 'text', 'svg', 'audio', 'pdf', 'office', 'trust']) initial('tab-' + mode);
   const walk = () => {
     const all = [];
     const visit = node => { all.push(node); node.children.forEach(visit); };
@@ -144,6 +144,62 @@ async function main() {
     assert.equal(getEvidence().verification_passed, false);
     byId('secret').value = 'public-ui-regression-key';
   }
-  console.log('Studio DOM/API regression passed: bilingual controls, WAV/PDF/Office demos, exact receipts, wrong keys and Office downloads.');
+  await byId('tab-trust').dispatch('click');
+  assert.equal(byId('panel-trust').hidden, false);
+  const trustAction = name => walk().find(element => element.dataset.mode === 'trust' && element.dataset.action === name);
+  const trustEvidence = () => JSON.parse(byId('evidence-trust').children.find(element => element.tagName === 'details').children.find(element => element.tagName === 'pre').textContent);
+  await trustAction('demo').dispatch('click');
+  assert.equal(byId('status-trust').className, 'status', byId('status-trust').textContent);
+  assert.equal(trustEvidence().authenticated, true);
+  assert.equal(byId('evidence-trust').children[0].dataset.i18n, 'trustAuthenticated');
+  assert.equal(trustEvidence().inclusion.verification_passed, true);
+  assert.equal(trustEvidence().inclusion.authenticated, true);
+  assert.equal(byId('gallery-trust').children[0].download, 'aegismark-trust-verification.json');
+  const original = Object.fromEntries(['trust-keyring', 'trust-log', 'trust-checkpoint', 'trust-proof', 'trust-index'].map(id => [id, byId(id).value]));
+  await byId('language').dispatch('click');
+  for (const [id, value] of Object.entries(original)) assert.equal(byId(id).value, value);
+  await trustAction('verify').dispatch('click');
+  assert.equal(trustEvidence().proof_valid, true);
+  assert.equal(trustEvidence().verification_passed, true);
+  const proof = JSON.parse(byId('trust-proof').value);
+  proof.merkle_root = '0'.repeat(64);
+  byId('trust-proof').value = JSON.stringify(proof);
+  await trustAction('verify').dispatch('click');
+  assert.equal(trustEvidence().proof_valid, false);
+  assert.equal(trustEvidence().verification_passed, false);
+  assert.equal(byId('status-trust').className, 'status error');
+  byId('trust-proof').value = original['trust-proof'];
+  const policy = JSON.parse(byId('trust-keyring').value);
+  Object.assign(policy.keys[0], {status: 'revoked', revoked_at: 4, revocation_reason: 'UI test revocation'});
+  byId('trust-keyring').value = JSON.stringify(policy);
+  await trustAction('verify').dispatch('click');
+  assert.equal(trustEvidence().verification_passed, false);
+  assert.equal(trustEvidence().log.trust_state, 'revoked');
+  for (const id of ['trust-keyring', 'trust-checkpoint', 'trust-proof']) byId(id).value = '';
+  await trustAction('verify').dispatch('click');
+  assert.equal(trustEvidence().verification_passed, true);
+  assert.equal(trustEvidence().authenticated, false);
+  assert.equal(trustEvidence().inclusion.authenticated, false);
+  assert.equal(byId('evidence-trust').children[0].dataset.i18n, 'trustConsistent');
+  const health = await (await fetch(new URL('/api/health', base))).json();
+  const record = {
+    version: health.version,
+    check: 'modeled Node DOM plus real loopback HTTP API, not rendered-browser inspection',
+    tab_count: 9,
+    bilingual_controls: true, wav_pdf_office_demos: true,
+    office_formats: ['docx', 'xlsx', 'pptx'], office_download_extensions: true,
+    wrong_keys_rejected: true, trust_signed_checkpoint: true,
+    trust_inclusion_generation_and_verification: true,
+    trust_invalid_proof_rejected: true, trust_revoked_signer_rejected: true,
+    trust_unanchored_limitations_preserved: true, trust_json_download: true,
+    trust_inputs_preserved_on_language_change: true, exit_code: 0,
+    trust_consistency_badge_does_not_claim_authentication: true,
+  };
+  if (process.argv[3]) {
+    const output = path.resolve(process.argv[3]);
+    fs.mkdirSync(path.dirname(output), {recursive: true});
+    fs.writeFileSync(output, JSON.stringify(record, null, 2) + '\n');
+  }
+  console.log(JSON.stringify(record));
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

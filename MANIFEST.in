@@ -2,4 +2,4 @@ include LICENSE NOTICE AUTHORS.md CONTRIBUTORS.md CITATION.cff README.md README_
 recursive-include docs *.md *.json
 recursive-include aegismark py.typed
 recursive-include scripts *.py *.cjs
-recursive-include tests *.py
+recursive-include tests *.py *.json

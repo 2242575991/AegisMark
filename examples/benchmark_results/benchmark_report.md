@@ -1,6 +1,6 @@
 # AegisMark — Reproducible Multimodal Benchmark
 
-Generated: 2026-12-27T00:59:04.105926+00:00. AegisMark 0.9.0.
+Generated: 2026-12-27T04:46:43.601363+00:00. AegisMark 1.0.0.
 
 ## Protocol
 
@@ -124,12 +124,12 @@ Audio uses non-musical seeded PCM noise. SNR measures signal error, not perceptu
 | HMAC-SHA256 | noise_sigma5_pcm | True | False | 34.81 |
 | HMAC-SHA256 | riff_recontainer | True | True | 34.81 |
 | HMAC-SHA256 | replacement | False | False | 34.81 |
-| Ed25519 | none | True | True | 34.75 |
-| Ed25519 | amplitude_90 | True | False | 34.75 |
-| Ed25519 | amplitude_110 | True | False | 34.75 |
-| Ed25519 | noise_sigma5_pcm | True | False | 34.75 |
-| Ed25519 | riff_recontainer | True | True | 34.75 |
-| Ed25519 | replacement | False | False | 34.75 |
+| Ed25519 | none | True | True | 34.72 |
+| Ed25519 | amplitude_90 | True | False | 34.72 |
+| Ed25519 | amplitude_110 | True | False | 34.72 |
+| Ed25519 | noise_sigma5_pcm | True | False | 34.72 |
+| Ed25519 | riff_recontainer | True | True | 34.72 |
+| Ed25519 | replacement | False | False | 34.72 |
 
 | Authentication | Bundle change | Passed | Expected | Assets |
 |:--|:--|:--:|:--:|--:|
@@ -231,7 +231,7 @@ Live acceptance and expected rejections. A retained authenticated checkpoint anc
 
 ## Tamper localization
 
-Block mask IoU: **1.0000**; false-positive pixels: **0**; clean invalid blocks: **0**; protected-image PSNR: **58.01 dB**. The aligned block-splice example is saved with its pixel mask and red overlay.
+Block mask IoU: **1.0000**; false-positive pixels: **0**; clean invalid blocks: **0**; protected-image PSNR: **58.00 dB**. The aligned block-splice example is saved with its pixel mask and red overlay.
 
 ## Controls and interpretation
 

@@ -1,0 +1,6172 @@
+{
+  "cli": {
+    "": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "version",
+        "flags": [
+          "--version"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    ],
+    "audio": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    ],
+    "audio embed": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": 0.18,
+        "dest": "strength",
+        "flags": [
+          "--strength"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "float"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "owner",
+        "flags": [
+          "--owner"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "asset_id",
+        "flags": [
+          "--asset-id"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "timestamp",
+        "flags": [
+          "--timestamp"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "signing_key",
+        "flags": [
+          "--signing-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "receipt",
+        "flags": [
+          "--receipt"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "audio extract": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": 0.18,
+        "dest": "strength",
+        "flags": [
+          "--strength"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "float"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "audio verify": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": 0.18,
+        "dest": "strength",
+        "flags": [
+          "--strength"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "float"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "receipt",
+        "flags": [
+          "--receipt"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "audit-dir": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "directory",
+        "flags": [],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "keyring",
+        "flags": [
+          "--keyring"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": 4,
+        "dest": "workers",
+        "flags": [
+          "--workers"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      {
+        "choices": null,
+        "default": [],
+        "dest": "exclude",
+        "flags": [
+          "--exclude"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": [
+          "json",
+          "html",
+          "markdown",
+          "sarif"
+        ],
+        "default": "json",
+        "dest": "format",
+        "flags": [
+          "--format"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": 28,
+        "dest": "strength",
+        "flags": [
+          "--strength"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "float"
+      },
+      {
+        "choices": null,
+        "default": 0.18,
+        "dest": "audio_strength",
+        "flags": [
+          "--audio-strength"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "float"
+      },
+      {
+        "choices": null,
+        "default": false,
+        "dest": "fail_on_tampered",
+        "flags": [
+          "--fail-on-tampered"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": false,
+        "dest": "fail_on_unsigned",
+        "flags": [
+          "--fail-on-unsigned"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": false,
+        "dest": "fail_on_unverified",
+        "flags": [
+          "--fail-on-unverified"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    ],
+    "benchmark": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": "examples/benchmark_results",
+        "dest": "output_dir",
+        "flags": [
+          "--output-dir"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": 512,
+        "dest": "size",
+        "flags": [
+          "--size"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      {
+        "choices": null,
+        "default": 2027,
+        "dest": "seed",
+        "flags": [
+          "--seed"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      {
+        "choices": null,
+        "default": 28,
+        "dest": "strength",
+        "flags": [
+          "--strength"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "float"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "report",
+        "flags": [
+          "--report"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "bundle": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    ],
+    "bundle create": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input_dir",
+        "flags": [
+          "--input-dir"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output",
+          "--manifest"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "owner",
+        "flags": [
+          "--owner"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "timestamp",
+        "flags": [
+          "--timestamp"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      {
+        "choices": null,
+        "default": [],
+        "dest": "exclude",
+        "flags": [
+          "--exclude"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "signing_key",
+        "flags": [
+          "--signing-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "bundle verify": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input_dir",
+        "flags": [
+          "--input-dir"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "manifest",
+        "flags": [
+          "--manifest",
+          "--input"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "code-embed": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "owner",
+        "flags": [
+          "--owner"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "asset_id",
+        "flags": [
+          "--asset-id"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "timestamp",
+        "flags": [
+          "--timestamp"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      }
+    ],
+    "code-extract": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "doctor": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": false,
+        "dest": "json",
+        "flags": [
+          "--json"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    ],
+    "html-report": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": "SEU-CyberSec",
+        "dest": "owner",
+        "flags": [
+          "--owner"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": 28,
+        "dest": "strength",
+        "flags": [
+          "--strength"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "float"
+      }
+    ],
+    "image-batch-embed": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input_dir",
+        "flags": [
+          "--input-dir"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "manifest",
+        "flags": [
+          "--manifest"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": [],
+        "dest": "exclude",
+        "flags": [
+          "--exclude"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output_dir",
+        "flags": [
+          "--output-dir"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "owner",
+        "flags": [
+          "--owner"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": "",
+        "dest": "asset_prefix",
+        "flags": [
+          "--asset-prefix"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": 28,
+        "dest": "strength",
+        "flags": [
+          "--strength"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "float"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "signing_key",
+        "flags": [
+          "--signing-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "image-batch-verify": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input_dir",
+        "flags": [
+          "--input-dir"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "manifest",
+        "flags": [
+          "--manifest"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": [],
+        "dest": "exclude",
+        "flags": [
+          "--exclude"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "strength",
+        "flags": [
+          "--strength"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "float"
+      },
+      {
+        "choices": null,
+        "default": false,
+        "dest": "allow_rotation",
+        "flags": [
+          "--allow-rotation"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "rotation_angles",
+        "flags": [
+          "--rotation-angles"
+        ],
+        "nargs": "+",
+        "required": false,
+        "type": "float"
+      }
+    ],
+    "image-embed": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "owner",
+        "flags": [
+          "--owner"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "asset_id",
+        "flags": [
+          "--asset-id"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "timestamp",
+        "flags": [
+          "--timestamp"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      {
+        "choices": null,
+        "default": 28,
+        "dest": "strength",
+        "flags": [
+          "--strength"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "float"
+      }
+    ],
+    "image-extract": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": 28,
+        "dest": "strength",
+        "flags": [
+          "--strength"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "float"
+      },
+      {
+        "choices": null,
+        "default": false,
+        "dest": "no_crop_search",
+        "flags": [
+          "--no-crop-search"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "reference_size",
+        "flags": [
+          "--reference-size"
+        ],
+        "nargs": 2,
+        "required": false,
+        "type": "int"
+      },
+      {
+        "choices": null,
+        "default": false,
+        "dest": "allow_rotation",
+        "flags": [
+          "--allow-rotation"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "rotation_angles",
+        "flags": [
+          "--rotation-angles"
+        ],
+        "nargs": "+",
+        "required": false,
+        "type": "float"
+      }
+    ],
+    "inspect": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "path",
+        "flags": [],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "keyring",
+        "flags": [
+          "--keyring"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input_dir",
+        "flags": [
+          "--input-dir"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "receipt",
+        "flags": [
+          "--receipt"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": 28,
+        "dest": "strength",
+        "flags": [
+          "--strength"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "float"
+      },
+      {
+        "choices": null,
+        "default": 0.18,
+        "dest": "audio_strength",
+        "flags": [
+          "--audio-strength"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "float"
+      },
+      {
+        "choices": null,
+        "default": false,
+        "dest": "json",
+        "flags": [
+          "--json"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": false,
+        "dest": "c2pa_jsonld",
+        "flags": [
+          "--c2pa-jsonld"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    ],
+    "keygen": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "private_key",
+        "flags": [
+          "--private-key"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      }
+    ],
+    "log": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    ],
+    "log append": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "log",
+        "flags": [
+          "--log"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "artifact",
+        "flags": [
+          "--artifact"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "receipt",
+        "flags": [
+          "--receipt"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "modality",
+        "flags": [
+          "--modality"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "owner",
+        "flags": [
+          "--owner"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "asset_id",
+        "flags": [
+          "--asset-id"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "key_id",
+        "flags": [
+          "--key-id"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "timestamp",
+        "flags": [
+          "--timestamp"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      }
+    ],
+    "log checkpoint": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "log",
+        "flags": [
+          "--log"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "timestamp",
+        "flags": [
+          "--timestamp"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "signing_key",
+        "flags": [
+          "--signing-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "log prove": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "log",
+        "flags": [
+          "--log"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "index",
+        "flags": [
+          "--index"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "int"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "log verify": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "log",
+        "flags": [
+          "--log"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "checkpoint",
+        "flags": [
+          "--checkpoint"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "keyring",
+        "flags": [
+          "--keyring"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "office": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    ],
+    "office embed": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "signing_key",
+        "flags": [
+          "--signing-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "owner",
+        "flags": [
+          "--owner"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "asset_id",
+        "flags": [
+          "--asset-id"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "timestamp",
+        "flags": [
+          "--timestamp"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      }
+    ],
+    "office extract": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "office verify": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "pdf": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    ],
+    "pdf embed": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "signing_key",
+        "flags": [
+          "--signing-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "owner",
+        "flags": [
+          "--owner"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "asset_id",
+        "flags": [
+          "--asset-id"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "timestamp",
+        "flags": [
+          "--timestamp"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      }
+    ],
+    "pdf extract": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "pdf verify": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "receipt-sign": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": 28,
+        "dest": "strength",
+        "flags": [
+          "--strength"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "float"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "signing_key",
+        "flags": [
+          "--signing-key"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "owner",
+        "flags": [
+          "--owner"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      }
+    ],
+    "receipt-verify": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": 28,
+        "dest": "strength",
+        "flags": [
+          "--strength"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "float"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "receipt",
+        "flags": [
+          "--receipt"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      }
+    ],
+    "repo-embed": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input_dir",
+        "flags": [
+          "--input-dir"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "manifest",
+        "flags": [
+          "--manifest"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": [],
+        "dest": "exclude",
+        "flags": [
+          "--exclude"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output_dir",
+        "flags": [
+          "--output-dir"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "owner",
+        "flags": [
+          "--owner"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": "",
+        "dest": "asset_prefix",
+        "flags": [
+          "--asset-prefix"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "signing_key",
+        "flags": [
+          "--signing-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "repo-verify": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input_dir",
+        "flags": [
+          "--input-dir"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "manifest",
+        "flags": [
+          "--manifest"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": [],
+        "dest": "exclude",
+        "flags": [
+          "--exclude"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "sbom": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    ],
+    "sbom attest": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input_dir",
+        "flags": [
+          "--input-dir"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": [],
+        "dest": "exclude",
+        "flags": [
+          "--exclude"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "timestamp",
+        "flags": [
+          "--timestamp"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "issuer",
+        "flags": [
+          "--issuer"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "signing_key",
+        "flags": [
+          "--signing-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": [],
+        "dest": "artifact",
+        "flags": [
+          "--artifact"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      }
+    ],
+    "sbom generate": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input_dir",
+        "flags": [
+          "--input-dir"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": [],
+        "dest": "exclude",
+        "flags": [
+          "--exclude"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "timestamp",
+        "flags": [
+          "--timestamp"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      {
+        "choices": [
+          "cyclonedx",
+          "spdx"
+        ],
+        "default": "cyclonedx",
+        "dest": "format",
+        "flags": [
+          "--format"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "name",
+        "flags": [
+          "--name"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": "NOASSERTION",
+        "dest": "component_version",
+        "flags": [
+          "--component-version"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      }
+    ],
+    "sbom verify": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input_dir",
+        "flags": [
+          "--input-dir"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "studio": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": "127.0.0.1",
+        "dest": "host",
+        "flags": [
+          "--host"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": 8765,
+        "dest": "port",
+        "flags": [
+          "--port"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      {
+        "choices": null,
+        "default": false,
+        "dest": "open_browser",
+        "flags": [
+          "--open-browser"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    ],
+    "svg": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    ],
+    "svg embed": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "timestamp",
+        "flags": [
+          "--timestamp"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "owner",
+        "flags": [
+          "--owner"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "asset_id",
+        "flags": [
+          "--asset-id"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": false,
+        "dest": "structural",
+        "flags": [
+          "--structural"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    ],
+    "svg extract": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      }
+    ],
+    "svg verify": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      }
+    ],
+    "tamper-detect": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": 32,
+        "dest": "block_size",
+        "flags": [
+          "--block-size"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      {
+        "choices": null,
+        "default": 1,
+        "dest": "tolerance",
+        "flags": [
+          "--tolerance"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "heatmap",
+        "flags": [
+          "--heatmap"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "mask",
+        "flags": [
+          "--mask"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "tamper-protect": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": 32,
+        "dest": "block_size",
+        "flags": [
+          "--block-size"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      {
+        "choices": null,
+        "default": 1,
+        "dest": "tolerance",
+        "flags": [
+          "--tolerance"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      }
+    ],
+    "text-embed": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "output",
+        "flags": [
+          "--output"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "owner",
+        "flags": [
+          "--owner"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "asset_id",
+        "flags": [
+          "--asset-id"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "timestamp",
+        "flags": [
+          "--timestamp"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      }
+    ],
+    "text-extract": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "input",
+        "flags": [
+          "--input"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret",
+        "flags": [
+          "--secret"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "secret_file",
+        "flags": [
+          "--secret-file"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "Path"
+      }
+    ],
+    "trust": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    ],
+    "trust add": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "keyring",
+        "flags": [
+          "--keyring"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "label",
+        "flags": [
+          "--label"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "owner",
+        "flags": [
+          "--owner"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "timestamp",
+        "flags": [
+          "--timestamp"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      }
+    ],
+    "trust init": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "keyring",
+        "flags": [
+          "--keyring"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      }
+    ],
+    "trust list": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "keyring",
+        "flags": [
+          "--keyring"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      }
+    ],
+    "trust revoke": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "keyring",
+        "flags": [
+          "--keyring"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "key_id",
+        "flags": [
+          "--key-id"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "reason",
+        "flags": [
+          "--reason"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "timestamp",
+        "flags": [
+          "--timestamp"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      }
+    ],
+    "trust rotate": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "flags": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "keyring",
+        "flags": [
+          "--keyring"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "public_key",
+        "flags": [
+          "--public-key"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": "Path"
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "label",
+        "flags": [
+          "--label"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "owner",
+        "flags": [
+          "--owner"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "key_id",
+        "flags": [
+          "--key-id"
+        ],
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      {
+        "choices": null,
+        "default": null,
+        "dest": "timestamp",
+        "flags": [
+          "--timestamp"
+        ],
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      }
+    ]
+  },
+  "exports": {
+    "aegismark": [
+      "__version__"
+    ],
+    "aegismark.audio": [
+      "AudioDetection",
+      "AudioEmbedding",
+      "audio_capacity",
+      "embed_audio",
+      "extract_audio",
+      "verify_audio"
+    ],
+    "aegismark.bundle": [
+      "BUNDLE_NAME",
+      "create_bundle",
+      "verify_bundle"
+    ],
+    "aegismark.code": [
+      "code_capacity",
+      "embed_code",
+      "extract_code",
+      "SourceDetection",
+      "embed_text",
+      "extract_text",
+      "strip_invisible"
+    ],
+    "aegismark.crypto": [
+      "generate_ed25519_keypair",
+      "sign_provenance_receipt",
+      "verify_provenance_receipt",
+      "PAYLOAD_SIZE",
+      "Provenance",
+      "create_payload",
+      "derive_key",
+      "verify_payload",
+      "binomial_tail"
+    ],
+    "aegismark.ecc": [
+      "DecodeResult",
+      "WatermarkCodec",
+      "hamming_decode",
+      "hamming_encode",
+      "interleave",
+      "deinterleave"
+    ],
+    "aegismark.image": [
+      "BlindWatermarker",
+      "DEFAULT_ROTATION_ANGLES",
+      "ImageDetection",
+      "MEDIA_EXTENSIONS",
+      "MEDIA_MANIFEST_NAME",
+      "TamperGuard",
+      "TamperResult",
+      "embed_media_directory",
+      "verify_media_directory"
+    ],
+    "aegismark.office": [
+      "MAX_OFFICE_BYTES",
+      "OFFICE_FORMATS",
+      "PROVENANCE_PART",
+      "detect_office_format",
+      "embed_office",
+      "extract_office",
+      "make_minimal_docx",
+      "make_minimal_office",
+      "make_minimal_pptx",
+      "make_minimal_xlsx",
+      "verify_office"
+    ],
+    "aegismark.pdf": [
+      "MAX_PDF_BYTES",
+      "PROVENANCE_MARKER",
+      "embed_pdf",
+      "extract_pdf",
+      "make_minimal_pdf",
+      "verify_pdf"
+    ],
+    "aegismark.report": [
+      "generate_html_report",
+      "render_audit_sarif"
+    ],
+    "aegismark.sbom": [
+      "attest_sbom",
+      "generate_sbom",
+      "verify_sbom"
+    ],
+    "aegismark.trust": [
+      "Checkpoint",
+      "KeyRecord",
+      "Keyring",
+      "TransparencyLog",
+      "compute_merkle_root",
+      "generate_inclusion_proof",
+      "init_keyring",
+      "key_id",
+      "parse_log_bytes",
+      "verify_inclusion_proof",
+      "verify_log",
+      "verify_log_bytes"
+    ],
+    "aegismark.vector": [
+      "SVGDetection",
+      "embed_svg",
+      "extract_svg",
+      "svg_capacity",
+      "verify_svg"
+    ]
+  },
+  "major_version": 1,
+  "schema_version": 1,
+  "signatures": {
+    "aegismark.audio:AudioDetection": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "detected",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "authenticated",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "provenance",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "algorithm",
+        "required": false
+      },
+      {
+        "default": "0",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "corrected_words",
+        "required": false
+      },
+      {
+        "default": "''",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "reason",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "packet",
+        "required": false
+      }
+    ],
+    "aegismark.audio:AudioEmbedding": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "wav_bytes",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "receipt",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "snr_db",
+        "required": true
+      }
+    ],
+    "aegismark.audio:audio_capacity": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      }
+    ],
+    "aegismark.audio:embed_audio": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "owner",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "asset_id",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "timestamp",
+        "required": false
+      },
+      {
+        "default": "0.18",
+        "kind": "KEYWORD_ONLY",
+        "name": "strength",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "signing_key",
+        "required": false
+      }
+    ],
+    "aegismark.audio:extract_audio": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      },
+      {
+        "default": "0.18",
+        "kind": "KEYWORD_ONLY",
+        "name": "strength",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "public_key",
+        "required": false
+      }
+    ],
+    "aegismark.audio:verify_audio": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "receipt",
+        "required": false
+      },
+      {
+        "default": "0.18",
+        "kind": "KEYWORD_ONLY",
+        "name": "strength",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "public_key",
+        "required": false
+      }
+    ],
+    "aegismark.audit:audit_directory": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "directory",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "public_key",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "keyring",
+        "required": false
+      },
+      {
+        "default": "4",
+        "kind": "KEYWORD_ONLY",
+        "name": "workers",
+        "required": false
+      },
+      {
+        "default": "()",
+        "kind": "KEYWORD_ONLY",
+        "name": "excludes",
+        "required": false
+      },
+      {
+        "default": "28",
+        "kind": "KEYWORD_ONLY",
+        "name": "strength",
+        "required": false
+      },
+      {
+        "default": "0.18",
+        "kind": "KEYWORD_ONLY",
+        "name": "audio_strength",
+        "required": false
+      }
+    ],
+    "aegismark.audit:audit_exit_code": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "report",
+        "required": true
+      },
+      {
+        "default": "False",
+        "kind": "KEYWORD_ONLY",
+        "name": "fail_on_tampered",
+        "required": false
+      },
+      {
+        "default": "False",
+        "kind": "KEYWORD_ONLY",
+        "name": "fail_on_unsigned",
+        "required": false
+      },
+      {
+        "default": "False",
+        "kind": "KEYWORD_ONLY",
+        "name": "fail_on_unverified",
+        "required": false
+      }
+    ],
+    "aegismark.audit:render_audit_html": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "report",
+        "required": true
+      }
+    ],
+    "aegismark.audit:render_audit_json": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "report",
+        "required": true
+      }
+    ],
+    "aegismark.audit:render_audit_markdown": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "report",
+        "required": true
+      }
+    ],
+    "aegismark.bundle:create_bundle": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "directory",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "owner",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "secret",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "signing_key",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "timestamp",
+        "required": false
+      },
+      {
+        "default": "()",
+        "kind": "KEYWORD_ONLY",
+        "name": "exclude",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "output",
+        "required": false
+      }
+    ],
+    "aegismark.bundle:verify_bundle": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "directory",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "manifest",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "secret",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "public_key",
+        "required": false
+      }
+    ],
+    "aegismark.code:SourceDetection": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "authenticated",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "provenance",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "channel",
+        "required": true
+      },
+      {
+        "default": "0",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "corrected_words",
+        "required": false
+      },
+      {
+        "default": "''",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "reason",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "watermark_payload",
+        "required": false
+      }
+    ],
+    "aegismark.code:code_capacity": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      }
+    ],
+    "aegismark.code:embed_code": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "owner",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "asset_id",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "timestamp",
+        "required": false
+      }
+    ],
+    "aegismark.code:embed_text": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "text",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "owner",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "asset_id",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "timestamp",
+        "required": false
+      }
+    ],
+    "aegismark.code:extract_code": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      }
+    ],
+    "aegismark.code:extract_text": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "text",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      }
+    ],
+    "aegismark.code:strip_invisible": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "text",
+        "required": true
+      }
+    ],
+    "aegismark.crypto:Provenance": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "version",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "timestamp",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "owner_id",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "asset_id",
+        "required": true
+      }
+    ],
+    "aegismark.crypto:binomial_tail": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "matches",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "trials",
+        "required": true
+      }
+    ],
+    "aegismark.crypto:create_payload": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "owner",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "asset_id",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "timestamp",
+        "required": false
+      }
+    ],
+    "aegismark.crypto:derive_key": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "context",
+        "required": true
+      },
+      {
+        "default": "32",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "length",
+        "required": false
+      }
+    ],
+    "aegismark.crypto:generate_ed25519_keypair": [],
+    "aegismark.crypto:sign_provenance_receipt": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "signing_key",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "KEYWORD_ONLY",
+        "name": "modality",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "KEYWORD_ONLY",
+        "name": "owner",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "KEYWORD_ONLY",
+        "name": "artifact_sha256",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "KEYWORD_ONLY",
+        "name": "watermark_payload",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "KEYWORD_ONLY",
+        "name": "secret",
+        "required": true
+      }
+    ],
+    "aegismark.crypto:verify_payload": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "payload",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      }
+    ],
+    "aegismark.crypto:verify_provenance_receipt": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "receipt",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "artifact_sha256",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "public_key_pem",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": false
+      }
+    ],
+    "aegismark.doctor:run_diagnostics": [],
+    "aegismark.ecc:DecodeResult": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "data",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "corrected_words",
+        "required": true
+      }
+    ],
+    "aegismark.ecc:WatermarkCodec": [
+      {
+        "default": "9",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "repetition",
+        "required": false
+      }
+    ],
+    "aegismark.ecc:WatermarkCodec.decode": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "bits",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "weights",
+        "required": false
+      }
+    ],
+    "aegismark.ecc:WatermarkCodec.encode": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "data",
+        "required": true
+      }
+    ],
+    "aegismark.ecc:deinterleave": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "bits",
+        "required": true
+      },
+      {
+        "default": "16",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "depth",
+        "required": false
+      }
+    ],
+    "aegismark.ecc:hamming_decode": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "bits",
+        "required": true
+      }
+    ],
+    "aegismark.ecc:hamming_encode": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "bits",
+        "required": true
+      }
+    ],
+    "aegismark.ecc:interleave": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "bits",
+        "required": true
+      },
+      {
+        "default": "16",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "depth",
+        "required": false
+      }
+    ],
+    "aegismark.image:BlindWatermarker": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      },
+      {
+        "default": "28.0",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "strength",
+        "required": false
+      }
+    ],
+    "aegismark.image:BlindWatermarker.capacity": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "size",
+        "required": true
+      }
+    ],
+    "aegismark.image:BlindWatermarker.embed": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "owner",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "asset_id",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "timestamp",
+        "required": false
+      }
+    ],
+    "aegismark.image:BlindWatermarker.extract": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": "True",
+        "kind": "KEYWORD_ONLY",
+        "name": "search_crops",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "reference_size",
+        "required": false
+      },
+      {
+        "default": "False",
+        "kind": "KEYWORD_ONLY",
+        "name": "allow_rotation",
+        "required": false
+      },
+      {
+        "default": "(-5.0, -3.0, -2.0, -1.0, 1.0, 2.0, 3.0, 5.0)",
+        "kind": "KEYWORD_ONLY",
+        "name": "rotation_angles",
+        "required": false
+      }
+    ],
+    "aegismark.image:ImageDetection": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "authenticated",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "provenance",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "p_value",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "pilot_matches",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "pilot_trials",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "repetition",
+        "required": true
+      },
+      {
+        "default": "0",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "corrected_words",
+        "required": false
+      },
+      {
+        "default": "1",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "attempts",
+        "required": false
+      },
+      {
+        "default": "(0, 0)",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "canvas_size",
+        "required": false
+      },
+      {
+        "default": "(0, 0)",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "offset",
+        "required": false
+      },
+      {
+        "default": "'identity'",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "recovered_transform",
+        "required": false
+      },
+      {
+        "default": "''",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "reason",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "watermark_payload",
+        "required": false
+      },
+      {
+        "default": "<factory>",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "raw_bits",
+        "required": false
+      },
+      {
+        "default": "<factory>",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "raw_weights",
+        "required": false
+      }
+    ],
+    "aegismark.image:TamperGuard": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      },
+      {
+        "default": "32",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "block_size",
+        "required": false
+      },
+      {
+        "default": "1",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "tolerance",
+        "required": false
+      }
+    ],
+    "aegismark.image:TamperGuard.detect": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      }
+    ],
+    "aegismark.image:TamperGuard.protect": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      }
+    ],
+    "aegismark.image:TamperResult": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "mask",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "boxes",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "tampered_ratio",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "invalid_blocks",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "total_blocks",
+        "required": true
+      }
+    ],
+    "aegismark.image:embed_media_directory": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "input_dir",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "output_dir",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "owner",
+        "required": true
+      },
+      {
+        "default": "28.0",
+        "kind": "KEYWORD_ONLY",
+        "name": "strength",
+        "required": false
+      },
+      {
+        "default": "''",
+        "kind": "KEYWORD_ONLY",
+        "name": "asset_prefix",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "manifest_path",
+        "required": false
+      },
+      {
+        "default": "()",
+        "kind": "KEYWORD_ONLY",
+        "name": "exclude",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "signing_key",
+        "required": false
+      }
+    ],
+    "aegismark.image:verify_media_directory": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "input_dir",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "manifest_path",
+        "required": false
+      },
+      {
+        "default": "()",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "exclude",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "public_key",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "strength",
+        "required": false
+      },
+      {
+        "default": "False",
+        "kind": "KEYWORD_ONLY",
+        "name": "allow_rotation",
+        "required": false
+      },
+      {
+        "default": "(-5.0, -3.0, -2.0, -1.0, 1.0, 2.0, 3.0, 5.0)",
+        "kind": "KEYWORD_ONLY",
+        "name": "rotation_angles",
+        "required": false
+      }
+    ],
+    "aegismark.inspect:detect_format": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "raw",
+        "required": true
+      }
+    ],
+    "aegismark.inspect:detect_modality": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "raw",
+        "required": true
+      }
+    ],
+    "aegismark.inspect:inspect_artifact": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "path",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "public_key",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "keyring",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "input_dir",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "receipt",
+        "required": false
+      },
+      {
+        "default": "28",
+        "kind": "KEYWORD_ONLY",
+        "name": "strength",
+        "required": false
+      },
+      {
+        "default": "0.18",
+        "kind": "KEYWORD_ONLY",
+        "name": "audio_strength",
+        "required": false
+      }
+    ],
+    "aegismark.inspect:to_c2pa_jsonld": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "report",
+        "required": true
+      }
+    ],
+    "aegismark.office:detect_office_format": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      }
+    ],
+    "aegismark.office:embed_office": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": false
+      },
+      {
+        "default": "''",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "owner",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "asset_id",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "timestamp",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "signing_key",
+        "required": false
+      }
+    ],
+    "aegismark.office:extract_office": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "public_key",
+        "required": false
+      }
+    ],
+    "aegismark.office:make_minimal_docx": [
+      {
+        "default": "'AegisMark fixture'",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "text",
+        "required": false
+      }
+    ],
+    "aegismark.office:make_minimal_office": [
+      {
+        "default": "'docx'",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "format",
+        "required": false
+      },
+      {
+        "default": "'AegisMark fixture'",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "text",
+        "required": false
+      }
+    ],
+    "aegismark.office:make_minimal_pptx": [
+      {
+        "default": "'AegisMark fixture'",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "text",
+        "required": false
+      }
+    ],
+    "aegismark.office:make_minimal_xlsx": [
+      {
+        "default": "'AegisMark fixture'",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "text",
+        "required": false
+      }
+    ],
+    "aegismark.office:verify_office": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "public_key",
+        "required": false
+      }
+    ],
+    "aegismark.pdf:embed_pdf": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": false
+      },
+      {
+        "default": "''",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "owner",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "asset_id",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "timestamp",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "signing_key",
+        "required": false
+      }
+    ],
+    "aegismark.pdf:extract_pdf": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "public_key",
+        "required": false
+      }
+    ],
+    "aegismark.pdf:make_minimal_pdf": [
+      {
+        "default": "'AegisMark provenance fixture'",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "text",
+        "required": false
+      }
+    ],
+    "aegismark.pdf:verify_pdf": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "public_key",
+        "required": false
+      }
+    ],
+    "aegismark.report:generate_html_report": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "output",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      },
+      {
+        "default": "'SEU-CyberSec'",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "owner",
+        "required": false
+      },
+      {
+        "default": "28",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "strength",
+        "required": false
+      }
+    ],
+    "aegismark.report:render_audit_sarif": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "report",
+        "required": true
+      }
+    ],
+    "aegismark.sbom:attest_sbom": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "document",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "directory",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "issuer",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "secret",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "signing_key",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "timestamp",
+        "required": false
+      },
+      {
+        "default": "()",
+        "kind": "KEYWORD_ONLY",
+        "name": "exclude",
+        "required": false
+      },
+      {
+        "default": "()",
+        "kind": "KEYWORD_ONLY",
+        "name": "artifacts",
+        "required": false
+      }
+    ],
+    "aegismark.sbom:generate_sbom": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "directory",
+        "required": true
+      },
+      {
+        "default": "'cyclonedx'",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "format",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "name",
+        "required": false
+      },
+      {
+        "default": "'NOASSERTION'",
+        "kind": "KEYWORD_ONLY",
+        "name": "version",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "timestamp",
+        "required": false
+      },
+      {
+        "default": "()",
+        "kind": "KEYWORD_ONLY",
+        "name": "exclude",
+        "required": false
+      }
+    ],
+    "aegismark.sbom:verify_sbom": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "document",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "directory",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "secret",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "public_key",
+        "required": false
+      }
+    ],
+    "aegismark.trust:Checkpoint": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "tree_size",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "merkle_root",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "timestamp",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "signer_key_id",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "signature_b64",
+        "required": false
+      }
+    ],
+    "aegismark.trust:Checkpoint.from_dict": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "value",
+        "required": true
+      }
+    ],
+    "aegismark.trust:Checkpoint.read": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "path",
+        "required": true
+      }
+    ],
+    "aegismark.trust:Checkpoint.write": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "path",
+        "required": true
+      }
+    ],
+    "aegismark.trust:KeyRecord": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "key_id",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "label",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "owner",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "algorithm",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "public_key_pem",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "status",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "created_at",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "rotated_at",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "revoked_at",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "revocation_reason",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "supersedes_key_id",
+        "required": false
+      }
+    ],
+    "aegismark.trust:Keyring": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "path",
+        "required": true
+      }
+    ],
+    "aegismark.trust:Keyring.add_key": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "public_key_pem",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "label",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "owner",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "created_at",
+        "required": false
+      }
+    ],
+    "aegismark.trust:Keyring.evaluate_trust": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "public_key_pem",
+        "required": true
+      }
+    ],
+    "aegismark.trust:Keyring.from_json": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "raw",
+        "required": true
+      }
+    ],
+    "aegismark.trust:Keyring.init_keyring": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "path",
+        "required": true
+      }
+    ],
+    "aegismark.trust:Keyring.resolve_key": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "public_key_pem_or_id",
+        "required": true
+      }
+    ],
+    "aegismark.trust:Keyring.revoke_key": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "key",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "reason",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "timestamp",
+        "required": false
+      }
+    ],
+    "aegismark.trust:Keyring.rotate_key": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "old_key",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "public_key_pem",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "label",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "owner",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "timestamp",
+        "required": false
+      }
+    ],
+    "aegismark.trust:Keyring.to_dict": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      }
+    ],
+    "aegismark.trust:TransparencyLog": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "path",
+        "required": true
+      }
+    ],
+    "aegismark.trust:TransparencyLog.append": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "KEYWORD_ONLY",
+        "name": "artifact_path",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "KEYWORD_ONLY",
+        "name": "modality",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "KEYWORD_ONLY",
+        "name": "receipt_sha256",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "KEYWORD_ONLY",
+        "name": "owner",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "KEYWORD_ONLY",
+        "name": "asset_id",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "KEYWORD_ONLY",
+        "name": "key_id",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "timestamp",
+        "required": false
+      }
+    ],
+    "aegismark.trust:TransparencyLog.checkpoint": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "signing_key",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "timestamp",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "output",
+        "required": false
+      }
+    ],
+    "aegismark.trust:TransparencyLog.prove": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "self",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "index",
+        "required": true
+      }
+    ],
+    "aegismark.trust:compute_merkle_root": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "entries",
+        "required": true
+      }
+    ],
+    "aegismark.trust:generate_inclusion_proof": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "entries",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "index",
+        "required": true
+      }
+    ],
+    "aegismark.trust:init_keyring": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "path",
+        "required": true
+      }
+    ],
+    "aegismark.trust:key_id": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "public_key_pem",
+        "required": true
+      }
+    ],
+    "aegismark.trust:parse_log_bytes": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "raw",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "max_entries",
+        "required": false
+      }
+    ],
+    "aegismark.trust:verify_inclusion_proof": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "entry_hash",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "index",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "tree_size",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "proof",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "expected_root",
+        "required": true
+      }
+    ],
+    "aegismark.trust:verify_log": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "log_path",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "checkpoint",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "public_key",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "keyring",
+        "required": false
+      }
+    ],
+    "aegismark.trust:verify_log_bytes": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "raw",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "checkpoint",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "public_key",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "keyring",
+        "required": false
+      }
+    ],
+    "aegismark.vector:SVGDetection": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "authenticated",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "provenance",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "channel",
+        "required": true
+      },
+      {
+        "default": "0",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "corrected_words",
+        "required": false
+      },
+      {
+        "default": "''",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "reason",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "watermark_payload",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "content_matches",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "issuer",
+        "required": false
+      }
+    ],
+    "aegismark.vector:embed_svg": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "owner",
+        "required": true
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "asset_id",
+        "required": false
+      },
+      {
+        "default": "None",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "timestamp",
+        "required": false
+      },
+      {
+        "default": "False",
+        "kind": "KEYWORD_ONLY",
+        "name": "structural",
+        "required": false
+      }
+    ],
+    "aegismark.vector:extract_svg": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      }
+    ],
+    "aegismark.vector:svg_capacity": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      }
+    ],
+    "aegismark.vector:verify_svg": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "source",
+        "required": true
+      },
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "secret",
+        "required": true
+      }
+    ]
+  }
+}

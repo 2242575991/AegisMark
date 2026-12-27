@@ -766,7 +766,9 @@ def run_benchmark(
         "baseline_coverage",
         "baseline_p_value",
     ]
-    writer = csv.DictWriter(csv_stream, fieldnames=fields, extrasaction="ignore")
+    writer = csv.DictWriter(
+        csv_stream, fieldnames=fields, extrasaction="ignore", lineterminator="\n"
+    )
     writer.writeheader()
     writer.writerows(image_rows)
     atomic_write(output / "benchmark.csv", csv_stream.getvalue().encode("utf-8"))

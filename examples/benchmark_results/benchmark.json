@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "package_version": "0.9.0",
-  "generated_utc": "2026-12-27T00:59:04.105926+00:00",
+  "package_version": "1.0.0",
+  "generated_utc": "2026-12-27T04:46:43.601363+00:00",
   "environment": {
     "python": "3.12.3",
     "os": "Windows",
@@ -109,7 +109,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": true,
       "attack_ssim": 1.0,
-      "extraction_ms": 7.804900000337511,
+      "extraction_ms": 7.744800008367747,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -153,7 +153,7 @@
       "attack_psnr_db": 42.001335852755766,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9887717807047385,
-      "extraction_ms": 7.241200015414506,
+      "extraction_ms": 7.630500011146069,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -197,7 +197,7 @@
       "attack_psnr_db": 39.690724566594085,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9822139637216194,
-      "extraction_ms": 7.424699957482517,
+      "extraction_ms": 7.736600004136562,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -241,7 +241,7 @@
       "attack_psnr_db": 38.808642045769815,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9765301424717104,
-      "extraction_ms": 7.257100020069629,
+      "extraction_ms": 7.650099985767156,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -285,7 +285,7 @@
       "attack_psnr_db": 38.54838635180582,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.949022476539549,
-      "extraction_ms": 7.606300001498312,
+      "extraction_ms": 9.306700027082115,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -329,7 +329,7 @@
       "attack_psnr_db": 32.558978164185696,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.8262369375779761,
-      "extraction_ms": 7.686500030104071,
+      "extraction_ms": 10.057800041977316,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -373,7 +373,7 @@
       "attack_psnr_db": 47.616088870421216,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9886807056490345,
-      "extraction_ms": 7.886400038842112,
+      "extraction_ms": 10.63640002394095,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -417,7 +417,7 @@
       "attack_psnr_db": 43.119929547912506,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9910235284955864,
-      "extraction_ms": 7.776200014632195,
+      "extraction_ms": 11.207900010049343,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -461,7 +461,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": false,
       "attack_ssim": null,
-      "extraction_ms": 435.71780005004257,
+      "extraction_ms": 603.6435000132769,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -505,7 +505,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": false,
       "attack_ssim": null,
-      "extraction_ms": 378.34039999870583,
+      "extraction_ms": 562.1034999494441,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -549,7 +549,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": false,
       "attack_ssim": null,
-      "extraction_ms": 30.576999997720122,
+      "extraction_ms": 39.059000031556934,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -593,7 +593,7 @@
       "attack_psnr_db": 26.396868910688834,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.8296586544923027,
-      "extraction_ms": 289.01090001454577,
+      "extraction_ms": 369.3419000483118,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -637,7 +637,7 @@
       "attack_psnr_db": 26.314905549794574,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.8296149746489789,
-      "extraction_ms": 159.4899999909103,
+      "extraction_ms": 220.132399990689,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -681,7 +681,7 @@
       "attack_psnr_db": 22.760419375143893,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.7922266460053172,
-      "extraction_ms": 359.21620001317933,
+      "extraction_ms": 473.1354999821633,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -725,7 +725,7 @@
       "attack_psnr_db": 42.20616158429607,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9933122518629173,
-      "extraction_ms": 7.62879999820143,
+      "extraction_ms": 10.767400031909347,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -769,7 +769,7 @@
       "attack_psnr_db": 38.844313466599026,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9813124236620749,
-      "extraction_ms": 7.856000040192157,
+      "extraction_ms": 10.217800037935376,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -813,7 +813,7 @@
       "attack_psnr_db": 28.560755629601502,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.8248965525664637,
-      "extraction_ms": 7.484300003852695,
+      "extraction_ms": 11.283700005151331,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -857,7 +857,7 @@
       "attack_psnr_db": 25.59162171524857,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.6889943357092817,
-      "extraction_ms": 7.731700025033206,
+      "extraction_ms": 10.985000000800937,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -901,7 +901,7 @@
       "attack_psnr_db": 25.084663600612693,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9944887529422021,
-      "extraction_ms": 7.686299970373511,
+      "extraction_ms": 9.9845000077039,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -945,7 +945,7 @@
       "attack_psnr_db": 36.399410460017535,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9982336566105822,
-      "extraction_ms": 7.653200009372085,
+      "extraction_ms": 10.345000016968697,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -989,7 +989,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": true,
       "attack_ssim": 1.0,
-      "extraction_ms": 7.719299988821149,
+      "extraction_ms": 10.622399975545704,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1033,7 +1033,7 @@
       "attack_psnr_db": 37.56340038603848,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9863906498315199,
-      "extraction_ms": 7.798500009812415,
+      "extraction_ms": 10.477100033313036,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1077,7 +1077,7 @@
       "attack_psnr_db": 35.14319669987847,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9683226802034418,
-      "extraction_ms": 7.8183000441640615,
+      "extraction_ms": 9.431199985556304,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1121,7 +1121,7 @@
       "attack_psnr_db": 33.98488561742637,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9544572647553025,
-      "extraction_ms": 7.450300035998225,
+      "extraction_ms": 10.317599982954562,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1165,7 +1165,7 @@
       "attack_psnr_db": 38.54838635180582,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9892291841335604,
-      "extraction_ms": 8.486300008371472,
+      "extraction_ms": 10.42750000488013,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1209,7 +1209,7 @@
       "attack_psnr_db": 32.55894525043279,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9588064379588951,
-      "extraction_ms": 8.300199988298118,
+      "extraction_ms": 10.386899986770004,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1253,7 +1253,7 @@
       "attack_psnr_db": 34.09867881732878,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9249293234003613,
-      "extraction_ms": 7.827699999324977,
+      "extraction_ms": 10.117000027094036,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1297,7 +1297,7 @@
       "attack_psnr_db": 46.36993519706627,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9963529305658196,
-      "extraction_ms": 7.910499989520758,
+      "extraction_ms": 9.894000017084181,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1341,7 +1341,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": false,
       "attack_ssim": null,
-      "extraction_ms": 259.80679999338463,
+      "extraction_ms": 354.4557999703102,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1385,7 +1385,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": false,
       "attack_ssim": null,
-      "extraction_ms": 244.68319996958598,
+      "extraction_ms": 328.7922000163235,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1429,7 +1429,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": false,
       "attack_ssim": null,
-      "extraction_ms": 30.059499957133085,
+      "extraction_ms": 42.510800005402416,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1473,7 +1473,7 @@
       "attack_psnr_db": 20.693012572711464,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.15091290868928547,
-      "extraction_ms": 278.0821999767795,
+      "extraction_ms": 369.7080999845639,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1517,7 +1517,7 @@
       "attack_psnr_db": 20.693186820543417,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.15182244068918907,
-      "extraction_ms": 157.72450005169958,
+      "extraction_ms": 208.06709997123107,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1561,7 +1561,7 @@
       "attack_psnr_db": 20.263332158498105,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.14649417401439566,
-      "extraction_ms": 356.58439999679103,
+      "extraction_ms": 478.4798999899067,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1605,7 +1605,7 @@
       "attack_psnr_db": 35.49268190925388,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9468199722702022,
-      "extraction_ms": 7.380999973975122,
+      "extraction_ms": 9.475299972109497,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1649,7 +1649,7 @@
       "attack_psnr_db": 30.551890270981975,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.8172623545980808,
-      "extraction_ms": 7.074299966916442,
+      "extraction_ms": 9.212900011334568,
       "detected": false,
       "authenticated": false,
       "provenance": null,
@@ -1688,7 +1688,7 @@
       "attack_psnr_db": 28.887661539843176,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9074349802407377,
-      "extraction_ms": 6.8589000147767365,
+      "extraction_ms": 9.978100017178804,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1732,7 +1732,7 @@
       "attack_psnr_db": 25.885285530061715,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.825666252498061,
-      "extraction_ms": 7.720900001004338,
+      "extraction_ms": 10.279100039042532,
       "detected": false,
       "authenticated": true,
       "provenance": {
@@ -1776,7 +1776,7 @@
       "attack_psnr_db": 26.723001357977108,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9918634593676285,
-      "extraction_ms": 7.283799990545958,
+      "extraction_ms": 10.135500051546842,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1820,7 +1820,7 @@
       "attack_psnr_db": 40.54950542914217,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.996009931161824,
-      "extraction_ms": 7.503100030589849,
+      "extraction_ms": 10.064899979624897,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1864,7 +1864,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": true,
       "attack_ssim": 0.9999999999999944,
-      "extraction_ms": 7.486299960874021,
+      "extraction_ms": 9.883099992293864,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1908,7 +1908,7 @@
       "attack_psnr_db": 39.55986111362124,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.987159779257431,
-      "extraction_ms": 7.4616000056266785,
+      "extraction_ms": 10.062500019557774,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1952,7 +1952,7 @@
       "attack_psnr_db": 35.93778090612851,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9754955833392795,
-      "extraction_ms": 7.363900018390268,
+      "extraction_ms": 9.603200014680624,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -1996,7 +1996,7 @@
       "attack_psnr_db": 34.853570789359644,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9692359316322031,
-      "extraction_ms": 7.568400003947318,
+      "extraction_ms": 9.77409997722134,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -2040,7 +2040,7 @@
       "attack_psnr_db": 38.54838635180582,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9551115967812099,
-      "extraction_ms": 7.360399991739541,
+      "extraction_ms": 8.87169997440651,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -2084,7 +2084,7 @@
       "attack_psnr_db": 32.5599290966302,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.8477218652492975,
-      "extraction_ms": 7.398099987767637,
+      "extraction_ms": 10.237300011795014,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -2128,7 +2128,7 @@
       "attack_psnr_db": 28.63635872621652,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9484241137477953,
-      "extraction_ms": 7.644099998287857,
+      "extraction_ms": 10.2881999919191,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -2172,7 +2172,7 @@
       "attack_psnr_db": 31.855374321647723,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9674885098863654,
-      "extraction_ms": 7.430400000885129,
+      "extraction_ms": 10.075300000607967,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -2216,7 +2216,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": false,
       "attack_ssim": null,
-      "extraction_ms": 272.709000040777,
+      "extraction_ms": 354.4531000079587,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -2260,7 +2260,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": false,
       "attack_ssim": null,
-      "extraction_ms": 258.9572999859229,
+      "extraction_ms": 324.44340002257377,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -2304,7 +2304,7 @@
       "attack_psnr_db": null,
       "attack_psnr_infinite": false,
       "attack_ssim": null,
-      "extraction_ms": 30.259599967394024,
+      "extraction_ms": 42.17989998869598,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -2348,7 +2348,7 @@
       "attack_psnr_db": 17.05616797453009,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.6534511061964444,
-      "extraction_ms": 278.8933000410907,
+      "extraction_ms": 368.0859999731183,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -2392,7 +2392,7 @@
       "attack_psnr_db": 17.056261020065335,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.6535387008353879,
-      "extraction_ms": 174.88880001474172,
+      "extraction_ms": 202.2809000336565,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -2436,7 +2436,7 @@
       "attack_psnr_db": 13.655692855016783,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.5776461560248005,
-      "extraction_ms": 359.0344000258483,
+      "extraction_ms": 480.151699972339,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -2480,7 +2480,7 @@
       "attack_psnr_db": 30.74956152556834,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9651085093874768,
-      "extraction_ms": 7.1118000196293,
+      "extraction_ms": 10.83210000069812,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -2524,7 +2524,7 @@
       "attack_psnr_db": 27.646021726478494,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9194452944982145,
-      "extraction_ms": 7.012300018686801,
+      "extraction_ms": 11.251899995841086,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -2568,7 +2568,7 @@
       "attack_psnr_db": 27.68239834808034,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.8617531752223657,
-      "extraction_ms": 6.963799998629838,
+      "extraction_ms": 8.834400039631873,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -2612,7 +2612,7 @@
       "attack_psnr_db": 24.614818090740126,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.7485267637585499,
-      "extraction_ms": 7.258599973283708,
+      "extraction_ms": 9.376500034704804,
       "detected": false,
       "authenticated": false,
       "provenance": null,
@@ -2651,7 +2651,7 @@
       "attack_psnr_db": 22.88980940097479,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.9937850170966468,
-      "extraction_ms": 7.735699997283518,
+      "extraction_ms": 9.558299963828176,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -2695,7 +2695,7 @@
       "attack_psnr_db": 33.21512857226825,
       "attack_psnr_infinite": false,
       "attack_ssim": 0.997668859873285,
-      "extraction_ms": 7.237999991048127,
+      "extraction_ms": 9.318800002802163,
       "detected": true,
       "authenticated": true,
       "provenance": {
@@ -3123,7 +3123,7 @@
     "mask_iou": 1.0,
     "false_positive_pixels": 0,
     "clean_invalid_blocks": 0,
-    "protection_psnr_db": 58.00873547709849
+    "protection_psnr_db": 57.99881364521958
   },
   "audio_results": [
     {
@@ -3186,7 +3186,7 @@
       "recovery_success": true,
       "expected_recovery": true,
       "content_matches": true,
-      "snr_db": 34.753611279499204,
+      "snr_db": 34.72252539731762,
       "wrong_key_rejected": true
     },
     {
@@ -3195,7 +3195,7 @@
       "recovery_success": true,
       "expected_recovery": true,
       "content_matches": false,
-      "snr_db": 34.753611279499204,
+      "snr_db": 34.72252539731762,
       "wrong_key_rejected": true
     },
     {
@@ -3204,7 +3204,7 @@
       "recovery_success": true,
       "expected_recovery": true,
       "content_matches": false,
-      "snr_db": 34.753611279499204,
+      "snr_db": 34.72252539731762,
       "wrong_key_rejected": true
     },
     {
@@ -3213,7 +3213,7 @@
       "recovery_success": true,
       "expected_recovery": true,
       "content_matches": false,
-      "snr_db": 34.753611279499204,
+      "snr_db": 34.72252539731762,
       "wrong_key_rejected": true
     },
     {
@@ -3222,7 +3222,7 @@
       "recovery_success": true,
       "expected_recovery": true,
       "content_matches": true,
-      "snr_db": 34.753611279499204,
+      "snr_db": 34.72252539731762,
       "wrong_key_rejected": true
     },
     {
@@ -3231,7 +3231,7 @@
       "recovery_success": false,
       "expected_recovery": false,
       "content_matches": false,
-      "snr_db": 34.753611279499204,
+      "snr_db": 34.72252539731762,
       "wrong_key_rejected": true
     }
   ],
@@ -4030,7 +4030,7 @@
   ],
   "audit_sample": {
     "schema_version": 1,
-    "auditor_version": "0.9.0",
+    "auditor_version": "1.0.0",
     "path_base": "audit-directory",
     "excluded_directory_names": [
       ".git",
@@ -4110,10 +4110,10 @@
         "reason": "",
         "inspection": {
           "schema_version": 1,
-          "inspector_version": "0.9.0",
+          "inspector_version": "1.0.0",
           "path": "audio.bin",
           "size_bytes": 548908,
-          "artifact_sha256": "444127f07efc24b83ae8520d06ce341296be001a8aade7c6f7792504525f4eee",
+          "artifact_sha256": "b1f0da619977d8b70f7d72be32a560d551ecf84312d3f6122c003aa136b03fe9",
           "modality": "audio",
           "format": "wav",
           "media_type": "audio/wav",
@@ -4133,17 +4133,17 @@
               "channels": 1,
               "sample_count": 274432,
               "strength": 0.18,
-              "pcm_sha256": "c9be5410dd5136b560563da3b114d36ea7ac53094b35db4173f6096eafb85f81",
-              "packet_hex": "41570148414d016553f100f4a19270e4b8a69d069cf0aa1bd003d5d25010086974b2798cc5702da63def5fc9e0fcb27f5d0ce304f8e59770bb0000000000000000000000000000000000000000000000000000000000000000"
+              "pcm_sha256": "6a90656e0b455b433b3a55c3cb6d238243d75e4d9a899225f731ca303b4a7778",
+              "packet_hex": "41570148414d016553f100f4a19270d377161ee70f33541534a54e941407c881e0404378553c2448b8eef974d68136658cfee0d5ec352f65a60000000000000000000000000000000000000000000000000000000000000000"
             },
             "algorithm": "HMAC-SHA256",
-            "signature_b64": "XRBBrRPQzUaWu+yC2ulOzIujUPv4YGW2yCyVUgPViQs="
+            "signature_b64": "aPN6/2O9g7/hprM0w2KLk3BKwQk4DYwJ60OJLnlX2VY="
           },
           "provenance": {
             "version": 1,
             "timestamp": 1700000000,
             "owner_id": "f4a19270",
-            "asset_id": "e4b8a69d"
+            "asset_id": "d377161e"
           },
           "reason": "",
           "algorithm": "HMAC-SHA256",
@@ -4165,10 +4165,10 @@
         "reason": "",
         "inspection": {
           "schema_version": 1,
-          "inspector_version": "0.9.0",
+          "inspector_version": "1.0.0",
           "path": "bundle.bin",
           "size_bytes": 2434,
-          "artifact_sha256": "7d0097dd86a50230302fe8ede53dfbf44ce34772b54cf018528101cba7e65e20",
+          "artifact_sha256": "33de54e683163e4f908d56eb548cc96075e76a6bc626ed2b61a4def7e0f1c0cb",
           "modality": "bundle",
           "format": "bundle",
           "media_type": "application/json",
@@ -4191,13 +4191,13 @@
               "files": [
                 {
                   "path": "audio.bin",
-                  "sha256": "444127f07efc24b83ae8520d06ce341296be001a8aade7c6f7792504525f4eee",
+                  "sha256": "b1f0da619977d8b70f7d72be32a560d551ecf84312d3f6122c003aa136b03fe9",
                   "size": 548908,
                   "modality": "artifact"
                 },
                 {
                   "path": "audio.bin.aegismark.json",
-                  "sha256": "f5c7a5c32bd65c38d0ce0056ed4b79c61e1ca0c6f50ab3651f3bdbf83dfceda2",
+                  "sha256": "eab545517e6e990ccfe19d90e1c39e63c1640c6a2300d16b67c1fba28f8b0cd2",
                   "size": 546,
                   "modality": "artifact"
                 },
@@ -4233,7 +4233,7 @@
                 },
                 {
                   "path": "sbom.bin",
-                  "sha256": "347ba98d82e9d42749fc670cc92b610008717162d44f27d818024f67503bf5ce",
+                  "sha256": "d68222aa0b1227cab7ccf3068d979ef7706eb9190989fdcc752883ae28eb9f89",
                   "size": 1144,
                   "modality": "artifact"
                 },
@@ -4258,7 +4258,7 @@
               ]
             },
             "algorithm": "HMAC-SHA256",
-            "signature_b64": "5q8djkDat5YMdAGFA8yubD+Y24FCIuVOSH3/WMhtZtg="
+            "signature_b64": "vjbqh8kX10t8bRDsSkB7tzvJxIIjFxJXfz9jzn17xYg="
           },
           "provenance": {
             "schema_version": 1,
@@ -4271,13 +4271,13 @@
             "files": [
               {
                 "path": "audio.bin",
-                "sha256": "444127f07efc24b83ae8520d06ce341296be001a8aade7c6f7792504525f4eee",
+                "sha256": "b1f0da619977d8b70f7d72be32a560d551ecf84312d3f6122c003aa136b03fe9",
                 "size": 548908,
                 "modality": "artifact"
               },
               {
                 "path": "audio.bin.aegismark.json",
-                "sha256": "f5c7a5c32bd65c38d0ce0056ed4b79c61e1ca0c6f50ab3651f3bdbf83dfceda2",
+                "sha256": "eab545517e6e990ccfe19d90e1c39e63c1640c6a2300d16b67c1fba28f8b0cd2",
                 "size": 546,
                 "modality": "artifact"
               },
@@ -4313,7 +4313,7 @@
               },
               {
                 "path": "sbom.bin",
-                "sha256": "347ba98d82e9d42749fc670cc92b610008717162d44f27d818024f67503bf5ce",
+                "sha256": "d68222aa0b1227cab7ccf3068d979ef7706eb9190989fdcc752883ae28eb9f89",
                 "size": 1144,
                 "modality": "artifact"
               },
@@ -4355,7 +4355,7 @@
         "reason": "",
         "inspection": {
           "schema_version": 1,
-          "inspector_version": "0.9.0",
+          "inspector_version": "1.0.0",
           "path": "document.bin",
           "size_bytes": 1244,
           "artifact_sha256": "0997f6e5de83212098ab3eba2766995dd1e0ade067c3c32662d4e45fd0eaa9f4",
@@ -4404,7 +4404,7 @@
         "reason": "",
         "inspection": {
           "schema_version": 1,
-          "inspector_version": "0.9.0",
+          "inspector_version": "1.0.0",
           "path": "docx.bin",
           "size_bytes": 1878,
           "artifact_sha256": "90400cba25d7799c3fd47cefe127681a2e8a498d36d6dbfcb07b4f5ff3144646",
@@ -4493,7 +4493,7 @@
         "reason": "",
         "inspection": {
           "schema_version": 1,
-          "inspector_version": "0.9.0",
+          "inspector_version": "1.0.0",
           "path": "image.bin",
           "size_bytes": 193494,
           "artifact_sha256": "78f33a00cd43816c9e2bfef21fbf0e44cc056cdf9e8af3466af075089aaf5875",
@@ -4540,7 +4540,7 @@
         "reason": "",
         "inspection": {
           "schema_version": 1,
-          "inspector_version": "0.9.0",
+          "inspector_version": "1.0.0",
           "path": "pptx.bin",
           "size_bytes": 5769,
           "artifact_sha256": "4fbd541299a80f920611680fc3dea5139d75873a3b68dafd79546e455d40e4dc",
@@ -4709,10 +4709,10 @@
         "reason": "",
         "inspection": {
           "schema_version": 1,
-          "inspector_version": "0.9.0",
+          "inspector_version": "1.0.0",
           "path": "sbom.bin",
           "size_bytes": 1144,
-          "artifact_sha256": "347ba98d82e9d42749fc670cc92b610008717162d44f27d818024f67503bf5ce",
+          "artifact_sha256": "d68222aa0b1227cab7ccf3068d979ef7706eb9190989fdcc752883ae28eb9f89",
           "modality": "sbom",
           "format": "cyclonedx",
           "media_type": "application/vnd.cyclonedx+json",
@@ -4725,9 +4725,9 @@
           "verification_scope": "sbom-document",
           "receipt": {
             "algorithm": "HMAC-SHA256",
-            "signature_b64": "LPyT3qHEH9mcZK0nFMbg+tL720xVilPfOIfRSthEI7w=",
+            "signature_b64": "glQvVmnDD9b916C1LFKmmO+j0UPL2+Ds9Y0LrSCJJ0w=",
             "statement": {
-              "document_sha256": "73f1b06f30a1d32a1d65ebd6b619ea57519cd6f2b71b165f754e4cc65b038a20",
+              "document_sha256": "e3ead4c69fb0d1f97f33c19a2a497752db7e792ff6bb92a6d11934e5851d8c21",
               "excludes": [],
               "files": [
                 {
@@ -4744,7 +4744,7 @@
             }
           },
           "provenance": {
-            "document_sha256": "73f1b06f30a1d32a1d65ebd6b619ea57519cd6f2b71b165f754e4cc65b038a20",
+            "document_sha256": "e3ead4c69fb0d1f97f33c19a2a497752db7e792ff6bb92a6d11934e5851d8c21",
             "excludes": [],
             "files": [
               {
@@ -4770,7 +4770,7 @@
         "reason": "",
         "inspection": {
           "schema_version": 1,
-          "inspector_version": "0.9.0",
+          "inspector_version": "1.0.0",
           "path": "source.bin",
           "size_bytes": 6597,
           "artifact_sha256": "c3f24bc99e8269098be6c2dd407244d62860ef4caa4d4837aa4a043fae338916",
@@ -4805,7 +4805,7 @@
         "reason": "",
         "inspection": {
           "schema_version": 1,
-          "inspector_version": "0.9.0",
+          "inspector_version": "1.0.0",
           "path": "vector.bin",
           "size_bytes": 2363,
           "artifact_sha256": "4338be37bf2ffed8166a9772f35759a2716fbce26725af34c284ebb9f40766de",
@@ -4852,7 +4852,7 @@
         "reason": "",
         "inspection": {
           "schema_version": 1,
-          "inspector_version": "0.9.0",
+          "inspector_version": "1.0.0",
           "path": "xlsx.bin",
           "size_bytes": 2569,
           "artifact_sha256": "1aebead1350ffbf25024155fbb507655b7acaee89ce99cb283c13280b10707d8",

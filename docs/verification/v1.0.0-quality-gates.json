@@ -1,0 +1,75 @@
+{
+  "artifacts": {
+    "_site/index.html": {
+      "sha256": "e127b5470fb776e497515adae9a5edce7a238917a61c1cb21eb81618ceef1075",
+      "size_bytes": 28497
+    },
+    "_site/site_manifest.json": {
+      "sha256": "647b67ca946be207ea0629210212ff597c93401e40dffce5220a30108eb1f1c4",
+      "size_bytes": 1554
+    },
+    "dist/aegismark-1.0.0-py3-none-any.whl": {
+      "sha256": "309a87f8d89780f05ce4debc2d1bfc8deb5ee16ee01f0f626f87b0bb4e2a03e9",
+      "size_bytes": 190555
+    },
+    "dist/aegismark-1.0.0.tar.gz": {
+      "sha256": "8ec2ae3c7c6ccbf069c8bec28de7b1b16cea0406828870e7b096858c6f98b4d3",
+      "size_bytes": 393624
+    },
+    "examples/benchmark_results/benchmark.json": {
+      "sha256": "c0dd7c258abdf1a5d046807a04271f78fa46e1a761859eb081ee4d19111c6f30",
+      "size_bytes": 147492
+    },
+    "examples/visual_audit_dashboard.html": {
+      "sha256": "d81e8bc63f54d630c84d04ebe78f1c4a9d0e5c6a7ff22345e394f96f526ca501",
+      "size_bytes": 1570903
+    }
+  },
+  "doctor_evidence": "v1.0.0-doctor.json",
+  "execution_scope": "verified local worktree before final release commit",
+  "gates": {
+    "build": {
+      "command": ".venv\\Scripts\\python.exe -m build",
+      "elapsed_seconds": 37.8,
+      "exit_code": 0,
+      "warning_count": 0
+    },
+    "mypy": {
+      "command": ".venv\\Scripts\\python.exe -m mypy aegismark",
+      "elapsed_seconds": 1.02,
+      "exit_code": 0,
+      "warning_count": 0
+    },
+    "pytest": {
+      "command": ".venv\\Scripts\\python.exe -m pytest -q",
+      "elapsed_seconds": 285.73,
+      "exit_code": 0,
+      "passed": 2315,
+      "warning_count": 0
+    },
+    "ruff-check": {
+      "command": ".venv\\Scripts\\python.exe -m ruff check .",
+      "elapsed_seconds": 0.27,
+      "exit_code": 0,
+      "warning_count": 0
+    },
+    "ruff-format": {
+      "command": ".venv\\Scripts\\python.exe -m ruff format --check .",
+      "elapsed_seconds": 0.27,
+      "exit_code": 0,
+      "warning_count": 0
+    },
+    "wheel-smoke": {
+      "command": ".venv\\Scripts\\python.exe -I scripts/smoke_wheel.py dist/aegismark-1.0.0-py3-none-any.whl",
+      "elapsed_seconds": 4.69,
+      "exit_code": 0,
+      "warning_count": 0
+    }
+  },
+  "generated_utc": "2026-12-27T05:04:44.644018+00:00",
+  "python": "3.12.3",
+  "quality_record_generated_after_artifact_build": true,
+  "ui_evidence": "v1.0.0-studio-ui.json",
+  "version": "1.0.0",
+  "warnings_as_errors": true
+}

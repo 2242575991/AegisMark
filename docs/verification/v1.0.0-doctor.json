@@ -1,0 +1,110 @@
+{
+  "checks": [
+    {
+      "details": {
+        "implementation": "CPython",
+        "version": "3.12.3"
+      },
+      "name": "python_runtime",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "installed_version": "1.0.0",
+        "package_version": "1.0.0"
+      },
+      "name": "package_version",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "algorithm": "Ed25519",
+        "modified_message_rejected": true,
+        "round_trip": true
+      },
+      "name": "ed25519",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "authenticated": true,
+        "ecc_round_trip": true,
+        "profile": "Haar/DCT/QIM + ECC"
+      },
+      "name": "image_dct_ecc",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "count": 10,
+        "handlers": {
+          "audio": {
+            "available": true,
+            "format": "wav",
+            "verification_passed": true
+          },
+          "bundle": {
+            "available": true,
+            "format": "bundle",
+            "verification_passed": true
+          },
+          "docx": {
+            "available": true,
+            "format": "docx",
+            "verification_passed": true
+          },
+          "image": {
+            "available": true,
+            "format": "png",
+            "verification_passed": true
+          },
+          "pdf": {
+            "available": true,
+            "format": "pdf",
+            "verification_passed": true
+          },
+          "pptx": {
+            "available": true,
+            "format": "pptx",
+            "verification_passed": true
+          },
+          "sbom": {
+            "available": true,
+            "format": "cyclonedx",
+            "verification_passed": true
+          },
+          "source": {
+            "available": true,
+            "format": "python",
+            "verification_passed": true
+          },
+          "svg": {
+            "available": true,
+            "format": "svg",
+            "verification_passed": true
+          },
+          "xlsx": {
+            "available": true,
+            "format": "xlsx",
+            "verification_passed": true
+          }
+        }
+      },
+      "name": "modality_handlers",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "merkle_inclusion": true,
+        "revocation": true,
+        "rotation": true,
+        "signed_checkpoint": true
+      },
+      "name": "trust_transparency",
+      "status": "passed"
+    }
+  ],
+  "ready": true,
+  "schema_version": 1,
+  "version": "1.0.0"
+}

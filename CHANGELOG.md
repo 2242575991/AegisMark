@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.0.0 — 2026-12-27
+
+- Declare Production/Stable metadata and a SemVer 2.0.0 compatibility contract
+  covering 56 CLI parser paths, 13 explicit SDK export lists, 100 callable
+  signatures, versioned JSON/receipts, SARIF rule identities and deprecation.
+- Add deterministic, pure-Python SARIF 2.1.0 export with five rule IDs, encoded
+  relative artifact URIs, stable partial fingerprints and honest per-artifact
+  verification scope. Preserve audit exit policy; document GitHub Actions upload.
+- Add `doctor [--json]` with isolated runtime/package, Ed25519, image DCT/ECC,
+  ten-modality dispatch and trust/Merkle lifecycle probes; report readiness 0/1.
+- Add a ninth offline bilingual Studio trust tab and bounded disk-free policy,
+  JSONL/checkpoint and inclusion-proof verification. Generated proofs use the
+  retained checkpoint prefix; supplied proofs must agree with the uploaded log.
+  Distinguish chain consistency from authenticated checkpoint trust.
+- Expand the suite beyond 2,000 cases, validating against a vendored official
+  SARIF schema and exercising backend failures, public contracts and loopback
+  trust requests. Refresh measured benchmark/dashboard/Pages evidence and
+  packaged-wheel feature checks. Runtime dependency families remain unchanged.
+
 ## v0.9.0 — 2026-12-27
 
 - Add an atomic local Ed25519 keyring with canonical SPKI PEM identifiers,
