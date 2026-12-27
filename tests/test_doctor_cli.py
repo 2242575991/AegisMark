@@ -33,7 +33,7 @@ def actual_report() -> dict:
 @pytest.mark.parametrize("name", NAMES)
 def test_actual_functional_self_tests_pass(actual_report, name) -> None:
     assert actual_report["schema_version"] == 1
-    assert actual_report["version"] == __version__ == "1.0.0"
+    assert actual_report["version"] == __version__ == "1.1.0"
     (check,) = [check for check in actual_report["checks"] if check["name"] == name]
     assert check["status"] == "passed", check
     assert actual_report["ready"], actual_report
@@ -107,7 +107,7 @@ def test_cli_json_human_output_and_clean_exit_codes(
         assert ("PASSED" if ready else "FAILED") in captured.out
 
 
-@pytest.mark.parametrize("installed", ["0.9.0", "1.0.1", "1.1.0", "2.0.0"])
+@pytest.mark.parametrize("installed", ["0.9.0", "1.0.0", "1.0.1", "2.0.0"])
 def test_stale_or_shadowed_distribution_is_reported(monkeypatch, installed) -> None:
     monkeypatch.setattr(doctor, "version", lambda _: installed)
     with pytest.raises(RuntimeError, match="reinstall"):

@@ -618,7 +618,9 @@ def _add_audit_command(commands: Any) -> None:
     auditor.add_argument("--workers", type=int, default=4)
     auditor.add_argument("--exclude", action="append", default=[], metavar="GLOB")
     auditor.add_argument(
-        "--format", choices=("json", "html", "markdown", "sarif"), default="json"
+        "--format",
+        choices=("json", "html", "markdown", "sarif", "junit"),
+        default="json",
     )
     auditor.add_argument("--output", type=Path)
     auditor.add_argument("--strength", type=float, default=28)
@@ -636,6 +638,7 @@ def _run_audit(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
         render_audit_json,
         render_audit_markdown,
     )
+    from aegismark.report.junit import render_audit_junit
     from aegismark.report.sarif import render_audit_sarif
 
     excludes = list(args.exclude)
@@ -666,6 +669,7 @@ def _run_audit(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
         "html": render_audit_html,
         "markdown": render_audit_markdown,
         "sarif": render_audit_sarif,
+        "junit": render_audit_junit,
     }[args.format]
     if args.output:
         atomic_write(args.output, render(result).encode("utf-8"))

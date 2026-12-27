@@ -34,8 +34,8 @@ def test_action_and_precommit_metadata() -> None:
     hooks = yaml.safe_load(
         (ROOT / ".pre-commit-hooks.yaml").read_text(encoding="utf-8")
     )
-    assert len(hooks) == 1
-    hook = hooks[0]
+    assert len(hooks) == 3
+    hook = next(h for h in hooks if h["id"] == "aegismark-repo-verify")
     assert hook["id"] == "aegismark-repo-verify" and hook["language"] == "python"
     assert hook["entry"] == "aegismark repo-verify --input-dir ."
     assert hook["pass_filenames"] is False and hook["always_run"] is True
@@ -49,7 +49,7 @@ def test_action_runs_cli_with_safe_argument_passing(
     returncode: int,
 ) -> None:
     action = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))
-    run = action["runs"]["steps"][-1]["run"]
+    run = next(s for s in action["runs"]["steps"] if s.get("id") == "verify")["run"]
     script = run.split("python - <<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
     output = tmp_path / "github-output"
     values = {
@@ -102,7 +102,7 @@ def test_action_runs_cli_with_safe_argument_passing(
 
 def test_citation_release_and_authors() -> None:
     citation = yaml.safe_load((ROOT / "CITATION.cff").read_text(encoding="utf-8"))
-    assert citation["version"] == __version__ == "1.0.0"
+    assert citation["version"] == __version__ == "1.1.0"
     assert citation["repository-code"] == "https://github.com/2242575991/AegisMark"
     assert citation["url"] == "https://2242575991.github.io/AegisMark/"
     assert citation["authors"][0]["family-names"] == "Liang"

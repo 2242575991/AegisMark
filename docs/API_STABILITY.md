@@ -1,10 +1,19 @@
-# AegisMark 1.0.0 API stability contract
+# AegisMark 1.1.0 API stability contract
 
 AegisMark follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
 from 1.0.0. This contract covers the documented Python SDK, CLI, versioned JSON
 protocols and bundled Studio API. It preserves each modality's stated scope:
 watermark identity, exact byte/member integrity and publisher trust remain
 separate claims. A stable release does not promise survival of every media edit.
+
+The original [v1.0.0 contract](schemas/v1-contract.json) is retained without
+removing or rewriting entries. [v1.1 additions](schemas/v1.1-additions.json)
+record four new log commands, JUnit output, and proof SDK exports. Legacy
+`TransparencyLog.prove` still returns its original five fields. New proof
+exports are separate envelopes with `schema_version: 1`, `proof_type`,
+`hash_algorithm: sha256` and explicit leaf/root/path fields. Inclusion verification
+accepts both formats. New `audit_directory` output adds public trust-store counts;
+existing fields and seven status meanings remain unchanged.
 
 ## Version policy
 

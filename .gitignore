@@ -12,6 +12,8 @@ htmlcov/
 build/
 dist/
 _site/
+.release-checks/
+.gh-pages-worktree/
 .env
 .secrets/
 private-key.txt

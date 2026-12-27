@@ -1,0 +1,27 @@
+{
+  "version": "1.1.0",
+  "baseline": "v1-contract.json",
+  "baseline_sha256": "625ef18c9d472b139546e7711db465fcdf0dcbccbc3116576c4ff5c6a9eac2f2",
+  "cli": {
+    "log prove-inclusion": ["path", "index", "output"],
+    "log verify-inclusion": ["path", "checkpoint", "trust_store", "public_key"],
+    "log prove-consistency": ["path", "from_size", "to_size", "output"],
+    "log verify-consistency": ["path"]
+  },
+  "audit_formats_added": ["junit"],
+  "public_callables_added": [
+    "aegismark.trust:create_inclusion_export",
+    "aegismark.trust:create_consistency_export",
+    "aegismark.trust:generate_consistency_proof",
+    "aegismark.trust:verify_consistency_proof",
+    "aegismark.trust:verify_inclusion_export",
+    "aegismark.trust:verify_consistency_export",
+    "aegismark.trust:read_proof",
+    "aegismark.trust:TransparencyLog.prove_inclusion",
+    "aegismark.trust:TransparencyLog.prove_consistency",
+    "aegismark.report:render_audit_junit"
+  ],
+  "audit_json_fields_added": ["trust_store"],
+  "inclusion_export_fields": ["schema_version", "proof_type", "hash_algorithm", "entry_hash", "leaf_hash", "index", "tree_size", "proof", "merkle_root"],
+  "consistency_export_fields": ["schema_version", "proof_type", "hash_algorithm", "from_size", "to_size", "from_root", "to_root", "proof"]
+}

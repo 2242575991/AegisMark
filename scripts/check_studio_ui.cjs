@@ -65,6 +65,7 @@ async function main() {
   };
   vm.runInNewContext(script, {
     document,
+    crypto: require('node:crypto').webcrypto, TextEncoder, atob, btoa,
     fetch: (route, options) => fetch(new URL(route, base), options),
   }, {filename: 'studio.html'});
   const byId = id => {
@@ -181,6 +182,18 @@ async function main() {
   assert.equal(trustEvidence().authenticated, false);
   assert.equal(trustEvidence().inclusion.authenticated, false);
   assert.equal(byId('evidence-trust').children[0].dataset.i18n, 'trustConsistent');
+  for (const kind of ['inclusion', 'consistency']) {
+    byId('trust-proof-kind').value = kind;
+    await byId('trust-offline-demo').dispatch('click');
+    assert.equal(trustEvidence().verification_passed, true);
+    assert.equal(trustEvidence().authenticated, false);
+    const offline = JSON.parse(byId('trust-offline-proof').value);
+    assert.equal(offline.proof_type, kind);
+    offline.proof[0] = 'f'.repeat(64);
+    byId('trust-offline-proof').value = JSON.stringify(offline);
+    await byId('trust-offline-verify').dispatch('click');
+    assert.equal(trustEvidence().verification_passed, false);
+  }
   const health = await (await fetch(new URL('/api/health', base))).json();
   const record = {
     version: health.version,
@@ -194,6 +207,9 @@ async function main() {
     trust_unanchored_limitations_preserved: true, trust_json_download: true,
     trust_inputs_preserved_on_language_change: true, exit_code: 0,
     trust_consistency_badge_does_not_claim_authentication: true,
+    offline_webcrypto_inclusion_and_consistency: true,
+    offline_proof_tampering_rejected: true,
+    offline_proof_json_downloads: true,
   };
   if (process.argv[3]) {
     const output = path.resolve(process.argv[3]);

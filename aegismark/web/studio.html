@@ -99,6 +99,7 @@ function showEvidence(mode,data,embedding){const box=$('evidence-'+mode);box.rep
  const details=el('details');details.open=true;details.append(translated('summary','evidence'));const metadata={};for(const [k,v] of Object.entries({...embedding,...data})){if(k.endsWith('_b64')||k==='source'||k==='original_source')continue;metadata[k]=v;}details.append(el('pre',null,JSON.stringify(metadata,null,2)));box.append(details);}
 function statusError(mode,error){const status=$('status-'+mode);delete status.dataset.i18n;status.className='status error';status.textContent=error.message||String(error);}
 function buildTrustPanel(panel){
+ buildProofInspector(panel);
  for(const [id,key,limit] of [['trust-keyring','trustKeyring',262144],['trust-log','trustLog',1048576],['trust-checkpoint','trustCheckpoint',16384],['trust-proof','trustProof',16384],['trust-public-key','publicKey',4096]]){
   const label=el('label','field');label.htmlFor=id;label.append(translated('span',key));const area=el('textarea','source');area.id=id;area.spellcheck=false;area.autocomplete='off';label.append(area);panel.append(label);
   const upload=el('input');upload.type='file';upload.id=id+'-file';upload.accept=id==='trust-log'?'.jsonl,.ndjson,.txt':id==='trust-public-key'?'.pem,.txt':'.json,application/json';upload.setAttribute('aria-label',t(key));upload.dataset.i18nLabel=key;upload.addEventListener('change',async()=>{try{const file=upload.files[0];if(!file)return;if(file.size>limit)throw Error(t(key));area.value=await file.text();}catch(error){statusError('trust',error);}});panel.append(upload);
@@ -157,6 +158,88 @@ async function run(mode,action){const status=$('status-'+mode);delete status.dat
  $('empty-'+mode).hidden=true;showEvidence(mode,result,embedded);status.className='status';status.dataset.i18n='done';status.textContent=t('done');
  }catch(error){statusError(mode,error);}finally{document.querySelectorAll('[data-action]').forEach(b=>b.disabled=false);}}
 document.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('click',()=>run(button.dataset.mode,button.dataset.action)));
+// RFC 6962 proof inspection runs entirely in the browser, including on Pages.
+function proofJSON(source,limit=16384){
+ if(new TextEncoder().encode(source).length>limit)throw Error('JSON exceeds upload limit');
+ let pos=0;const space=()=>{while(/\s/.test(source[pos]||'')&&pos<source.length)pos++;};
+ function string(){const start=pos++;while(pos<source.length){if(source[pos]==='\\'){pos+=2;continue;}if(source[pos++]==='"')return JSON.parse(source.slice(start,pos));}throw Error('Invalid JSON string');}
+ function value(depth){if(depth>64)throw Error('Excessive JSON nesting');space();const ch=source[pos];
+  if(ch==='{'){pos++;space();const keys=new Set();if(source[pos]==='}'){pos++;return;}while(true){space();if(source[pos]!=='"')throw Error('Invalid JSON key');const key=string();if(keys.has(key))throw Error('Duplicate JSON field: '+key);keys.add(key);space();if(source[pos++]!==':')throw Error('Invalid JSON object');value(depth+1);space();const next=source[pos++];if(next==='}')return;if(next!==',')throw Error('Invalid JSON object');}}
+  if(ch==='['){pos++;space();if(source[pos]===']'){pos++;return;}while(true){value(depth+1);space();const next=source[pos++];if(next===']')return;if(next!==',')throw Error('Invalid JSON array');}}
+  if(ch==='"'){string();return;}const match=source.slice(pos).match(/^(?:-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?|true|false|null)/);if(!match)throw Error('Invalid JSON value');pos+=match[0].length;
+ }
+ value(0);space();if(pos!==source.length)throw Error('Trailing JSON data');const parsed=JSON.parse(source);
+ function finite(item){if(typeof item==='number'&&!Number.isFinite(item))throw Error('Nonfinite JSON number');if(item&&typeof item==='object')Object.values(item).forEach(finite);}finite(parsed);return parsed;
+}
+function proofHex(value){if(typeof value!=='string'||!(/^[0-9a-f]{64}$/).test(value))throw Error('Expected lowercase SHA-256 digest');return Uint8Array.from(value.match(/../g),part=>parseInt(part,16));}
+function proofSize(value){if(!Number.isSafeInteger(value)||value<0)throw Error('Tree sizes and indices must be nonnegative safe integers');return BigInt(value);}
+async function proofHash(prefix,...parts){const raw=[...(prefix===null?[]:[prefix]),...parts.flatMap(part=>Array.from(proofHex(part)))];return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array(raw))),x=>x.toString(16).padStart(2,'0')).join('');}
+function proofFields(value,fields){if(!value||Array.isArray(value)||typeof value!=='object'||Object.keys(value).sort().join(',')!==fields.slice().sort().join(','))throw Error('Invalid proof schema');}
+async function inspectMerkleProof(value,kind,checkpoint=null,policy=null,pin=''){
+ const result={schema_version:1,proof_type:kind,verification_passed:false,proof_valid:false,authenticated:false,checkpoint_valid:null,signature_valid:null,key_trusted:null};
+ try{
+  if(!crypto.subtle)throw Error('WebCrypto requires HTTPS or localhost');
+  const header=['schema_version','proof_type','hash_algorithm'];
+  const legacy=kind==='inclusion'&&value&&Object.keys(value).sort().join(',')===['entry_hash','index','tree_size','proof','merkle_root'].sort().join(',');
+  const fields=kind==='inclusion'?['entry_hash','leaf_hash','index','tree_size','proof','merkle_root']:['from_size','to_size','from_root','to_root','proof'];
+  proofFields(value,legacy?['entry_hash','index','tree_size','proof','merkle_root']:[...header,...fields]);
+  if(!legacy&&(value.schema_version!==1||value.hash_algorithm!=='sha256'||value.proof_type!==kind))throw Error('Unsupported proof version, type or hash algorithm');
+  if(!Array.isArray(value.proof)||value.proof.length>64)throw Error('Proof has too many siblings');value.proof.forEach(proofHex);
+  let valid=false;
+  if(kind==='inclusion'){
+   const size=proofSize(value.tree_size),index=proofSize(value.index);if(!size||index>=size)throw Error('Inclusion index outside tree');proofHex(value.merkle_root);
+   const leaf=await proofHash(0,value.entry_hash);if(!legacy&&value.leaf_hash!==leaf)throw Error('Leaf hash mismatch');let position=0;
+   async function rebuild(offset,count){if(count===1n)return leaf;const split=1n<<BigInt((count-1n).toString(2).length-1);const left=offset<split;const child=await rebuild(left?offset:offset-split,left?split:count-split);if(position>=value.proof.length)throw Error('Incomplete audit path');const sibling=value.proof[position++];return left?proofHash(1,child,sibling):proofHash(1,sibling,child);}
+   valid=await rebuild(index,size)===value.merkle_root&&position===value.proof.length;
+  }else if(kind==='consistency'){
+   const start=proofSize(value.from_size),end=proofSize(value.to_size);proofHex(value.from_root);proofHex(value.to_root);const nodes=value.proof.slice();
+   if(start>end)throw Error('from_size exceeds to_size');
+   if(start===end)valid=!nodes.length&&value.from_root===value.to_root&&(start!==0n||value.from_root===await proofHash(null));
+   else if(start===0n)valid=!nodes.length&&value.from_root===await proofHash(null);
+   else{let old=start-1n,current=end-1n;while(old&1n){old>>=1n;current>>=1n;}let oldHash,newHash;if(old===0n)oldHash=newHash=value.from_root;else{if(!nodes.length)throw Error('Incomplete consistency path');oldHash=newHash=nodes.shift();}
+    for(const sibling of nodes){if(current===0n)throw Error('Extra consistency sibling');if((old&1n)||old===current){oldHash=await proofHash(1,sibling,oldHash);newHash=await proofHash(1,sibling,newHash);while(old!==0n&&!(old&1n)){old>>=1n;current>>=1n;}}else newHash=await proofHash(1,newHash,sibling);old>>=1n;current>>=1n;}
+    valid=current===0n&&oldHash===value.from_root&&newHash===value.to_root;
+   }
+  }else throw Error('Unknown proof type');
+  if(!valid)throw Error('Proof roots, size or sibling path mismatch');result.proof_valid=true;
+  if(kind==='inclusion'&&checkpoint){
+   result.checkpoint_valid=false;proofFields(checkpoint,['tree_size','merkle_root','timestamp','signer_key_id','signature_b64']);proofSize(checkpoint.tree_size);proofHex(checkpoint.merkle_root);
+   if(!Number.isInteger(checkpoint.timestamp)||checkpoint.timestamp<0||checkpoint.timestamp>4294967295)throw Error('Invalid checkpoint timestamp');
+   if(checkpoint.tree_size!==value.tree_size||checkpoint.merkle_root!==value.merkle_root)throw Error('Checkpoint root and size must match proof');
+   if(checkpoint.signature_b64!==null){
+    result.signature_valid=false;result.key_trusted=false;let pem=pin.trim().replace(/\r\n/g,'\n');if(pem)pem+='\n';
+    if(policy){if(policy.schema_version!==1||!Array.isArray(policy.keys))throw Error('Invalid trust store');const seen=new Set();for(const record of policy.keys){if(seen.has(record.key_id)||!['active','rotated','revoked'].includes(record.status))throw Error('Invalid or duplicate trust key');seen.add(record.key_id);}const record=policy.keys.find(key=>key.key_id===checkpoint.signer_key_id);if(!record)throw Error('Checkpoint signer unknown to trust store');if(record.status==='revoked')throw Error('Checkpoint signer revoked');if(pem&&pem!==record.public_key_pem)throw Error('Pinned key differs from policy');pem=record.public_key_pem;}
+    if(!pem)throw Error('Provide trusted public key or trust store');
+    if(!/^-----BEGIN PUBLIC KEY-----\n[A-Za-z0-9+/=\n]+-----END PUBLIC KEY-----\n$/.test(pem))throw Error('Invalid public key PEM');
+    const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pem))),x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);if(id!==checkpoint.signer_key_id)throw Error('Full public key does not match signer');
+    const body=pem.replace(/-----[^\n]+-----/g,'').replace(/\s/g,'');const key=await crypto.subtle.importKey('spki',Uint8Array.from(atob(body),c=>c.charCodeAt(0)),{name:'Ed25519'},false,['verify']);
+    if(typeof checkpoint.signature_b64!=='string')throw Error('Invalid signature');const binary=atob(checkpoint.signature_b64);if(binary.length!==64||btoa(binary)!==checkpoint.signature_b64)throw Error('Invalid signature encoding');
+    const signed={};Object.keys(checkpoint).sort().filter(key=>key!=='signature_b64').forEach(key=>signed[key]=checkpoint[key]);const message=new TextEncoder().encode('AegisMark/transparency-checkpoint/v1\0'+JSON.stringify(signed));
+    if(!await crypto.subtle.verify('Ed25519',key,Uint8Array.from(binary,c=>c.charCodeAt(0)),message))throw Error('Checkpoint signature failed');result.signature_valid=result.key_trusted=result.authenticated=true;
+   }else if(checkpoint.signer_key_id!==null||policy||pin)throw Error('Unsigned checkpoint cannot satisfy signed policy');
+   result.checkpoint_valid=true;
+  }else if(kind==='inclusion'&&(policy||pin))throw Error('A checkpoint is required with a trust store or key');
+  result.verification_passed=true;result.reason=result.authenticated?'Authenticated inclusion proof':'Merkle relation valid; authenticate the supplied roots independently';
+ }catch(error){result.verification_passed=false;result.authenticated=false;result.reason=error.message||String(error);}
+ return result;
+}
+async function proofDemo(kind){
+ const values=await Promise.all(Array.from({length:7},(_,i)=>crypto.subtle.digest('SHA-256',new TextEncoder().encode('offline demo '+i)).then(raw=>Array.from(new Uint8Array(raw),x=>x.toString(16).padStart(2,'0')).join(''))));
+ async function root(items){if(!items.length)return proofHash(null);if(items.length===1)return proofHash(0,items[0]);const split=2**Math.floor(Math.log2(items.length-1));return proofHash(1,await root(items.slice(0,split)),await root(items.slice(split)));}
+ async function inclusion(items,index){if(items.length===1)return [];const split=2**Math.floor(Math.log2(items.length-1));return index<split?[...await inclusion(items.slice(0,split),index),await root(items.slice(split))]:[...await inclusion(items.slice(split),index-split),await root(items.slice(0,split))];}
+ async function consistency(items,size,known){if(size===items.length)return known?[]:[await root(items)];const split=2**Math.floor(Math.log2(items.length-1));return size<=split?[...await consistency(items.slice(0,split),size,known),await root(items.slice(split))]:[...await consistency(items.slice(split),size-split,false),await root(items.slice(0,split))];}
+ const header={schema_version:1,proof_type:kind,hash_algorithm:'sha256'};
+ return kind==='inclusion'?{...header,entry_hash:values[1],leaf_hash:await proofHash(0,values[1]),index:1,tree_size:7,proof:await inclusion(values,1),merkle_root:await root(values)}:{...header,from_size:3,to_size:7,from_root:await root(values.slice(0,3)),to_root:await root(values),proof:await consistency(values,3,true)};
+}
+function buildProofInspector(panel){
+ Object.assign(dictionary.en,{offlineTitle:'RFC 6962 Offline Proof Inspector',offlineHint:'Verify exported inclusion or consistency JSON without a server or network. Inclusion optionally uses the checkpoint, keyring and public key fields below. Root trust is an independent decision. Sizes up to 2^53−1 are supported here; the Python CLI supports 2^63−1.',offlineProof:'Portable proof JSON (16 KiB maximum)',offlineKind:'Proof type',offlineVerify:'Verify offline proof',offlineDemo:'Load offline example'});
+ Object.assign(dictionary.zh,{offlineTitle:'RFC 6962 离线证明检查器',offlineHint:'无需服务器或网络即可验证包含性和一致性 JSON。包含性证明可结合下方检查点、信任库和公钥；根的可信性需独立确认。网页支持至 2^53−1，Python CLI 支持至 2^63−1。',offlineProof:'可移植证明 JSON（最多 16 KiB）',offlineKind:'证明类型',offlineVerify:'离线验证证明',offlineDemo:'载入离线示例'});
+ panel.append(translated('h3','offlineTitle'),translated('p','offlineHint','hint'));
+ const label=el('label','field');label.htmlFor='trust-proof-kind';label.append(translated('span','offlineKind'));const select=el('select');select.id='trust-proof-kind';for(const kind of ['inclusion','consistency']){const option=el('option',null,kind==='inclusion'?'Inclusion / 包含性':'Consistency / 一致性');option.value=kind;select.append(option);}select.value='inclusion';label.append(select);panel.append(label);
+ const field=el('label','field');field.htmlFor='trust-offline-proof';field.append(translated('span','offlineProof'));const area=el('textarea','source');area.id='trust-offline-proof';area.spellcheck=false;field.append(area);panel.append(field);
+ const upload=el('input');upload.type='file';upload.id='trust-offline-proof-file';upload.accept='.json,application/json';upload.setAttribute('aria-label',t('offlineProof'));upload.dataset.i18nLabel='offlineProof';upload.addEventListener('change',async()=>{try{const file=upload.files[0];if(file){if(file.size>16384)throw Error('Proof exceeds 16 KiB');area.value=await file.text();}}catch(error){statusError('trust',error);}});panel.append(upload);
+ const tools=el('div','tools');for(const [id,key] of [['trust-offline-demo','offlineDemo'],['trust-offline-verify','offlineVerify']]){const button=translated('button',key,id.endsWith('verify')?'primary':'');button.id=id;button.type='button';button.addEventListener('click',async()=>{button.disabled=true;try{const kind=select.value;if(id.endsWith('demo')){area.value=JSON.stringify(await proofDemo(kind),null,2);for(const key of ['trust-checkpoint','trust-keyring','trust-public-key'])$(key).value='';}const proof=proofJSON(area.value);const checkpoint=kind==='inclusion'&&$('trust-checkpoint').value.trim()?proofJSON($('trust-checkpoint').value):null;const policy=kind==='inclusion'&&$('trust-keyring').value.trim()?proofJSON($('trust-keyring').value,262144):null;const result=await inspectMerkleProof(proof,kind,checkpoint,policy,kind==='inclusion'?$('trust-public-key').value:'');showEvidence('trust',result);const status=$('status-trust');delete status.dataset.i18n;status.className=result.verification_passed?'status':'status error';status.textContent=result.reason;$('gallery-trust').replaceChildren();for(const [name,value] of [['proof',proof],['verification',result]]){const link=el('a',null,'Download '+name+' JSON / 下载 '+name);link.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(value,null,2));link.download='aegismark-'+kind+'-'+name+'.json';$('gallery-trust').append(link);}}catch(error){statusError('trust',error);}finally{button.disabled=false;}});tools.append(button);}panel.append(tools);
+}
 applyLanguage();
 </script>
 </body></html>

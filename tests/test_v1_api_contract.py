@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib
 import inspect
 import json
@@ -26,6 +27,7 @@ from aegismark.web.trust import verify_trust_request
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = json.loads((ROOT / "docs/schemas/v1-contract.json").read_bytes())
+ADDITIONS = json.loads((ROOT / "docs/schemas/v1.1-additions.json").read_bytes())
 
 
 def resolve(name):
@@ -44,6 +46,48 @@ def parser_for(command):
         )
         parser = sub.choices[part]
     return parser
+
+
+def test_v1_frozen_contract_is_byte_for_byte_preserved():
+    assert (
+        hashlib.sha256(
+            (ROOT / "docs/schemas/v1-contract.json").read_bytes()
+        ).hexdigest()
+        == ADDITIONS["baseline_sha256"]
+    )
+    assert len(CONTRACT["cli"]) == 56
+    assert len(CONTRACT["signatures"]) == 100
+    assert len(CONTRACT["exports"]) == 13
+
+
+@pytest.mark.parametrize("command,fields", ADDITIONS["cli"].items())
+def test_v11_cli_additions_are_explicitly_available(command, fields):
+    actions = {a.dest: a for a in parser_for(command)._actions}
+    assert set(fields) <= actions.keys()
+    assert actions["path"].required
+
+
+@pytest.mark.parametrize("name", ADDITIONS["public_callables_added"])
+def test_v11_public_sdk_additions_are_explicitly_available(name):
+    assert callable(resolve(name))
+    module, _, member = name.partition(":")
+    assert member.split(".")[0] in importlib.import_module(module).__all__
+
+
+def test_v11_export_schemas_are_separate_and_json_additions_are_only_additive(tmp_path):
+    from aegismark.trust import create_consistency_export, create_inclusion_export
+
+    assert set(create_inclusion_export(["a" * 64], 0)) == set(
+        ADDITIONS["inclusion_export_fields"]
+    )
+    assert set(create_consistency_export(["a" * 64], 0)) == set(
+        ADDITIONS["consistency_export_fields"]
+    )
+    assert set(ADDITIONS["audit_json_fields_added"]) <= audit_directory(tmp_path).keys()
+    formats = next(
+        a.choices for a in parser_for("audit-dir")._actions if a.dest == "format"
+    )
+    assert set(ADDITIONS["audit_formats_added"]) <= set(formats)
 
 
 @pytest.mark.parametrize("command", CONTRACT["cli"])
@@ -100,7 +144,7 @@ def test_v1_callable_parameters_keep_names_kinds_and_defaults(name) -> None:
 
 
 def test_release_metadata_is_stable_and_consistent() -> None:
-    assert __version__ == "1.0.0" and __all__ == ["__version__"]
+    assert __version__ == "1.1.0" and __all__ == ["__version__"]
     assert f'version = "{__version__}"' in (ROOT / "pyproject.toml").read_text(
         encoding="utf-8"
     )

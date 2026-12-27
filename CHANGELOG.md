@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.1.0 — 2026-12-28
+
+- Add portable RFC 6962 inclusion and append-only consistency proofs with bounded
+  strict JSON, compact sibling paths and completely offline verification. Optional
+  checkpoints bind the exact root and size to an Ed25519 trust-store policy.
+  Keep the existing `log prove` command and five-field output unchanged.
+- Add dependency-free JUnit XML and enrich Markdown summaries with static status
+  badges, modality totals, failure highlights and public trust-store counts.
+  Preserve all existing JSON/SARIF fields, CLI flags and exit-code policies.
+- Extend the composite GitHub Action with directory auditing, one-snapshot report
+  generation, optional SARIF upload, JUnit artifacts and Markdown Step Summary.
+  Preserve default repository verification and the original pre-commit hook;
+  add offline `aegismark-audit-dir` and `aegismark-doctor` hooks and an EN/ZH guide.
+- Add a serverless WebCrypto inclusion/consistency proof inspector to the ninth
+  Studio tab, ship it in the zero-CDN static portal, and add CI copy/paste snippets.
+  Browser verification distinguishes root consistency from checkpoint trust.
+- Preserve the frozen v1.0.0 contract (56 CLI paths, 100 callables, 13 modules)
+  and explicitly document and test the additive v1.1 interfaces. Retain the same
+  runtime dependency families, receipt domains, checkpoint and keyring schemas.
+
 ## v1.0.0 — 2026-12-27
 
 - Declare Production/Stable metadata and a SemVer 2.0.0 compatibility contract

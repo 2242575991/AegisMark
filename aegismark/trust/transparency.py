@@ -561,3 +561,26 @@ class TransparencyLog:
             raise ValueError("checkpoint output must differ from the log")
         anchor.write(destination)
         return anchor
+
+    def _proof_snapshot(self) -> list[dict[str, Any]]:
+        entries = self.entries
+        retained = Path(str(self.path) + ".checkpoint.json")
+        if retained.exists():
+            _check_prefix(entries, Checkpoint.read(retained))
+        return entries
+
+    def prove_inclusion(self, index: int) -> dict[str, Any]:
+        """Export a portable v1.1 inclusion proof from a validated snapshot."""
+        from aegismark.trust.proofs import create_inclusion_export
+
+        return create_inclusion_export(self._proof_snapshot(), index)
+
+    def prove_consistency(
+        self, from_size: int, *, to_size: int | None = None
+    ) -> dict[str, Any]:
+        """Export append-only evidence for two prefixes of a validated snapshot."""
+        from aegismark.trust.proofs import create_consistency_export
+
+        return create_consistency_export(
+            self._proof_snapshot(), from_size, to_size=to_size
+        )

@@ -16,11 +16,30 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.0.0 is the stable release, adding SARIF 2.1.0 export, environment diagnostics and an offline trust workspace, with explicit formats, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.1.0 is the stable release, adding offline Merkle proofs, JUnit/Markdown CI reports and ecosystem integrations, with explicit formats, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
-## Stable release 1.0.0
+## Stable release 1.1.0
+
+v1.1.0 adds offline RFC 6962 inclusion/consistency proof export and verification,
+JUnit XML, richer Markdown summaries, directory audits in the composite Action,
+and two offline pre-commit hooks. All 56 frozen v1.0.0 CLI paths, 100 callables
+and 13 module contracts remain compatible; runtime dependencies are unchanged.
+
+```bash
+aegismark log prove-inclusion receipts.jsonl --index 0 --output proof.json
+aegismark log verify-inclusion proof.json --checkpoint checkpoint.json --trust-store trust.json
+aegismark log prove-consistency receipts.jsonl --from-size 3 --to-size 7 --output consistency.json
+aegismark log verify-consistency consistency.json
+aegismark audit-dir assets --format junit --output audit.xml
+aegismark audit-dir assets --format markdown --output audit.md
+```
+
+See the [EN/ZH CI/CD integration guide](docs/ci-cd-integration.md) for the Action,
+report uploads and three-line hook setup. The static [Studio](site/studio.html)
+includes a serverless WebCrypto proof inspector; other watermark operations use
+the local Python server. Authenticate proof roots and retain checkpoints separately.
 
 ```bash
 aegismark doctor

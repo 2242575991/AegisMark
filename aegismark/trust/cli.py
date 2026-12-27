@@ -11,6 +11,11 @@ from aegismark.crypto.asymmetric import canonical_json
 from aegismark.io_utils import atomic_write
 from aegismark.trust._validation import strict_json, text
 from aegismark.trust.keyring import Keyring, key_id
+from aegismark.trust.proofs import (
+    read_proof,
+    verify_consistency_export,
+    verify_inclusion_export,
+)
 from aegismark.trust.transparency import (
     TransparencyLog,
     verify_log,
@@ -57,6 +62,27 @@ def add_commands(commands: Any) -> None:
             sub.add_argument("--signing-key", type=Path)
         if operation in {"prove", "checkpoint"}:
             sub.add_argument("--output", type=Path)
+    for operation in (
+        "prove-inclusion",
+        "verify-inclusion",
+        "prove-consistency",
+        "verify-consistency",
+    ):
+        sub = operations.add_parser(operation)
+        sub.add_argument("path", type=Path)
+        if operation.startswith("prove-"):
+            sub.add_argument("--output", type=Path)
+        if operation == "prove-inclusion":
+            sub.add_argument("--index", type=int, required=True)
+        if operation == "prove-consistency":
+            sub.add_argument("--from-size", type=int, required=True)
+            sub.add_argument("--to-size", type=int)
+        if operation == "verify-inclusion":
+            sub.add_argument("--checkpoint", type=Path)
+            sub.add_argument(
+                "--trust-store", "--keyring", dest="trust_store", type=Path
+            )
+            sub.add_argument("--public-key", type=Path)
 
 
 def _protect(output: Path, *inputs: Path | None) -> None:
@@ -92,6 +118,30 @@ def run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
                 args.key_id, args.reason, timestamp=args.timestamp
             ).to_dict(), 0
         return policy.to_dict(), 0
+
+    if args.operation in {"verify-inclusion", "verify-consistency"}:
+        document = read_proof(args.path)
+        if args.operation == "verify-inclusion":
+            result = verify_inclusion_export(
+                document,
+                checkpoint=args.checkpoint,
+                keyring=args.trust_store,
+                public_key=args.public_key.read_bytes() if args.public_key else None,
+            )
+        else:
+            result = verify_consistency_export(document)
+        return result, 0 if result["verification_passed"] else 1
+    if args.operation in {"prove-inclusion", "prove-consistency"}:
+        log = TransparencyLog(args.path)
+        result = (
+            log.prove_inclusion(args.index)
+            if args.operation == "prove-inclusion"
+            else log.prove_consistency(args.from_size, to_size=args.to_size)
+        )
+        if args.output:
+            _protect(args.output, args.path, Path(str(args.path) + ".checkpoint.json"))
+            atomic_write(args.output, canonical_json(result) + b"\n")
+        return result, 0
 
     log = TransparencyLog(args.log)
     if args.operation == "verify":

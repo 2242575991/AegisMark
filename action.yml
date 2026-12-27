@@ -1,10 +1,42 @@
 name: "AegisMark Provenance Verify"
-description: "Verify repository watermark provenance and pinned Ed25519 manifests"
+description: "Verify provenance or audit artifacts with SARIF, JUnit and Markdown reports"
 author: "Liang Ziheng (梁子恒)"
 branding:
   icon: shield
   color: green
 inputs:
+  audit-dir:
+    description: "Optional audit directory; when set, selects audit mode instead of repo-verify"
+    required: false
+    default: ""
+  trust-store:
+    description: "Optional local Ed25519 keyring JSON for audit mode"
+    required: false
+    default: ""
+  workers:
+    description: "Audit worker count (1 to 32)"
+    required: false
+    default: "4"
+  fail-on-tampered:
+    description: "Fail audit mode on tampered artifacts"
+    required: false
+    default: "true"
+  fail-on-unsigned:
+    description: "Fail audit mode on unsigned artifacts"
+    required: false
+    default: "true"
+  fail-on-unverified:
+    description: "Fail audit mode on evidence without successful verification"
+    required: false
+    default: "false"
+  upload-sarif:
+    description: "Upload audit SARIF to Code Scanning (requires security-events: write)"
+    required: false
+    default: "false"
+  upload-artifacts:
+    description: "Retain JSON, SARIF, JUnit and Markdown as workflow artifacts"
+    required: false
+    default: "true"
   input-dir:
     description: "Directory containing the release to verify"
     required: false
@@ -36,7 +68,19 @@ inputs:
 outputs:
   verification-passed:
     description: "true only when every requested provenance check succeeds"
-    value: ${{ steps.verify.outputs.verified }}
+    value: ${{ steps.audit.outputs.verified || steps.verify.outputs.verified }}
+  sarif-path:
+    description: "Audit SARIF path, available even on compliance failure"
+    value: ${{ steps.audit.outputs.sarif-path }}
+  junit-path:
+    description: "JUnit XML path, available even on compliance failure"
+    value: ${{ steps.audit.outputs.junit-path }}
+  markdown-path:
+    description: "Markdown step summary path"
+    value: ${{ steps.audit.outputs.markdown-path }}
+  audit-exit-code:
+    description: "Frozen CLI status: success 0, selected compliance failure 1, error 2"
+    value: ${{ steps.audit.outputs.exit-code }}
 runs:
   using: composite
   steps:
@@ -51,6 +95,7 @@ runs:
       run: python -m pip install "$AEGISMARK_ACTION_PATH"
     - name: Verify provenance
       id: verify
+      if: ${{ inputs.audit-dir == '' }}
       shell: bash
       env:
         AEGISMARK_INPUT_DIR: ${{ inputs.input-dir }}
@@ -84,3 +129,85 @@ runs:
             output.write("verified=" + str(result.returncode == 0).lower() + "\n")
         sys.exit(result.returncode)
         PY
+    - name: Audit directory and render reports from one snapshot
+      id: audit
+      if: ${{ inputs.audit-dir != '' }}
+      shell: bash
+      env:
+        AEGISMARK_AUDIT_DIR: ${{ inputs.audit-dir }}
+        AEGISMARK_TRUST_STORE: ${{ inputs.trust-store }}
+        AEGISMARK_PUBLIC_KEY: ${{ inputs.public-key }}
+        AEGISMARK_SECRET: ${{ inputs.secret }}
+        AEGISMARK_SECRET_FILE: ${{ inputs.secret-file }}
+        AEGISMARK_EXCLUDE: ${{ inputs.exclude }}
+        AEGISMARK_WORKERS: ${{ inputs.workers }}
+        AEGISMARK_FAIL_TAMPERED: ${{ inputs.fail-on-tampered }}
+        AEGISMARK_FAIL_UNSIGNED: ${{ inputs.fail-on-unsigned }}
+        AEGISMARK_FAIL_UNVERIFIED: ${{ inputs.fail-on-unverified }}
+      run: |
+        python - <<'PY'
+        import json
+        import os
+        import subprocess
+        import sys
+        import uuid
+        from pathlib import Path
+        from aegismark.audit import render_audit_markdown
+        from aegismark.report.junit import render_audit_junit
+        from aegismark.report.sarif import render_audit_sarif
+
+        root = Path(os.environ['RUNNER_TEMP']) / ('aegismark-' + uuid.uuid4().hex)
+        root.mkdir(parents=True)
+        raw = root / 'audit.json'
+        args = [sys.executable, '-m', 'aegismark', 'audit-dir',
+                os.environ['AEGISMARK_AUDIT_DIR'], '--format', 'json',
+                '--output', str(raw), '--workers', os.environ['AEGISMARK_WORKERS']]
+        for flag, variable in [('--keyring', 'AEGISMARK_TRUST_STORE'),
+                               ('--public-key', 'AEGISMARK_PUBLIC_KEY'),
+                               ('--secret-file', 'AEGISMARK_SECRET_FILE')]:
+            if os.environ.get(variable):
+                args.extend([flag, os.environ[variable]])
+        for flag, variable in [('--fail-on-tampered', 'AEGISMARK_FAIL_TAMPERED'),
+                               ('--fail-on-unsigned', 'AEGISMARK_FAIL_UNSIGNED'),
+                               ('--fail-on-unverified', 'AEGISMARK_FAIL_UNVERIFIED')]:
+            if os.environ.get(variable, '').lower() == 'true':
+                args.append(flag)
+        for pattern in os.environ.get('AEGISMARK_EXCLUDE', '').splitlines():
+            if pattern.strip():
+                args.extend(['--exclude', pattern.strip()])
+        result = subprocess.run(args, capture_output=True, text=True, encoding='utf-8')
+        print(result.stderr, end='', file=sys.stderr)
+        values = {'verified': str(result.returncode == 0).lower(),
+                  'exit-code': str(result.returncode)}
+        if raw.is_file():
+            report = json.loads(raw.read_text(encoding='utf-8'))
+            for kind, filename, render in [
+                ('sarif', 'audit.sarif', render_audit_sarif),
+                ('junit', 'audit.xml', render_audit_junit),
+                ('markdown', 'audit.md', render_audit_markdown),
+            ]:
+                path = root / filename
+                path.write_text(render(report), encoding='utf-8', newline='\n')
+                values[kind + '-path'] = str(path)
+            values['report-dir'] = str(root)
+            if os.environ.get('GITHUB_STEP_SUMMARY'):
+                with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a', encoding='utf-8') as summary:
+                    summary.write(render_audit_markdown(report))
+        with Path(os.environ['GITHUB_OUTPUT']).open('a', encoding='utf-8', newline='\n') as output:
+            for key, value in values.items():
+                output.write(key + '=' + value + '\n')
+        sys.exit(result.returncode)
+        PY
+    - name: Upload SARIF to GitHub Security
+      if: ${{ always() && inputs.audit-dir != '' && inputs.upload-sarif == 'true' && steps.audit.outputs.sarif-path != '' }}
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ steps.audit.outputs.sarif-path }}
+        category: aegismark
+    - name: Upload JUnit and audit artifacts
+      if: ${{ always() && inputs.audit-dir != '' && inputs.upload-artifacts == 'true' && steps.audit.outputs.report-dir != '' }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: aegismark-audit-${{ github.action }}
+        path: ${{ steps.audit.outputs.report-dir }}
+        if-no-files-found: error

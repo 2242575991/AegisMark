@@ -336,7 +336,27 @@ def render_portal_index(record: dict[str, Any]) -> str:
         "aegismark log checkpoint --log receipts.jsonl "
         "--signing-key ed25519_priv.pem\n"
         "aegismark log verify --log receipts.jsonl --keyring trust.json\n"
-        "aegismark log prove --log receipts.jsonl --index 0"
+        "aegismark log prove --log receipts.jsonl --index 0\n"
+        "aegismark log prove-inclusion receipts.jsonl --index 0 --output proof.json\n"
+        "aegismark log verify-inclusion proof.json "
+        "--checkpoint receipts.jsonl.checkpoint.json --trust-store trust.json\n"
+        "aegismark log prove-consistency receipts.jsonl "
+        "--from-size 1 --output consistency.json\n"
+        "aegismark log verify-consistency consistency.json\n"
+        "aegismark audit-dir assets --format junit --output audit.xml\n"
+        "aegismark audit-dir assets --format markdown --output audit.md"
+    )
+    action_snippet = (
+        "permissions:\n  contents: read\n  security-events: write\n"
+        "steps:\n  - uses: actions/checkout@v7\n"
+        "  - uses: 2242575991/AegisMark@v1.1.0\n"
+        "    with:\n      audit-dir: assets\n      trust-store: trust.json\n"
+        "      upload-sarif: 'true'\n      fail-on-unverified: 'true'"
+    )
+    hook_snippet = (
+        "repos:\n  - repo: https://github.com/2242575991/AegisMark\n"
+        "    rev: v1.1.0\n    hooks: [{id: aegismark-audit-dir}, "
+        "{id: aegismark-doctor}]"
     )
     bibtex = (
         f"@software{{liang2026aegismark,\n"
@@ -603,6 +623,31 @@ def render_portal_index(record: dict[str, Any]) -> str:
     </div>
   </section>
 
+  <section class="panel" id="ecosystem">
+    <h2>v{version_text} · RFC 6962 &amp; CI/CD</h2>
+    <p data-lang="en">Portable inclusion and consistency proofs, JUnit XML,
+    Markdown step summaries and SARIF. Every v1.0.0 CLI and SDK contract
+    is retained.</p>
+    <p data-lang="zh">可移植包含性与一致性证明、JUnit XML、Markdown 摘要与 SARIF；
+    保留全部 v1.0.0 CLI 与 SDK 契约。</p>
+    <p><a class="btn btn-primary" href="studio.html">Offline Proof Inspector /
+    离线证明检查器 → Trust &amp; Transparency</a>
+    <a href="ci-cd-integration.md">CI/CD guide / 集成指南（EN / 中文）</a></p>
+    <p class="muted" data-lang="en">Proof inspection uses browser WebCrypto without
+    a server or CDN. Other Studio operations use the local Python Studio server.
+    Authenticate checkpoints and retain them separately.</p>
+    <p class="muted" data-lang="zh">证明检查使用浏览器 WebCrypto，无需服务器或 CDN；
+    其他 Studio 功能需运行本地 Python 服务。请独立验证并保存可信检查点。</p>
+    <h3>GitHub Actions</h3>
+    <button class="copy-btn" type="button" data-copy-target="action-snippet">
+      Copy Action / 复制 Action</button>
+    <pre id="action-snippet">{_escape(action_snippet)}</pre>
+    <h3>pre-commit · Offline Hooks / 离线钩子</h3>
+    <button class="copy-btn" type="button" data-copy-target="hook-snippet">
+      Copy Hooks / 复制钩子</button>
+    <pre id="hook-snippet">{_escape(hook_snippet)}</pre>
+  </section>
+
   <section class="panel" id="quickstart">
     <div class="section-head">
       <h2>
@@ -719,9 +764,19 @@ def build_pages_site(
     nojekyll_path = destination / ".nojekyll"
     atomic_write(index_path, index_bytes)
     atomic_write(nojekyll_path, b"")
+    studio_path = destination / "studio.html"
+    atomic_write(
+        studio_path,
+        (ROOT / "aegismark/web/studio.html")
+        .read_text(encoding="utf-8")
+        .replace("__VERSION__", __version__)
+        .encode("utf-8"),
+    )
+    guide_path = destination / "ci-cd-integration.md"
+    atomic_write(guide_path, (ROOT / "docs/ci-cd-integration.md").read_bytes())
 
     files_info: dict[str, dict[str, Any]] = {}
-    for path in (index_path, target_dashboard, nojekyll_path):
+    for path in (index_path, target_dashboard, nojekyll_path, studio_path, guide_path):
         raw = path.read_bytes()
         files_info[path.name] = {
             "size_bytes": len(raw),

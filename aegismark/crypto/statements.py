@@ -8,7 +8,11 @@ import hmac
 from collections.abc import Mapping
 from typing import Any
 
-from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
+from cryptography.exceptions import (
+    InternalError,
+    InvalidSignature,
+    UnsupportedAlgorithm,
+)
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey,
@@ -116,6 +120,7 @@ def verify_statement(
         KeyError,
         AttributeError,
         UnicodeError,
+        InternalError,
         InvalidSignature,
         UnsupportedAlgorithm,
         binascii.Error,

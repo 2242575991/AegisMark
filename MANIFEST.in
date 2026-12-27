@@ -1,4 +1,4 @@
-include LICENSE NOTICE AUTHORS.md CONTRIBUTORS.md CITATION.cff README.md README_EN.md CHANGELOG.md requirements-benchmark.txt
+include LICENSE NOTICE AUTHORS.md CONTRIBUTORS.md CITATION.cff README.md README_EN.md README_CN.md CHANGELOG.md requirements-benchmark.txt action.yml .pre-commit-hooks.yaml
 recursive-include docs *.md *.json
 recursive-include aegismark py.typed
 recursive-include scripts *.py *.cjs

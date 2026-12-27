@@ -12,7 +12,9 @@ import hashlib
 import io
 import json
 import sys
+import warnings
 import wave
+import xml.etree.ElementTree as ET
 import zipfile
 from importlib.metadata import metadata, version
 from importlib.resources import files
@@ -24,6 +26,8 @@ from typing import Any
 def smoke_wheel(wheel: Path) -> dict[str, Any]:
     if not sys.flags.isolated:
         raise ValueError("run this smoke test with Python -I")
+    # -I deliberately ignores PYTHONWARNINGS, so enforce the release gate here too.
+    warnings.simplefilter("error")
     wheel = wheel.resolve(strict=True)
     if wheel.suffix != ".whl":
         raise ValueError("provide a built wheel")
@@ -49,9 +53,14 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         verify_office,
     )
     from aegismark.pdf import embed_pdf, make_minimal_pdf, verify_pdf
+    from aegismark.report.junit import render_audit_junit
     from aegismark.report.sarif import render_audit_sarif
     from aegismark.sbom import attest_sbom, generate_sbom
     from aegismark.trust import Keyring, key_id
+    from aegismark.trust.proofs import (
+        verify_consistency_export,
+        verify_inclusion_export,
+    )
     from aegismark.trust.transparency import (
         TransparencyLog,
         verify_inclusion_proof,
@@ -60,7 +69,7 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
     from aegismark.vector import embed_svg
     from aegismark.web.trust import verify_trust_request
 
-    assert aegismark.__version__ == version("aegismark") == "1.0.0"
+    assert aegismark.__version__ == version("aegismark") == "1.1.0"
     package_metadata = metadata("aegismark")
     assert package_metadata["License-Expression"] == "Apache-2.0"
     assert set(package_metadata.get_all("License-File", [])) == {"LICENSE", "NOTICE"}
@@ -214,6 +223,10 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         assert serial["summary"]["status_counts"]["verified"] == 11, serial
         sarif = json.loads(render_audit_sarif(serial))
         assert sarif["version"] == "2.1.0" and sarif["runs"][0]["results"] == []
+        assert ET.fromstring(render_audit_junit(serial)).get("failures") == "0"
+        from aegismark.audit import render_audit_markdown
+
+        assert "## Modality counts" in render_audit_markdown(serial)
         assert (
             audit_exit_code(serial, fail_on_tampered=True, fail_on_unsigned=True) == 0
         )
@@ -260,6 +273,25 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         assert verify_inclusion_proof(
             proof["entry_hash"], 0, 1, proof["proof"], checkpoint.merkle_root
         )
+        exported = log.prove_inclusion(0)
+        assert verify_inclusion_export(exported, checkpoint=checkpoint, keyring=policy)[
+            "authenticated"
+        ]
+        assert verify_consistency_export(log.prove_consistency(0))[
+            "verification_passed"
+        ]
+        log.append(
+            artifact_path="second.pdf",
+            modality="pdf",
+            receipt_sha256="a" * 64,
+            owner=owner,
+            asset_id="second",
+            key_id=successor.key_id,
+            timestamp=epoch,
+        )
+        assert verify_consistency_export(log.prove_consistency(1))[
+            "verification_passed"
+        ]
         policy.revoke_key(old.key_id, "wheel smoke revocation", timestamp=2)
         assert not inspect_artifact(signed_pdf, keyring=policy)["verification_passed"]
         policy.revoke_key(
@@ -310,15 +342,25 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         "trust_rotation_revocation": True,
         "signed_transparency_checkpoint": True,
         "merkle_inclusion_and_rollback_checked": True,
+        "portable_inclusion_and_consistency_exports": True,
+        "junit_and_markdown_ci_exports": True,
+        "packaged_offline_proof_inspector": "inspectMerkleProof"
+        in files("aegismark.web").joinpath("studio.html").read_text(encoding="utf-8"),
         "spdx_license_metadata": True,
     }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("wheel", type=Path)
+    parser.add_argument("wheel", type=Path, nargs="?")
     args = parser.parse_args()
-    print(json.dumps(smoke_wheel(args.wheel), sort_keys=True))
+    wheel = args.wheel
+    if wheel is None:
+        candidates = list((Path(__file__).resolve().parents[1] / "dist").glob("*.whl"))
+        if not candidates:
+            parser.error("build a wheel first or provide DIST.whl")
+        wheel = max(candidates, key=lambda path: path.stat().st_mtime_ns)
+    print(json.dumps(smoke_wheel(wheel), sort_keys=True))
 
 
 if __name__ == "__main__":

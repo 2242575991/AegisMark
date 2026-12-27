@@ -1,4 +1,12 @@
-# Static Online Demo Portal / 静态在线演示站点指南（v0.4.1）
+# Static Online Demo Portal / 静态在线演示站点指南（v1.1.0）
+
+v1.1.0 新增 `studio.html` 的 RFC 6962 离线包含性/一致性证明检查器，以及双语
+`ci-cd-integration.md` 与 GitHub Actions / pre-commit / JUnit / SARIF / Markdown
+复制片段。浏览器证明验证不依赖服务器或外部 CDN；其他 Studio 功能需运行本地服务。
+`site_manifest.json` 同时记录新增文件的字节数与 SHA-256。
+
+正式静态输出保存在 `site/`，可执行 `python scripts/build_pages_site.py --output-dir site`
+重新生成。原有 `_site` 默认输出及已有构建接口保持兼容。
 
 `scripts/build_pages_site.py` 将仓库实测离线审计报告封装为零外部 CDN 依赖的双语静态门户目录（包含架构与指标主页 `index.html`、完整交互式 `visual_audit_dashboard.html`、`.nojekyll` 与 `site_manifest.json`），可直接托管于 **GitHub Pages**（`https://2242575991.github.io/AegisMark/`）或 **Gitee / GitCode Pages** 镜像。
 

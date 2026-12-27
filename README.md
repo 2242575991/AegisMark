@@ -17,11 +17,28 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 > - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
 > - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验图像、源码、SVG、WAV、PDF 和 Office 水印与篡改定位
 
-**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.0.0，新增 SARIF 2.1.0 导出、环境自检与离线信任策略工作台，并明确 v1.x API 兼容性契约。
+**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.1.0，新增离线 Merkle 证明、JUnit/Markdown CI 报告与生态集成，并保留 v1.x API 兼容性契约。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
-## 稳定版 1.0.0
+## 稳定版 1.1.0
+
+v1.1.0 新增 RFC 6962 包含性与一致性证明的离线导出/验证、JUnit XML、增强 Markdown
+摘要、GitHub Action 目录审计与 pre-commit 离线钩子。完整保留 v1.0.0 的 56 个 CLI
+路径、100 个公开可调用对象与 13 个模块契约，运行时依赖不变。
+
+```bash
+aegismark log prove-inclusion receipts.jsonl --index 0 --output proof.json
+aegismark log verify-inclusion proof.json --checkpoint checkpoint.json --trust-store trust.json
+aegismark log prove-consistency receipts.jsonl --from-size 3 --to-size 7 --output consistency.json
+aegismark log verify-consistency consistency.json
+aegismark audit-dir assets --format junit --output audit.xml
+aegismark audit-dir assets --format markdown --output audit.md
+```
+
+集成示例见[双语 CI/CD 指南](docs/ci-cd-integration.md)。静态站点的
+[Studio](site/studio.html) 提供无服务器证明检查器；其他水印操作继续使用本地服务。
+证明自洽不代表根可信，请独立认证并保留检查点。
 
 ```bash
 aegismark doctor

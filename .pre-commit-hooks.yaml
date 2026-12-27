@@ -8,3 +8,24 @@
   require_serial: true
   stages: [pre-commit, pre-push, manual]
   minimum_pre_commit_version: '3.2.0'
+- id: aegismark-audit-dir
+  name: Audit AegisMark artifact provenance offline
+  description: Inspect a directory with local keys; no network is used by the hook
+  entry: aegismark audit-dir
+  args: [., --fail-on-tampered, --fail-on-unsigned, --fail-on-unverified]
+  language: python
+  pass_filenames: false
+  always_run: true
+  require_serial: true
+  stages: [pre-commit, pre-push, manual]
+  minimum_pre_commit_version: '3.2.0'
+- id: aegismark-doctor
+  name: Check AegisMark readiness offline
+  description: Probe installed dependencies and cryptographic interoperability locally
+  entry: aegismark doctor
+  language: python
+  pass_filenames: false
+  always_run: true
+  require_serial: true
+  stages: [pre-commit, pre-push, manual]
+  minimum_pre_commit_version: '3.2.0'

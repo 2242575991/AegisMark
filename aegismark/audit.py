@@ -261,6 +261,16 @@ def audit_directory(
         "path_base": "audit-directory",
         "excluded_directory_names": sorted(DEFAULT_EXCLUDED_DIRS),
         "exclude_globs": list(patterns),
+        "trust_store": {
+            "configured": policy is not None,
+            "key_count": len(policy.keys) if policy is not None else 0,
+            **{
+                state: sum(k.status == state for k in policy.keys)
+                if policy is not None
+                else 0
+                for state in ("active", "rotated", "revoked")
+            },
+        },
         "summary": summary,
         "files": rows,
     }
@@ -302,9 +312,24 @@ def render_audit_markdown(report: dict[str, Any]) -> str:
             .replace("`", "&#96;")
             .replace("\n", " ")
             .replace("\r", " ")
+            .replace("*", "&#42;")
+            .replace("[", "&#91;")
+            .replace("]", "&#93;")
+            .replace("_", "&#95;")
+            .replace("\\", "&#92;")
         )
 
     summary = report["summary"]
+    policy = report.get("trust_store", {})
+    badges = {
+        "verified": "✅",
+        "tampered": "❌",
+        "unsigned": "⚠️",
+        "unverified": "⚠️",
+        "error": "❌",
+        "unsupported": "⏭️",
+        "skipped": "⏭️",
+    }
     lines = [
         "# AegisMark directory audit",
         "",
@@ -319,6 +344,39 @@ def render_audit_markdown(report: dict[str, Any]) -> str:
         "Verification scope is reported per file; identity-only evidence "
         "does not assert exact content integrity.",
         "",
+        "## Trust store",
+        "",
+        (
+            f"Configured: **{str(policy.get('configured', False)).lower()}**; "
+            f"keys: {policy.get('key_count', 0)}; active: {policy.get('active', 0)}; "
+            f"rotated: {policy.get('rotated', 0)}; "
+            f"revoked: {policy.get('revoked', 0)}. "
+            "Authenticate policy distribution independently."
+        ),
+        "",
+        "## Modality counts",
+        "",
+        "| Modality | Files | Verified |",
+        "|:--|--:|--:|",
+        *[
+            f"| {modality} | {counts['files']} | {counts['verified']} |"
+            for modality, counts in summary["modalities"].items()
+        ],
+        "",
+        "## Failure highlights",
+        "",
+        *(
+            [
+                f"- {badges.get(row['status'], '❌')} **{cell(row['status'])}** "
+                f"{cell(row['path'])}: {cell(row['reason'])}"
+                for row in report["files"]
+                if row["status"] not in {"verified", "unsupported", "skipped"}
+            ]
+            or ["No compliance failures found."]
+        ),
+        "",
+        "## Artifacts",
+        "",
         "| Path | Modality | Status | Verification scope | Reason |",
         "|:--|:--|:--|:--|:--|",
     ]
@@ -326,7 +384,7 @@ def render_audit_markdown(report: dict[str, Any]) -> str:
         values = (
             row["path"],
             row["modality"] or "n/a",
-            row["status"],
+            badges.get(row["status"], "❌") + " " + row["status"],
             row.get("inspection", {}).get("verification_scope", "n/a"),
             row["reason"],
         )
