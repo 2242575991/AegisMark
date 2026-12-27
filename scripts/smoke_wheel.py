@@ -8,12 +8,13 @@ checkout. Disposable artifacts remain beside the wheel and are always removed.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import json
 import sys
 import wave
 import zipfile
-from importlib.metadata import version
+from importlib.metadata import metadata, version
 from importlib.resources import files
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -48,9 +49,18 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
     )
     from aegismark.pdf import embed_pdf, make_minimal_pdf, verify_pdf
     from aegismark.sbom import attest_sbom, generate_sbom
+    from aegismark.trust import Keyring, key_id
+    from aegismark.trust.transparency import (
+        TransparencyLog,
+        verify_inclusion_proof,
+        verify_log,
+    )
     from aegismark.vector import embed_svg
 
-    assert aegismark.__version__ == version("aegismark") == "0.8.0"
+    assert aegismark.__version__ == version("aegismark") == "0.9.0"
+    package_metadata = metadata("aegismark")
+    assert package_metadata["License-Expression"] == "Apache-2.0"
+    assert set(package_metadata.get_all("License-File", [])) == {"LICENSE", "NOTICE"}
     assert 'data-tab="pdf"' in files("aegismark.web").joinpath("studio.html").read_text(
         encoding="utf-8"
     )
@@ -186,6 +196,48 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         )
         (inventory / "original.txt").write_text("changed", encoding="utf-8")
         assert not inspect_artifact(manifest, key)["verification_passed"]
+        trust_root = root / "trust-workflow"
+        trust_root.mkdir()
+        policy = Keyring.init_keyring(trust_root / "keyring.json")
+        old = policy.add_key(public, "release", owner, created_at=0)
+        signed_pdf = trust_root / "signed.pdf"
+        signed_pdf.write_bytes(
+            embed_pdf(original, owner=owner, timestamp=epoch, signing_key=private)
+        )
+        assert inspect_artifact(signed_pdf, keyring=policy)["verification_passed"]
+        next_private, next_public, _ = generate_ed25519_keypair()
+        successor = policy.rotate_key(old.key_id, next_public, timestamp=1)
+        historical = inspect_artifact(signed_pdf, keyring=policy)
+        assert historical["verification_passed"]
+        assert historical["trust_state"] == "trusted-rotated"
+        log = TransparencyLog(trust_root / "receipts.jsonl")
+        log.append(
+            artifact_path="signed.pdf",
+            modality="pdf",
+            receipt_sha256=hashlib.sha256(
+                json.dumps(historical["receipt"], sort_keys=True).encode("utf-8")
+            ).hexdigest(),
+            owner=owner,
+            asset_id="smoke",
+            key_id=key_id(public),
+            timestamp=epoch,
+        )
+        checkpoint = log.checkpoint(signing_key=next_private, timestamp=epoch)
+        assert verify_log(log.path, keyring=policy)["verification_passed"]
+        proof = log.prove(0)
+        assert verify_inclusion_proof(
+            proof["entry_hash"], 0, 1, proof["proof"], checkpoint.merkle_root
+        )
+        policy.revoke_key(old.key_id, "wheel smoke revocation", timestamp=2)
+        assert not inspect_artifact(signed_pdf, keyring=policy)["verification_passed"]
+        policy.revoke_key(
+            successor.key_id, "wheel smoke signer revocation", timestamp=2
+        )
+        assert not verify_log(log.path, keyring=policy)["verification_passed"]
+        log.path.write_bytes(b"")
+        assert not verify_log(log.path, checkpoint=checkpoint, public_key=next_public)[
+            "verification_passed"
+        ]
     assert modalities == {
         "image",
         "svg",
@@ -218,6 +270,10 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         "office_algorithms": ["HMAC-SHA256", "Ed25519"],
         "audit_serial_parallel_identical": True,
         "tamper_rejected": True,
+        "trust_rotation_revocation": True,
+        "signed_transparency_checkpoint": True,
+        "merkle_inclusion_and_rollback_checked": True,
+        "spdx_license_metadata": True,
     }
 
 

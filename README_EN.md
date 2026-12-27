@@ -16,7 +16,7 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.8.0 provides explicit formats, capacity checks, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 0.9.0 adds local publisher trust, key rotation and checkpointed Merkle transparency, with explicit formats, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
@@ -43,6 +43,32 @@ Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU 
 | Universal inspector | Content detection across ten modalities; human, JSON and C2PA-inspired JSON-LD | Preserves raw receipts, identity/digest claims, key trust and verification scope |
 | Directory audit | Bounded parallel recursive inspection; deterministic JSON/HTML/Markdown | Per-file status and coverage; independent CI flags for tampered, unsigned or unverified evidence |
 | Benchmark | Three original procedural fixtures × twenty transformations, source cases and controls | JSON, CSV, Markdown and actual example artifacts; failures remain visible |
+
+## Publisher trust and transparency (v0.9.0)
+
+```bash
+aegismark trust init --keyring trust.json
+aegismark trust add --keyring trust.json --public-key public.pem --label release --owner Publisher
+aegismark inspect signed.pdf --keyring trust.json --json
+aegismark audit-dir assets --keyring trust.json --fail-on-unverified
+aegismark trust list --keyring trust.json
+aegismark log append --log receipts.jsonl --artifact signed.pdf --receipt receipt.json
+aegismark log checkpoint --log receipts.jsonl --signing-key private.pem
+aegismark log verify --log receipts.jsonl --keyring trust.json
+aegismark log prove --log receipts.jsonl --index 0 --output proof.json
+```
+
+Active and rotated keys pass policy verification of existing Ed25519 receipts.
+Rotated keys carry a warning against new signing; revoked and unknown keys fail
+even with an explicit public-key pin. Omitting `--keyring` preserves the previous
+behavior. HMAC verification still requires its secret.
+
+The log records receipt digests and claimed metadata. Appending a receipt does
+not authenticate its publisher. Retain a signed checkpoint independently to
+detect deleted tails or rewritten history; a local unanchored hash chain cannot
+provide that guarantee. Root and tree size for an inclusion proof must come from
+the same authenticated checkpoint. See [trust and transparency](docs/TRUST_TRANSPARENCY.md)
+for complete commands, lifecycle rules and boundaries.
 
 ## Office provenance and directory audits (v0.8.0)
 
@@ -313,8 +339,8 @@ The checked-in [Markdown report](examples/benchmark_report.md) and [JSON record]
 
 <!-- VERIFIED_METRICS_START -->
 - Image payload recovery: **57/60** (3 fixtures × 20 transformations).
-- Embedding quality: PSNR **41.35–42.23 dB**; SSIM **0.9554–0.9928**.
-- Maximum raw BER: **29.87%**; minimum NC: **0.4026**; maximum corrected pilot p among recovered cases: **1.037e-11** (threshold p < 10⁻⁶).
+- Embedding quality: PSNR **41.10–42.27 dB**; SSIM **0.9550–0.9928**.
+- Maximum raw BER: **30.60%**; minimum NC: **0.3880**; maximum corrected pilot p among recovered cases: **4.850e-07** (threshold p < 10⁻⁶).
 - Aligned block-splice mask IoU: **1.00**; false-positive pixels: **0**.
 - Authenticated control positives: **0/6**; code/text expectations met: **8/8**, including two expected evidence-loss cases.
 <!-- VERIFIED_METRICS_END -->

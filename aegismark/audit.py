@@ -21,6 +21,7 @@ from typing import Any
 from aegismark import __version__
 from aegismark.crypto.payload import Secret
 from aegismark.inspect import inspect_artifact
+from aegismark.trust.keyring import Keyring, load_keyring
 
 MODALITIES = (
     "image",
@@ -154,6 +155,7 @@ def audit_directory(
     secret: Secret | None = None,
     *,
     public_key: bytes | None = None,
+    keyring: Keyring | str | Path | None = None,
     workers: int = 4,
     excludes: tuple[str, ...] | list[str] = (),
     strength: float = 28,
@@ -165,6 +167,7 @@ def audit_directory(
     The caller must audit a quiescent directory for reproducible evidence.
     SBOMs use their document scope; bundle inventories use the bundle's parent.
     """
+    policy = load_keyring(keyring)
     root = Path(directory)
     if not root.is_dir() or _is_link(root):
         raise ValueError(
@@ -201,6 +204,7 @@ def audit_directory(
                 path,
                 secret,
                 public_key=public_key,
+                keyring=policy,
                 strength=strength,
                 audio_strength=audio_strength,
             )

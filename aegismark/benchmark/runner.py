@@ -25,6 +25,7 @@ from aegismark.benchmark.documents import measure_documents
 from aegismark.benchmark.metrics import bit_metrics, psnr, ssim
 from aegismark.benchmark.multimodal import measure_multimodal
 from aegismark.benchmark.samples import make_samples
+from aegismark.benchmark.trust import measure_trust
 from aegismark.code import (
     embed_code,
     embed_text,
@@ -397,6 +398,21 @@ def render_report(report: dict[str, Any]) -> str:
         "evidence does not establish exact content integrity. Full per-file "
         "evidence and serial/parallel equivalence are recorded in benchmark.json.",
     ]
+    lines += [
+        "",
+        "## Trust policy and checkpointed transparency",
+        "",
+        "Live acceptance and expected rejections. A retained authenticated checkpoint "
+        "anchors a prefix; an unanchored chain cannot detect complete-tail deletion.",
+        "",
+        "| Case | Passed | Expected | Trust state |",
+        "|:--|:--:|:--:|:--|",
+    ]
+    for row in report.get("trust_results", []):
+        lines.append(
+            f"| {row['case']} | {row['verification_passed']} | "
+            f"{row['expected_verification']} | {row.get('trust_state', 'n/a')} |"
+        )
     tamper = report["tamper"]
     lines += [
         "",
@@ -680,6 +696,7 @@ def run_benchmark(
     }
     report.update(measure_multimodal(output, secret, owner))
     report.update(measure_documents(output, secret, owner))
+    report.update(measure_trust(output, owner))
     summary.update(
         audio_cases=len(report["audio_results"]),
         audio_expectations_met=sum(
@@ -714,6 +731,11 @@ def run_benchmark(
             row["exit_code"] == row["expected_exit_code"]
             and row["serial_parallel_identical"]
             for row in report["audit_results"]
+        ),
+        trust_cases=len(report["trust_results"]),
+        trust_expectations_met=sum(
+            row["verification_passed"] == row["expected_verification"]
+            for row in report["trust_results"]
         ),
     )
     atomic_write(

@@ -696,6 +696,13 @@ def render_dashboard(report: dict[str, Any], fixtures: str | Path) -> str:
         f"<td>{_escape(row['serial_parallel_identical'])}</td></tr>"
         for row in report.get("audit_results", [])
     )
+    trust_evidence = "".join(
+        f"<tr><td>{_escape(row['case'])}</td>"
+        f"<td>{_escape(row['verification_passed'])}</td>"
+        f"<td>{_escape(row['expected_verification'])}</td>"
+        f"<td>{_escape(row.get('trust_state', 'n/a'))}</td></tr>"
+        for row in report.get("trust_results", [])
+    )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -731,7 +738,7 @@ QIM strength {_escape(config["strength"])}; fixture seed
 <nav aria-label="Report sections"><a href="#gallery">Imperceptibility</a><a
 href="#tamper">Tamper proof</a>
 <a href="#robustness">Robustness matrix</a><a href="#provenance">Code &amp;
-Markdown</a></nav></header>
+Markdown</a><a href="#trust-transparency">Trust &amp; transparency</a></nav></header>
 <main>
 <section class="panel" id="gallery"><h2>01 · Visual imperceptibility</h2>
 <p class="muted">Each comparison uses the same {config["size"]}×{config["size"]}
@@ -859,6 +866,17 @@ identity-only provenance does not establish exact content integrity.</p>
 <div class="table-wrap"><table><thead><tr><th>Directory change</th><th>Verified</th>
 <th>Tampered</th><th>Unsigned</th><th>CI exit</th><th>Expected exit</th>
 <th>Serial/parallel identical</th></tr></thead><tbody>{audit_evidence}</tbody>
+</table></div></section>
+<section class="panel" id="trust-transparency"><h2>12 · Trust &amp; transparency</h2>
+<p class="muted">Live Ed25519 key rotation, revocation and unknown-key policy,
+CI exits, binary Merkle inclusion proofs and signed checkpoint verification.
+Measured expectations {summary.get("trust_expectations_met", "n/a")}/\
+{summary.get("trust_cases", "n/a")}.
+Retain an authenticated checkpoint independently: an unanchored hash chain cannot
+detect removal of a complete tail or a full rewrite. Rotated keys remain trusted
+for historical verification; use an active key for new signing.</p>
+<div class="table-wrap"><table><thead><tr><th>Case</th><th>Passed</th>
+<th>Expected</th><th>Trust state</th></tr></thead><tbody>{trust_evidence}</tbody>
 </table></div></section>
 <section class="panel"><div class="row-heading"><h2>Reproduction
 record</h2><button id="download-json" type="button">Download run

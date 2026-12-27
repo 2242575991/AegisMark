@@ -323,7 +323,18 @@ def render_portal_index(record: dict[str, Any]) -> str:
         "aegismark audit-dir assets --secret-file key.txt --workers 4 "
         "--fail-on-tampered --fail-on-unsigned --output audit.json\n"
         "aegismark audit-dir assets --secret-file key.txt "
-        "--format html --output audit.html"
+        "--format html --output audit.html\n"
+        "aegismark trust init --keyring trust.json\n"
+        "aegismark trust add --keyring trust.json --public-key ed25519_pub.pem "
+        '--label release --owner "SEU-CyberSec"\n'
+        "aegismark inspect signed.pdf --keyring trust.json --json\n"
+        "aegismark audit-dir assets --keyring trust.json --fail-on-unverified\n"
+        "aegismark log append --log receipts.jsonl --artifact signed.pdf "
+        "--receipt receipt.json\n"
+        "aegismark log checkpoint --log receipts.jsonl "
+        "--signing-key ed25519_priv.pem\n"
+        "aegismark log verify --log receipts.jsonl --keyring trust.json\n"
+        "aegismark log prove --log receipts.jsonl --index 0"
     )
     bibtex = (
         f"@software{{liang2026aegismark,\n"
@@ -558,6 +569,19 @@ def render_portal_index(record: dict[str, Any]) -> str:
         directory audit expectations {_escape(audit_status)}. Ten modalities,
         deterministic JSON / HTML / Markdown, bounded parallel workers and
         CI flags for tampered, unsigned or unverified evidence.</p>
+      </article>
+      <article class="feature" id="trust-transparency-features">
+        <span class="tag">Trust &amp; Merkle Transparency · v{version_text}</span>
+        <h3 data-lang="zh">密钥轮换、撤销与检查点透明日志</h3>
+        <h3 data-lang="en">Key Rotation &amp; Checkpointed Transparency</h3>
+        <p class="muted" data-lang="zh">本地 Ed25519 信任库保留历史轮换密钥，
+        拒绝撤销及未知密钥。哈希链、二叉 Merkle 包含证明和签名检查点记录回执。
+        独立保存可信检查点才能检测已锚定尾部删除；未锚定日志没有此保证。</p>
+        <p class="muted" data-lang="en">Local Ed25519 policy trusts historical
+        rotated keys and rejects revoked or unknown keys. Receipt hash chains,
+        binary Merkle inclusion proofs and signed checkpoints expose changes to
+        retained history. Complete-tail deletion requires an independently
+        retained trusted checkpoint to detect.</p>
       </article>
     </div>
   </section>

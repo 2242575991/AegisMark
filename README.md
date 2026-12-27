@@ -17,7 +17,7 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 > - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
 > - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验图像、源码、SVG、WAV、PDF 和 Office 水印与篡改定位
 
-**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.8.0，适合研究、教学和受控部署验证。
+**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前版本为 0.9.0，新增本地发布者信任策略、密钥轮换与带检查点的 Merkle 透明日志，适合研究、教学和受控部署验证。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
@@ -44,6 +44,29 @@ Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开�
 | 通用取证 | 十模态按内容识别，输出人类摘要、JSON 与 C2PA 风格 JSON-LD | 保留原始回执、身份与摘要声明、密钥信任及验证范围 |
 | 目录审计 | 有界并行递归取证，确定性 JSON/HTML/Markdown 报告 | 文件状态、覆盖率与 CI 失败策略；区分未签名、篡改和信任不足 |
 | 基准 | 20 种图像变换 × 3 幅原创程序生成图；代码/文本变换、负对照、定位实验 | JSON、CSV、Markdown 和实际样例一起生成，保留失败项 |
+
+## 发布者信任与透明日志（v0.9.0）
+
+```bash
+aegismark trust init --keyring trust.json
+aegismark trust add --keyring trust.json --public-key public.pem --label release --owner Publisher
+aegismark inspect signed.pdf --keyring trust.json --json
+aegismark audit-dir assets --keyring trust.json --fail-on-unverified
+aegismark trust list --keyring trust.json
+aegismark log append --log receipts.jsonl --artifact signed.pdf --receipt receipt.json
+aegismark log checkpoint --log receipts.jsonl --signing-key private.pem
+aegismark log verify --log receipts.jsonl --keyring trust.json
+aegismark log prove --log receipts.jsonl --index 0 --output proof.json
+```
+
+`active` 与 `rotated` 密钥可验证已有 Ed25519 回执；轮换密钥附带不应用于新签名的提醒。
+`revoked` 和未知密钥在启用 keyring 策略时验证失败，即使额外提供了固定公钥。
+不传 `--keyring` 时保留原有行为，HMAC 通道仍需共享密钥。
+
+日志记录回执摘要及声明的元数据，写入日志本身不认证发布者。必须独立保存并认证检查点，
+才能检测已锚定日志的尾部删除或历史重写；未锚定的本地哈希链无法提供这一保证。
+验证包含证明时，树大小与根摘要必须取自同一个可信检查点。
+完整轮换命令、协议和边界见[信任与透明日志说明](docs/TRUST_TRANSPARENCY.md)。
 
 ## Office 包级溯源与目录审计（v0.8.0）
 
@@ -315,8 +338,8 @@ docs/           算法、安全模型、演示与真实协作任务
 
 <!-- VERIFIED_METRICS_START -->
 - 图像载荷恢复：**57/60**（3 幅图 × 20 种变换）。
-- 嵌入质量：PSNR **41.35–42.23 dB**; SSIM **0.9554–0.9928**.
-- 最大原始 BER：**29.87%**；最小 NC：**0.4026**；成功恢复案例的最大校正导频 p 值：**1.037e-11**（阈值 p < 10⁻⁶）。
+- 嵌入质量：PSNR **41.10–42.27 dB**; SSIM **0.9550–0.9928**.
+- 最大原始 BER：**30.60%**；最小 NC：**0.3880**；成功恢复案例的最大校正导频 p 值：**4.850e-07**（阈值 p < 10⁻⁶）。
 - 对齐块拼接定位 IoU：**1.00**；误报像素：**0**。
 - 负对照认证阳性：**0/6**；代码/文本预期符合：**8/8**，含两个预期证据丢失案例。
 <!-- VERIFIED_METRICS_END -->

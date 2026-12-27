@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.9.0 — 2026-12-27
+
+- Add an atomic local Ed25519 keyring with canonical SPKI PEM identifiers,
+  strict JSON/schema validation, rotation chains and revocation reasons. Active
+  and rotated keys verify existing receipts; revoked and unknown keys fail an
+  enforced keyring policy, including when an explicit public-key pin is supplied.
+- Add canonical JSONL receipt records, contiguous indices and hash chaining,
+  domain-separated binary SHA-256 Merkle roots and compact inclusion proofs.
+  Optional Ed25519 checkpoints authenticate a retained prefix and expose rollback
+  below it. Complete-tail deletion is undetectable without a retained anchor;
+  local files provide neither immutable storage nor global consistency.
+- Add `trust init/add/rotate/revoke/list`, `log append/verify/prove/checkpoint`,
+  and optional `--keyring` enforcement for inspection and directory audits.
+  Existing behavior without a keyring remains compatible.
+- Add more than 400 functional tests, live trust/transparency benchmark cases,
+  offline dashboard evidence and bilingual portal guidance. Keep all runtime
+  dependency families unchanged. Use SPDX/PEP 639 license metadata and verify
+  packaged trust workflows in the isolated wheel smoke test.
+
 ## v0.8.0 — 2026-12-27
 
 - Add pure-Python DOCX, XLSX and PPTX provenance using stdlib ZIP/XML packaging

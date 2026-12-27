@@ -59,6 +59,9 @@ def _parser() -> argparse.ArgumentParser:
     _add_multimodal_commands(commands)
     _add_document_commands(commands)
     _add_audit_command(commands)
+    from aegismark.trust.cli import add_commands
+
+    add_commands(commands)
     names = [
         "image-embed",
         "image-extract",
@@ -196,6 +199,10 @@ def _parser() -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     command = args.command
+    if command in {"trust", "log"}:
+        from aegismark.trust.cli import run
+
+        return run(args)
     if command in {"pdf", "office", "inspect"}:
         return _run_document(args)
     if command == "audit-dir":
@@ -470,6 +477,7 @@ def _add_document_commands(commands: Any) -> None:
     keys.add_argument("--secret")
     keys.add_argument("--secret-file", type=Path)
     inspector.add_argument("--public-key", type=Path)
+    inspector.add_argument("--keyring", type=Path)
     inspector.add_argument(
         "--input-dir", type=Path, help="root for SBOM or bundle inventory verification"
     )
@@ -520,6 +528,7 @@ def _run_document(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
             args.path,
             _optional_secret(args),
             public_key=public,
+            keyring=args.keyring,
             input_dir=args.input_dir,
             receipt=receipt,
             strength=args.strength,
@@ -582,6 +591,7 @@ def _add_audit_command(commands: Any) -> None:
     keys.add_argument("--secret")
     keys.add_argument("--secret-file", type=Path)
     auditor.add_argument("--public-key", type=Path)
+    auditor.add_argument("--keyring", type=Path)
     auditor.add_argument("--workers", type=int, default=4)
     auditor.add_argument("--exclude", action="append", default=[], metavar="GLOB")
     auditor.add_argument(
@@ -607,7 +617,9 @@ def _run_audit(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     excludes = list(args.exclude)
     if args.output:
         protected = {
-            path.resolve() for path in (args.secret_file, args.public_key) if path
+            path.resolve()
+            for path in (args.secret_file, args.public_key, args.keyring)
+            if path
         }
         if args.output.resolve() in protected:
             raise ValueError("audit output must differ from key files")
@@ -619,6 +631,7 @@ def _run_audit(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
         args.directory,
         _optional_secret(args),
         public_key=args.public_key.read_bytes() if args.public_key else None,
+        keyring=args.keyring,
         workers=args.workers,
         excludes=excludes,
         strength=args.strength,

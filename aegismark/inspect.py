@@ -22,6 +22,7 @@ from aegismark import __version__
 from aegismark.crypto.asymmetric import canonical_json
 from aegismark.crypto.payload import Secret
 from aegismark.crypto.statements import verify_statement
+from aegismark.trust.keyring import Keyring, load_keyring, receipt_public_key
 
 MAX_INSPECT_BYTES = 64 * 1024 * 1024
 _MEDIA = {
@@ -136,11 +137,13 @@ def _structured(
     secret: Secret | None,
     public_key: bytes | None,
     input_dir: str | Path | None,
+    keyring: Keyring | None,
 ) -> dict[str, Any]:
     document = _json(raw)
     if modality == "bundle":
         from aegismark.bundle import verify_bundle
 
+        public_key = receipt_public_key(document, public_key, keyring)
         result = verify_bundle(
             input_dir or path.parent, path, secret=secret, public_key=public_key
         )
@@ -156,6 +159,7 @@ def _structured(
     from aegismark.sbom.attestation import _split, verify_sbom
 
     body, receipt = _split(document)
+    public_key = receipt_public_key(receipt, public_key, keyring)
     if input_dir is not None:
         result = verify_sbom(document, input_dir, secret=secret, public_key=public_key)
         return {
@@ -198,6 +202,7 @@ def inspect_artifact(
     secret: Secret | None = None,
     *,
     public_key: bytes | None = None,
+    keyring: Keyring | str | Path | None = None,
     input_dir: str | Path | None = None,
     receipt: dict[str, Any] | None = None,
     strength: float = 28,
@@ -210,6 +215,7 @@ def inspect_artifact(
     Image/source channels authenticate identity only. Audio needs a detached
     receipt for exact PCM integrity; sibling OUTPUT.aegismark.json is discovered.
     """
+    policy = load_keyring(keyring)
     artifact = Path(path)
     if artifact.stat().st_size > MAX_INSPECT_BYTES:
         raise ValueError(f"artifact exceeds {MAX_INSPECT_BYTES} bytes")
@@ -238,17 +244,24 @@ def inspect_artifact(
         if modality in {"docx", "xlsx", "pptx"}:
             from aegismark.office import verify_office
 
-            result.update(verify_office(raw, secret, public_key=public_key))
+            evidence = verify_office(raw, secret, public_key=public_key)
+            resolved = receipt_public_key(evidence.get("receipt"), public_key, policy)
+            if resolved is not public_key:
+                evidence = verify_office(raw, secret, public_key=resolved)
+            result.update(evidence)
         elif modality == "pdf":
             from aegismark.pdf import verify_pdf
 
-            result.update(
-                verify_pdf(raw, secret, public_key=public_key),
-                verification_scope="exact-pdf-bytes",
-            )
+            evidence = verify_pdf(raw, secret, public_key=public_key)
+            resolved = receipt_public_key(evidence.get("receipt"), public_key, policy)
+            if resolved is not public_key:
+                evidence = verify_pdf(raw, secret, public_key=resolved)
+            result.update(evidence, verification_scope="exact-pdf-bytes")
         elif modality in {"sbom", "bundle"}:
             result.update(
-                _structured(raw, modality, artifact, secret, public_key, input_dir)
+                _structured(
+                    raw, modality, artifact, secret, public_key, input_dir, policy
+                )
             )
         elif modality == "svg":
             from aegismark.vector import extract_svg
@@ -274,6 +287,7 @@ def inspect_artifact(
                 if not isinstance(receipt, dict):
                     raise ValueError("audio receipt must be a JSON object")
             result["receipt"] = receipt
+            audio_public = receipt_public_key(receipt, public_key, policy)
             if secret is not None:
                 result.update(
                     verify_audio(
@@ -281,14 +295,14 @@ def inspect_artifact(
                         secret,
                         receipt,
                         strength=audio_strength,
-                        public_key=public_key,
+                        public_key=audio_public,
                     )
                 )
                 if receipt is None:
                     result["key_trusted"] = result["authenticated"]
             elif receipt is not None:
                 trust = verify_statement(
-                    receipt, "audio-receipt", public_key=public_key
+                    receipt, "audio-receipt", public_key=audio_public
                 )
                 result.update(
                     signature_valid=trust["signature_valid"],
@@ -310,12 +324,12 @@ def inspect_artifact(
             from aegismark.code import extract_code, extract_text
 
             source = raw.decode("utf-8-sig")
-            evidence = (
+            source_evidence = (
                 extract_code(source, secret)
                 if identity["format"] == "python"
                 else extract_text(source, secret)
             )
-            result.update(evidence.to_dict())
+            result.update(source_evidence.to_dict())
         if modality in {"image", "source", "svg"} and secret is not None:
             result["key_trusted"] = result["authenticated"]
             result["verification_passed"] = bool(
@@ -328,7 +342,10 @@ def inspect_artifact(
 
             watermark_ok = result["authenticated"]
             trust = verify_provenance_receipt(
-                receipt, result["artifact_sha256"], public_key, secret
+                receipt,
+                result["artifact_sha256"],
+                receipt_public_key(receipt, public_key, policy),
+                secret,
             )
             result.update(
                 trust,
@@ -346,6 +363,38 @@ def inspect_artifact(
             result["verification_passed"] = passed
             if not trust["key_trusted"] and not result["reason"]:
                 result["reason"] = "provide a trusted Ed25519 public key"
+        raw_receipt = result.get("receipt")
+        if (
+            policy is not None
+            and isinstance(raw_receipt, dict)
+            and (
+                raw_receipt.get("algorithm") == "Ed25519"
+                or "ed25519_signature_b64" in raw_receipt
+            )
+        ):
+            try:
+                receipt_pem = raw_receipt.get("public_key_pem")
+                if not isinstance(receipt_pem, (str, bytes)):
+                    raise ValueError("receipt public key must be PEM text")
+                verdict = policy.evaluate_trust(receipt_pem)
+            except ValueError as exc:
+                verdict = {
+                    "key_id": None,
+                    "key_trusted": False,
+                    "trust_state": "untrusted-unknown",
+                    "trust_warning": "",
+                    "trust_reason": str(exc),
+                }
+            pinned_trust = result["key_trusted"]
+            result.update(verdict)
+            result["key_trusted"] = bool(pinned_trust and verdict["key_trusted"])
+            if not result["key_trusted"]:
+                result.update(authenticated=False, verification_passed=False)
+                if not verdict["key_trusted"]:
+                    result["reason"] = (
+                        f"keyring policy: {verdict['trust_state']}; "
+                        f"{verdict['trust_reason']}"
+                    )
     except (
         ValueError,
         TypeError,
@@ -416,6 +465,9 @@ def to_c2pa_jsonld(report: dict[str, Any]) -> dict[str, Any]:
             "reason",
         )
     }
+    for key in ("key_id", "trust_state", "trust_warning", "trust_reason"):
+        if key in report:
+            verification[key] = report[key]
     return {
         "@context": {
             "@version": 1.1,
@@ -479,5 +531,11 @@ def format_summary(report: dict[str, Any]) -> str:
         f"Signature valid: {report['signature_valid']}; "
         f"trusted: {report['key_trusted']}; "
         f"content matches: {report['content_matches']}\n"
+        + (f"Trust state: {report['trust_state']}\n" if "trust_state" in report else "")
+        + (
+            f"Warning: {report['trust_warning']}\n"
+            if report.get("trust_warning")
+            else ""
+        )
         + (f"Reason: {report['reason']}\n" if report.get("reason") else "")
     )
