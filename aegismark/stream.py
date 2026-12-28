@@ -260,15 +260,26 @@ def _identity(info: os.stat_result) -> tuple[int, int, int, int, int]:
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
 
 
+def _snapshot(
+    source: Path, stream: BinaryIO
+) -> tuple[tuple[int, int, int, int, int], tuple[int, int, int, int, int]]:
+    fd_info = os.fstat(stream.fileno())
+    path_info = source.stat()
+    if not os.path.samestat(fd_info, path_info):
+        raise ValueError("input file changed while streaming")
+    return _identity(fd_info), _identity(path_info)
+
+
 def _check_stable(
-    source: Path, stream: BinaryIO, before: tuple[int, int, int, int, int], size: int
+    source: Path,
+    stream: BinaryIO,
+    before: tuple[tuple[int, int, int, int, int], tuple[int, int, int, int, int]],
+    size: int,
 ) -> None:
     _regular(source)
-    if (
-        before != _identity(os.fstat(stream.fileno()))
-        or before != _identity(source.stat())
-        or size != before[2]
-    ):
+    before_fd, before_path = before
+    after_fd, after_path = _snapshot(source, stream)
+    if before_fd != after_fd or before_path != after_path or size != before_fd[2]:
         raise ValueError("input file changed while streaming")
 
 
@@ -343,7 +354,7 @@ def sign_stream(
         tempfile.TemporaryFile(dir=destination.parent) as index,
         source.open("rb") as stream,
     ):
-        before = _identity(os.fstat(stream.fileno()))
+        before = _snapshot(source, stream)
         whole, tree = hashlib.sha256(), _Merkle()
         size = 0
         while chunk := stream.read(block):
@@ -454,7 +465,7 @@ def verify_stream(
             whole, tree = hashlib.sha256(), _Merkle()
             size = 0
             with source.open("rb") as stream:
-                before = _identity(os.fstat(stream.fileno()))
+                before = _snapshot(source, stream)
                 while chunk := stream.read(block):
                     whole.update(chunk)
                     hexdigest = hashlib.sha256(chunk).hexdigest()

@@ -395,3 +395,28 @@ def test_atomic_failure_preserves_existing_sidecar_and_cleans_temporary_file(
         sign_stream(artifact, "different")
     assert sidecar.read_bytes() == before
     assert not list(tmp_path.glob(".aegismark-stream-*"))
+
+
+def test_stream_tolerates_fstat_vs_stat_ctime_divergence_while_detecting_mutation(
+    tmp_path, monkeypatch
+):
+    import os
+
+    import aegismark.stream as stream
+
+    artifact = tmp_path / "weights.bin"
+    artifact.write_bytes(b"stable payload bytes")
+    real_fstat = os.fstat
+
+    class DivergentStat:
+        def __init__(self, wrapped: os.stat_result) -> None:
+            self._wrapped = wrapped
+            self.st_dev = wrapped.st_dev
+            self.st_ino = wrapped.st_ino
+            self.st_size = wrapped.st_size
+            self.st_mtime_ns = wrapped.st_mtime_ns
+            self.st_ctime_ns = wrapped.st_ctime_ns + 1_000_000
+
+    monkeypatch.setattr(stream.os, "fstat", lambda fd: DivergentStat(real_fstat(fd)))
+    sign_stream(artifact, SECRET, chunk_size=7, timestamp=0)
+    assert verify_stream(artifact, SECRET)["verification_passed"]
