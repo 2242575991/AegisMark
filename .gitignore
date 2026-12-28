@@ -12,6 +12,7 @@ htmlcov/
 build/
 dist/
 _site/
+site/
 .release-checks/
 .gh-pages-worktree/
 .env

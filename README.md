@@ -17,11 +17,36 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 > - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
 > - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验图像、源码、SVG、WAV、PDF 和 Office 水印与篡改定位
 
-**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.2.0，新增大模型文件流式溯源、in-toto/DSSE 与高管 HTML 审计报告，并保留 v1.x API 兼容性契约。
+**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.3.0，新增 AI/RAG 数据集行级溯源、声明式合规策略与审计快照取证差异，并保留 v1.x API 兼容性契约。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
-## 稳定版 1.2.0
+
+## v1.3.0: AI/RAG datasets and compliance / AI 语料与合规
+
+Sign JSONL, CSV and TSV canonical rows; localize edited, inserted, deleted and
+reordered records. Recover signed text-field watermarks from offline row samples.
+Gate releases with declarative JSON policies and compare forensic audit snapshots.
+新增数据集行级签名与可采样恢复的文本水印、JSON 合规策略及审计快照取证差异。
+All frozen v1.0.0 / v1.1.0 / v1.2.0 contracts remain compatible.
+
+```bash
+aegismark dataset sign --input corpus.jsonl --signing-key publisher.key
+aegismark dataset verify --input corpus.jsonl --public-key publisher.pub
+aegismark dataset watermark --input corpus.jsonl --output marked.jsonl --columns text --signing-key publisher.key --stealth
+aegismark dataset detect --input marked.jsonl --public-key publisher.pub
+aegismark policy check --policy release-policy.json --input audit.json --format sarif --output policy.sarif
+aegismark audit-diff baseline.json current.json --fail-on-regression --format markdown
+```
+
+See the [EN/中文 dataset and policy guide](docs/DATASET_AND_POLICY.md) for
+canonicalization, trust, sampling coverage, resource costs and policy rules.
+Default watermark density 1 survives intact nonempty row sampling; Unicode
+sanitization can remove markers. Watermark coverage does not prove completeness.
+The dataset API materializes rows; existing `stream sign/verify` retains bounded
+memory for opaque archives and ML weights.
+
+## 既有兼容功能 1.2.0
 
 面向大模型权重与数据集，新增固定内存的流式文件签名、域分离块 Merkle 树与精确
 损坏块定位；新增 in-toto Statement v1 / Ed25519 DSSE PAE 导出与离线验签；增强

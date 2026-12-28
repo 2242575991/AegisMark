@@ -33,7 +33,7 @@ def actual_report() -> dict:
 @pytest.mark.parametrize("name", NAMES)
 def test_actual_functional_self_tests_pass(actual_report, name) -> None:
     assert actual_report["schema_version"] == 1
-    assert actual_report["version"] == __version__ == "1.2.0"
+    assert actual_report["version"] == __version__ == "1.3.0"
     (check,) = [check for check in actual_report["checks"] if check["name"] == name]
     assert check["status"] == "passed", check
     assert actual_report["ready"], actual_report

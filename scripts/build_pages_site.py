@@ -349,13 +349,13 @@ def render_portal_index(record: dict[str, Any]) -> str:
     action_snippet = (
         "permissions:\n  contents: read\n  security-events: write\n"
         "steps:\n  - uses: actions/checkout@v7\n"
-        "  - uses: 2242575991/AegisMark@v1.2.0\n"
+        "  - uses: 2242575991/AegisMark@v1.3.0\n"
         "    with:\n      audit-dir: assets\n      trust-store: trust.json\n"
         "      upload-sarif: 'true'\n      fail-on-unverified: 'true'"
     )
     hook_snippet = (
         "repos:\n  - repo: https://github.com/2242575991/AegisMark\n"
-        "    rev: v1.2.0\n    hooks: [{id: aegismark-audit-dir}, "
+        "    rev: v1.3.0\n    hooks: [{id: aegismark-audit-dir}, "
         "{id: aegismark-doctor}]"
     )
     bibtex = (
@@ -623,6 +623,32 @@ def render_portal_index(record: dict[str, Any]) -> str:
     </div>
   </section>
 
+  <section class="panel" id="dataset-policy">
+    <h2>v{version_text} · AI/RAG Dataset Integrity &amp; Policy Gates</h2>
+    <p data-lang="en">Sign canonical JSONL, CSV and TSV rows with Ed25519 or
+    HMAC-SHA256, localize edits and moves, and recover content-bound provenance
+    watermarks from offline row subsets. Evaluate JSON policies and compare
+    forensic audit snapshots in CI. All v1.0/v1.1/v1.2 contracts are preserved.</p>
+    <p data-lang="zh">JSONL、CSV、TSV 行级签名与内容绑定水印，支持离线采样恢复、
+    行差异定位、JSON 合规策略与审计快照回归检测，保持既有 v1.x 契约兼容。</p>
+    <pre>aegismark dataset sign --input corpus.jsonl --signing-key publisher.key
+aegismark dataset verify --input corpus.jsonl --public-key publisher.pub
+aegismark dataset watermark --input corpus.jsonl --output marked.jsonl \\
+  --columns text --signing-key publisher.key --stealth
+aegismark dataset detect --input marked.jsonl --public-key publisher.pub
+aegismark policy check --policy policy.json --input audit.json --format sarif
+aegismark audit-diff baseline.json current.json --fail-on-regression</pre>
+    <p data-lang="en">Default density 1 survives intact nonempty row sampling.
+    Confidence reports verified row coverage, not subset completeness. Dataset
+    operations materialize rows; existing streaming APIs retain bounded memory.
+    These operations run through the local CLI or Python SDK.</p>
+    <p data-lang="zh">默认密度 1 可从保留标记的非空行子集恢复，覆盖率不代表子集完整性。
+    数据集操作在内存中解析行；大文件可继续使用有界内存流式 API。通过本地 CLI 或
+    Python SDK 执行上述功能。</p>
+    <a class="btn btn-primary" href="dataset-and-policy.md">
+      Dataset &amp; policy guide / 数据集与策略双语指南</a>
+  </section>
+
   <section class="panel" id="streaming-provenance">
     <h2>v{version_text} · Streaming ML Provenance &amp; in-toto / DSSE</h2>
     <p data-lang="en">Sign model weights and dataset archives with bounded memory,
@@ -805,6 +831,8 @@ def build_pages_site(
     atomic_write(
         stream_guide_path, (ROOT / "docs/STREAMING_PROVENANCE.md").read_bytes()
     )
+    dataset_guide_path = destination / "dataset-and-policy.md"
+    atomic_write(dataset_guide_path, (ROOT / "docs/DATASET_AND_POLICY.md").read_bytes())
 
     files_info: dict[str, dict[str, Any]] = {}
     for path in (
@@ -814,6 +842,7 @@ def build_pages_site(
         studio_path,
         guide_path,
         stream_guide_path,
+        dataset_guide_path,
     ):
         raw = path.read_bytes()
         files_info[path.name] = {

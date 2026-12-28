@@ -1,4 +1,12 @@
-# AegisMark 1.2.0 API stability contract
+# AegisMark 1.3.0 API stability contract
+
+v1.3.0 adds `dataset sign/verify/watermark/detect`, `policy check` and
+`audit-diff`, plus the `aegismark.dataset`, `aegismark.policy` and
+`aegismark.audit_diff` SDK modules. Dataset and governance output protocols are
+specified in [v1.3 additions](schemas/v1.3-additions.json) and the
+[EN/ZH dataset and policy guide](DATASET_AND_POLICY.md). All three frozen v1.0,
+v1.1 and v1.2 contract files remain byte-for-byte preserved. No old CLI option,
+SDK signature, JSON field or exit-code meaning is changed.
 
 v1.2.0 adds `stream sign/verify`, `attest export-intoto/verify-intoto` and the
 `aegismark.stream` / `aegismark.attest` SDK modules. The executive HTML renderer

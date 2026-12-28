@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.3.0 — 2026-12-28
+
+- Add canonical JSONL/CSV/TSV dataset signatures with Ed25519 or HMAC-SHA256,
+  authenticated row digest indices, domain-separated indexed Merkle roots,
+  schema fingerprints and deterministic row edit/move localization. Keep exact
+  serialized-byte comparison distinct from canonical row verification.
+- Add deterministic visible/stealth text-field watermarks with independently
+  signed, content-bound row markers. Recover provenance offline from intact row
+  subsets, including 20% sampling at default density 1; reject cell tampering,
+  wrong keys, mixed provenance and revoked keyring signers. Report coverage.
+- Add declarative JSON policy gates over audit snapshots, dataset/stream
+  sidecars and pinned/keyring DSSE endorsements. Derive counts from artifact
+  observations, fail missing evidence, and export JSON, Markdown and SARIF.
+- Add deterministic forensic snapshot diffs for tampering, unsigned artifacts,
+  trust downgrades, signer changes, removed verified files and improvements,
+  with opt-in CI failure on regressions.
+- Publish additive schemas, a bilingual protocol/SDK guide, refreshed portal
+  and Studio guidance, and isolated-wheel smoke checks for every new command.
+  Dataset row operations materialize their corpus; streaming APIs keep their
+  existing bounded-memory guarantees. Preserve all v1.0/v1.1/v1.2 contracts.
+
 ## v1.2.0 — 2026-12-28
 
 - Add streaming provenance for model weights and dataset archives with configurable

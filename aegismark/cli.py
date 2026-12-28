@@ -59,6 +59,9 @@ def _parser(*, doctor_only: bool = False) -> argparse.ArgumentParser:
     from aegismark.provenance_cli import add_commands as add_provenance_commands
 
     add_provenance_commands(commands)
+    from aegismark.governance_cli import add_commands as add_governance_commands
+
+    add_governance_commands(commands)
     from aegismark.trust.cli import add_commands
 
     add_commands(commands)
@@ -199,6 +202,12 @@ def _parser(*, doctor_only: bool = False) -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     command = args.command
+    if command in {"dataset", "policy", "audit-diff"}:
+        from aegismark.governance_cli import run as run_governance
+
+        return run_governance(
+            args, _optional_secret(args) if command != "audit-diff" else None
+        )
     if command in {"stream", "attest"}:
         from aegismark.provenance_cli import run as run_provenance
 
@@ -469,7 +478,9 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser(doctor_only=doctor_only).parse_args(arguments)
     try:
         data, status = _run(args)
-        if args.command == "audit-dir":
+        if args.command in {"policy", "audit-diff"}:
+            print(data.pop("rendered_report"), end="")
+        elif args.command == "audit-dir":
             from aegismark.audit import render_audit_json
 
             print(data.pop("rendered_report", "") or render_audit_json(data), end="")

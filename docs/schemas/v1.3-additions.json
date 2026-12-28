@@ -1,0 +1,655 @@
+{
+  "version": "1.3.0",
+  "frozen_contract_sha256": {
+    "v1-contract.json": "625ef18c9d472b139546e7711db465fcdf0dcbccbc3116576c4ff5c6a9eac2f2",
+    "v1.1-additions.json": "b7d406d03c97f97625782c7c06bf31241b4135f56273f0ef90abd371aacf6cec",
+    "v1.2-additions.json": "e6f10c27b393e9f2ed74848762a6e99bf875351e361dcb13c301f7be5eb652ab"
+  },
+  "cli": {
+    "dataset sign": [
+      "input",
+      "format",
+      "secret",
+      "secret_file",
+      "signing_key",
+      "output",
+      "owner",
+      "timestamp"
+    ],
+    "dataset verify": [
+      "input",
+      "format",
+      "secret",
+      "secret_file",
+      "public_key",
+      "keyring",
+      "sidecar"
+    ],
+    "dataset watermark": [
+      "input",
+      "format",
+      "secret",
+      "secret_file",
+      "signing_key",
+      "output",
+      "owner",
+      "timestamp",
+      "columns",
+      "asset_id",
+      "density",
+      "stealth"
+    ],
+    "dataset detect": [
+      "input",
+      "format",
+      "secret",
+      "secret_file",
+      "public_key",
+      "keyring",
+      "columns"
+    ],
+    "policy check": [
+      "policy",
+      "input",
+      "format",
+      "output",
+      "secret",
+      "secret_file",
+      "public_key",
+      "keyring"
+    ],
+    "audit-diff": [
+      "baseline",
+      "current",
+      "format",
+      "output",
+      "fail_on_regression"
+    ]
+  },
+  "public_callables_added": [
+    "aegismark.dataset:sign_dataset",
+    "aegismark.dataset:verify_dataset",
+    "aegismark.dataset:read_dataset_provenance",
+    "aegismark.dataset:watermark_dataset",
+    "aegismark.dataset:detect_dataset",
+    "aegismark.policy:check_policy",
+    "aegismark.policy:render_policy_json",
+    "aegismark.policy:render_policy_markdown",
+    "aegismark.policy:render_policy_sarif",
+    "aegismark.audit_diff:diff_audits",
+    "aegismark.audit_diff:render_diff_json",
+    "aegismark.audit_diff:render_diff_markdown"
+  ],
+  "dataset_sidecar_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "provenance",
+      "row_digests"
+    ],
+    "properties": {
+      "provenance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "statement",
+          "algorithm",
+          "signature_b64"
+        ],
+        "properties": {
+          "statement": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "schema_version",
+              "kind",
+              "file_name",
+              "owner",
+              "timestamp",
+              "format",
+              "columns",
+              "schema_fingerprint",
+              "row_count",
+              "hash_algorithm",
+              "merkle_algorithm",
+              "whole_sha256",
+              "row_merkle_root"
+            ],
+            "properties": {
+              "schema_version": {
+                "type": "integer",
+                "const": 1
+              },
+              "kind": {
+                "const": "dataset"
+              },
+              "file_name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "owner": {
+                "type": "string",
+                "maxLength": 1024
+              },
+              "timestamp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295
+              },
+              "format": {
+                "enum": [
+                  "jsonl",
+                  "csv",
+                  "tsv"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              },
+              "schema_fingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "row_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "hash_algorithm": {
+                "const": "sha256"
+              },
+              "merkle_algorithm": {
+                "const": "aegismark-dataset-rows-v1"
+              },
+              "whole_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "row_merkle_root": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "algorithm": {
+            "enum": [
+              "Ed25519",
+              "HMAC-SHA256"
+            ]
+          },
+          "signature_b64": {
+            "type": "string"
+          },
+          "public_key_pem": {
+            "type": "string"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "algorithm": {
+                  "const": "Ed25519"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "public_key_pem"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "public_key_pem"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "row_digests": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  },
+  "policy_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "schema_version": {
+        "type": "integer",
+        "const": 1
+      },
+      "require_all_verified": {
+        "type": "boolean"
+      },
+      "require_keyring_trust": {
+        "type": "boolean"
+      },
+      "allowed_algorithms": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uniqueItems": true
+      },
+      "required_key_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uniqueItems": true
+      },
+      "forbidden_key_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uniqueItems": true
+      },
+      "allowed_modalities": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uniqueItems": true
+      },
+      "max_unsigned_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "max_tampered_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "min_watermark_confidence": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "anyOf": [
+      {
+        "required": [
+          "require_all_verified"
+        ]
+      },
+      {
+        "required": [
+          "require_keyring_trust"
+        ]
+      },
+      {
+        "required": [
+          "allowed_algorithms"
+        ]
+      },
+      {
+        "required": [
+          "required_key_ids"
+        ]
+      },
+      {
+        "required": [
+          "forbidden_key_ids"
+        ]
+      },
+      {
+        "required": [
+          "allowed_modalities"
+        ]
+      },
+      {
+        "required": [
+          "max_unsigned_count"
+        ]
+      },
+      {
+        "required": [
+          "max_tampered_count"
+        ]
+      },
+      {
+        "required": [
+          "min_watermark_confidence"
+        ]
+      }
+    ]
+  },
+  "policy_result_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schema_version",
+      "policy_passed",
+      "violations",
+      "artifact_count",
+      "status_counts",
+      "evidence_scope"
+    ],
+    "properties": {
+      "schema_version": {
+        "const": 1
+      },
+      "policy_passed": {
+        "type": "boolean"
+      },
+      "violations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rule_id",
+            "severity",
+            "path",
+            "message"
+          ],
+          "properties": {
+            "rule_id": {
+              "enum": [
+                "require_all_verified",
+                "require_keyring_trust",
+                "allowed_algorithms",
+                "required_key_ids",
+                "forbidden_key_ids",
+                "allowed_modalities",
+                "max_unsigned_count",
+                "max_tampered_count",
+                "min_watermark_confidence"
+              ]
+            },
+            "severity": {
+              "const": "error"
+            },
+            "path": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "artifact_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "status_counts": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "evidence_scope": {
+        "type": "string"
+      }
+    }
+  },
+  "audit_diff_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schema_version",
+      "has_regressions",
+      "regression_count",
+      "regressions",
+      "improvements",
+      "added",
+      "removed",
+      "baseline_count",
+      "current_count"
+    ],
+    "properties": {
+      "schema_version": {
+        "const": 1
+      },
+      "has_regressions": {
+        "type": "boolean"
+      },
+      "regression_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "regressions": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "newly_tampered",
+          "newly_unsigned",
+          "trust_downgraded",
+          "signer_changed",
+          "removed_verified"
+        ],
+        "properties": {
+          "newly_tampered": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "newly_unsigned": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "trust_downgraded": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "signer_changed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "removed_verified": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        }
+      },
+      "improvements": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "newly_verified"
+        ],
+        "properties": {
+          "newly_verified": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        }
+      },
+      "added": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "removed": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "baseline_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "current_count": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  },
+  "dataset_verification_fields": [
+    "verification_passed",
+    "signature_valid",
+    "key_trusted",
+    "content_matches",
+    "byte_matches",
+    "reason",
+    "modified_rows",
+    "inserted_rows",
+    "deleted_rows",
+    "reordered_rows",
+    "verification_scope"
+  ],
+  "watermark_verification_fields": [
+    "detected",
+    "verification_passed",
+    "signature_valid",
+    "key_trusted",
+    "confidence",
+    "verified_rows",
+    "unmarked_rows",
+    "recovered_row_indices",
+    "modified_rows",
+    "invalid_markers",
+    "provenances",
+    "reason",
+    "verification_scope"
+  ],
+  "exit_codes": {
+    "success": 0,
+    "verification_or_policy_failure": 1,
+    "input_error": 2,
+    "audit_diff": "1 only with --fail-on-regression and observed regressions"
+  },
+  "resources": {
+    "dataset": "O(serialized corpus + parsed rows + row count) RAM; existing stream API remains bounded-memory",
+    "watermark_default_density": 1.0,
+    "watermark_confidence": "verified signed-row coverage in the current subset"
+  },
+  "watermark_statement_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schema_version",
+      "kind",
+      "owner",
+      "timestamp",
+      "format",
+      "columns",
+      "schema_fingerprint",
+      "asset_id",
+      "schema_columns",
+      "source_row_merkle_root",
+      "source_row_count",
+      "density",
+      "stealth",
+      "row_index",
+      "row_sha256"
+    ],
+    "properties": {
+      "schema_version": {
+        "type": "integer",
+        "const": 1
+      },
+      "kind": {
+        "const": "dataset-watermark"
+      },
+      "owner": {
+        "type": "string",
+        "maxLength": 1024
+      },
+      "timestamp": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4294967295
+      },
+      "format": {
+        "enum": [
+          "jsonl",
+          "csv",
+          "tsv"
+        ]
+      },
+      "columns": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true,
+        "minItems": 1
+      },
+      "schema_fingerprint": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "asset_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "schema_columns": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "source_row_merkle_root": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "source_row_count": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "density": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 1
+      },
+      "stealth": {
+        "type": "boolean"
+      },
+      "row_index": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "row_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    }
+  }
+}

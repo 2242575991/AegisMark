@@ -16,11 +16,36 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.2.0 is the stable release, adding streaming ML-weight provenance, in-toto/DSSE and executive HTML audits, with explicit formats, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.3.0 is the stable release, adding structured AI/RAG dataset provenance, policy-as-code gates and forensic snapshot diffs, with explicit formats, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
-## Stable release 1.2.0
+
+## v1.3.0: AI/RAG datasets and compliance / AI 语料与合规
+
+Sign JSONL, CSV and TSV canonical rows; localize edited, inserted, deleted and
+reordered records. Recover signed text-field watermarks from offline row samples.
+Gate releases with declarative JSON policies and compare forensic audit snapshots.
+新增数据集行级签名与可采样恢复的文本水印、JSON 合规策略及审计快照取证差异。
+All frozen v1.0.0 / v1.1.0 / v1.2.0 contracts remain compatible.
+
+```bash
+aegismark dataset sign --input corpus.jsonl --signing-key publisher.key
+aegismark dataset verify --input corpus.jsonl --public-key publisher.pub
+aegismark dataset watermark --input corpus.jsonl --output marked.jsonl --columns text --signing-key publisher.key --stealth
+aegismark dataset detect --input marked.jsonl --public-key publisher.pub
+aegismark policy check --policy release-policy.json --input audit.json --format sarif --output policy.sarif
+aegismark audit-diff baseline.json current.json --fail-on-regression --format markdown
+```
+
+See the [EN/中文 dataset and policy guide](docs/DATASET_AND_POLICY.md) for
+canonicalization, trust, sampling coverage, resource costs and policy rules.
+Default watermark density 1 survives intact nonempty row sampling; Unicode
+sanitization can remove markers. Watermark coverage does not prove completeness.
+The dataset API materializes rows; existing `stream sign/verify` retains bounded
+memory for opaque archives and ML weights.
+
+## Earlier additive release 1.2.0
 
 Stream large AI/ML weights and dataset archives with bounded memory, signed
 chunk Merkle roots and exact chunk tamper localization. Export signed receipts

@@ -8,6 +8,7 @@ checkout. Disposable artifacts remain beside the wheel and are always removed.
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import io
 import json
@@ -70,7 +71,7 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
     from aegismark.vector import embed_svg
     from aegismark.web.trust import verify_trust_request
 
-    assert aegismark.__version__ == version("aegismark") == "1.2.0"
+    assert aegismark.__version__ == version("aegismark") == "1.3.0"
     package_metadata = metadata("aegismark")
     assert package_metadata["License-Expression"] == "Apache-2.0"
     assert set(package_metadata.get_all("License-File", [])) == {"LICENSE", "NOTICE"}
@@ -396,6 +397,108 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
                 expected=1,
             )
             assert localized["tampered_chunks"] == [1]
+            dataset_root = stream_root / (algorithm + "-datasets")
+            dataset_root.mkdir()
+            for dataset_format in ("jsonl", "csv", "tsv"):
+                corpus = dataset_root / ("corpus." + dataset_format)
+                rows = [
+                    {"id": str(i), "text": f"original fixture row {i}"}
+                    for i in range(10)
+                ]
+                if dataset_format == "jsonl":
+                    corpus.write_text(
+                        "".join(json.dumps(row) + "\n" for row in rows),
+                        encoding="utf-8",
+                    )
+                else:
+                    with corpus.open("w", encoding="utf-8", newline="") as output:
+                        writer = csv.DictWriter(
+                            output,
+                            fieldnames=["id", "text"],
+                            delimiter="," if dataset_format == "csv" else "\t",
+                        )
+                        writer.writeheader()
+                        writer.writerows(rows)
+                signed_dataset = cli_json(
+                    [
+                        "dataset",
+                        "sign",
+                        "--input",
+                        str(corpus),
+                        "--timestamp",
+                        str(epoch),
+                        *signing,
+                    ]
+                )
+                assert cli_json(
+                    ["dataset", "verify", "--input", str(corpus), *verifying]
+                )["verification_passed"]
+                marked = dataset_root / ("marked." + dataset_format)
+                cli_json(
+                    [
+                        "dataset",
+                        "watermark",
+                        "--input",
+                        str(corpus),
+                        "--output",
+                        str(marked),
+                        "--columns",
+                        "text",
+                        "--stealth",
+                        "--timestamp",
+                        str(epoch),
+                        *signing,
+                    ]
+                )
+                # Retain exactly 20% of rows without the original order or sidecar.
+                sampled = dataset_root / ("sampled." + dataset_format)
+                if dataset_format == "jsonl":
+                    sample_rows = marked.read_bytes().splitlines()
+                    sampled.write_bytes(sample_rows[7] + b"\n" + sample_rows[2] + b"\n")
+                else:
+                    with marked.open("r", encoding="utf-8", newline="") as input_stream:
+                        sample_rows_dict = list(
+                            csv.DictReader(
+                                input_stream,
+                                delimiter="," if dataset_format == "csv" else "\t",
+                            )
+                        )
+                    with sampled.open("w", encoding="utf-8", newline="") as output:
+                        writer = csv.DictWriter(
+                            output,
+                            fieldnames=["id", "text"],
+                            delimiter="," if dataset_format == "csv" else "\t",
+                        )
+                        writer.writeheader()
+                        writer.writerows([sample_rows_dict[7], sample_rows_dict[2]])
+                recovered = cli_json(
+                    ["dataset", "detect", "--input", str(sampled), *verifying]
+                )
+                assert recovered["confidence"] == 1 and recovered[
+                    "recovered_row_indices"
+                ] == [2, 7]
+                policy_path = dataset_root / "policy.json"
+                policy_path.write_text(
+                    json.dumps(
+                        {
+                            "require_all_verified": True,
+                            "allowed_algorithms": [algorithm],
+                            "max_tampered_count": 0,
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+                assert cli_json(
+                    [
+                        "policy",
+                        "check",
+                        "--policy",
+                        str(policy_path),
+                        "--input",
+                        signed_dataset["output"],
+                        *verifying,
+                    ]
+                )["policy_passed"]
         html_assets = stream_root / "html-assets"
         html_assets.mkdir()
         (html_assets / "signed.pdf").write_bytes(
@@ -422,6 +525,27 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
             and "PASS · verified" in html_report
         )
         assert "<script src=" not in html_report and "@import" not in html_report
+        baseline_path, current_path = (
+            stream_root / "baseline.json",
+            stream_root / "current.json",
+        )
+        baseline_path.write_text(json.dumps(html_result), encoding="utf-8")
+        current = json.loads(json.dumps(html_result))
+        current["files"][0]["status"] = "tampered"
+        current_path.write_text(json.dumps(current), encoding="utf-8")
+        diff = cli_json(
+            [
+                "audit-diff",
+                str(baseline_path),
+                str(current_path),
+                "--fail-on-regression",
+            ],
+            expected=1,
+        )
+        assert diff["regressions"]["newly_tampered"] == ["signed.pdf"]
+        assert not cli_json(["audit-diff", str(baseline_path), str(baseline_path)])[
+            "has_regressions"
+        ]
     assert modalities == {
         "image",
         "svg",
@@ -471,6 +595,10 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         "stream_chunk_tamper_localized": True,
         "intoto_dsse_pin_and_keyring_verified": True,
         "executive_offline_html_cli": True,
+        "dataset_sign_verify_all_formats_and_algorithms": True,
+        "dataset_watermark_twenty_percent_subset": True,
+        "policy_check_verified_sidecars": True,
+        "audit_diff_regression_ci_exit": True,
     }
 
 
