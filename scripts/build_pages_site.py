@@ -349,13 +349,13 @@ def render_portal_index(record: dict[str, Any]) -> str:
     action_snippet = (
         "permissions:\n  contents: read\n  security-events: write\n"
         "steps:\n  - uses: actions/checkout@v7\n"
-        "  - uses: 2242575991/AegisMark@v1.1.0\n"
+        "  - uses: 2242575991/AegisMark@v1.2.0\n"
         "    with:\n      audit-dir: assets\n      trust-store: trust.json\n"
         "      upload-sarif: 'true'\n      fail-on-unverified: 'true'"
     )
     hook_snippet = (
         "repos:\n  - repo: https://github.com/2242575991/AegisMark\n"
-        "    rev: v1.1.0\n    hooks: [{id: aegismark-audit-dir}, "
+        "    rev: v1.2.0\n    hooks: [{id: aegismark-audit-dir}, "
         "{id: aegismark-doctor}]"
     )
     bibtex = (
@@ -623,6 +623,33 @@ def render_portal_index(record: dict[str, Any]) -> str:
     </div>
   </section>
 
+  <section class="panel" id="streaming-provenance">
+    <h2>v{version_text} · Streaming ML Provenance &amp; in-toto / DSSE</h2>
+    <p data-lang="en">Sign model weights and dataset archives with bounded memory,
+    whole-file SHA-256 and domain-separated chunk Merkle roots. Locate modified,
+    missing and added chunks. Export receipts as in-toto Statement v1 with
+    Ed25519 DSSE PAE signatures; verify offline with pinned keys or a keyring.</p>
+    <p data-lang="zh">面向大模型权重与数据集，以固定内存完成完整 SHA-256 与域分离
+    块 Merkle 签名，定位损坏、缺失与新增块；导出 in-toto Statement v1 / Ed25519
+    DSSE PAE 封装，支持固定公钥或 keyring 离线验证。</p>
+    <pre>aegismark stream sign --input model.safetensors --signing-key publisher.key
+aegismark stream verify --input model.safetensors --public-key publisher.pub
+aegismark attest export-intoto --input model.safetensors.aegismark.json \\
+  --signing-key publisher.key --output model.intoto.json
+aegismark attest verify-intoto --input model.intoto.json --public-key publisher.pub
+aegismark audit-dir assets --format html --output executive-audit.html</pre>
+    <p data-lang="en">Executive HTML includes KPI cards, modality counts,
+    per-artifact status and trust summaries. Digest indices live on disk;
+    diagnostics default to 1,024 indices with exact mismatch counts. The custom
+    predicate preserves source verification scope and asserts no SLSA level or
+    Sigstore certificate identity. Existing v1.0/v1.1 interfaces remain available.</p>
+    <p data-lang="zh">独立高管 HTML 报告包含 KPI、模态统计、逐文件状态与信任摘要。
+    块摘要保存在磁盘，默认输出至多 1,024 个索引并保留精确错误总数。来源回执的
+    覆盖范围不变，不声明 SLSA 等级或 Sigstore 身份；保留全部 v1.0/v1.1 接口。</p>
+    <a class="btn btn-primary" href="streaming-provenance.md">
+      Protocol &amp; Python guide / 协议与 Python 双语指南</a>
+  </section>
+
   <section class="panel" id="ecosystem">
     <h2>v{version_text} · RFC 6962 &amp; CI/CD</h2>
     <p data-lang="en">Portable inclusion and consistency proofs, JUnit XML,
@@ -774,9 +801,20 @@ def build_pages_site(
     )
     guide_path = destination / "ci-cd-integration.md"
     atomic_write(guide_path, (ROOT / "docs/ci-cd-integration.md").read_bytes())
+    stream_guide_path = destination / "streaming-provenance.md"
+    atomic_write(
+        stream_guide_path, (ROOT / "docs/STREAMING_PROVENANCE.md").read_bytes()
+    )
 
     files_info: dict[str, dict[str, Any]] = {}
-    for path in (index_path, target_dashboard, nojekyll_path, studio_path, guide_path):
+    for path in (
+        index_path,
+        target_dashboard,
+        nojekyll_path,
+        studio_path,
+        guide_path,
+        stream_guide_path,
+    ):
         raw = path.read_bytes()
         files_info[path.name] = {
             "size_bytes": len(raw),

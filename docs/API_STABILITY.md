@@ -1,4 +1,11 @@
-# AegisMark 1.1.0 API stability contract
+# AegisMark 1.2.0 API stability contract
+
+v1.2.0 adds `stream sign/verify`, `attest export-intoto/verify-intoto` and the
+`aegismark.stream` / `aegismark.attest` SDK modules. The executive HTML renderer
+extends the existing HTML format without changing JSON, SARIF, JUnit or Markdown.
+Both frozen v1.0.0 and additive v1.1.0 contracts remain in force. New wire formats
+and callable exports are specified in [v1.2 additions](schemas/v1.2-additions.json)
+and the [streaming / DSSE guide](STREAMING_PROVENANCE.md).
 
 AegisMark follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
 from 1.0.0. This contract covers the documented Python SDK, CLI, versioned JSON

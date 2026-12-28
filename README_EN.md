@@ -16,11 +16,34 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.1.0 is the stable release, adding offline Merkle proofs, JUnit/Markdown CI reports and ecosystem integrations, with explicit formats, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.2.0 is the stable release, adding streaming ML-weight provenance, in-toto/DSSE and executive HTML audits, with explicit formats, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
-## Stable release 1.1.0
+## Stable release 1.2.0
+
+Stream large AI/ML weights and dataset archives with bounded memory, signed
+chunk Merkle roots and exact chunk tamper localization. Export signed receipts
+as in-toto Statement v1 with Ed25519 DSSE PAE signatures, and produce standalone
+executive HTML audit reports. All v1.0.0 and v1.1.0 commands and SDK contracts
+remain compatible; runtime dependency families are unchanged.
+
+```bash
+aegismark keygen --private-key publisher.key --public-key publisher.pub
+aegismark stream sign --input model.safetensors --signing-key publisher.key
+aegismark stream verify --input model.safetensors --public-key publisher.pub
+aegismark attest export-intoto --input model.safetensors.aegismark.json --signing-key publisher.key --output model.intoto.json
+aegismark attest verify-intoto --input model.intoto.json --public-key publisher.pub
+aegismark audit-dir assets --format html --output executive-audit.html
+```
+
+See the [streaming / DSSE protocol and Python guide](docs/STREAMING_PROVENANCE.md)
+for HMAC, keyring policy, digest scopes and resource bounds. Chunk digests are
+stored on disk; RAM stays bounded. Diagnostic indices are capped at 1,024 by
+default with exact mismatch counts. This is a custom provenance predicate using
+standard in-toto/DSSE formats; no SLSA level or Sigstore identity is asserted.
+
+## Earlier additive release 1.1.0
 
 v1.1.0 adds offline RFC 6962 inclusion/consistency proof export and verification,
 JUnit XML, richer Markdown summaries, directory audits in the composite Action,

@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.2.0 — 2026-12-28
+
+- Add streaming provenance for model weights and dataset archives with configurable
+  bounded reads, whole-file SHA-256, domain-separated chunk Merkle trees and atomic
+  detached JSON sidecars. Authenticate the disk-streamed digest index before
+  localizing modified, missing or added chunks. Keep memory bounded under mass
+  corruption with exact counts and capped diagnostic indices.
+- Add in-toto Statement v1 export with the AegisMark provenance predicate and
+  standard Ed25519 DSSE PAE signatures. Verify exact payload bytes offline using
+  full pinned keys or active/rotated keyring records; enforce revocation even
+  with an explicit pin. Support standard/URL-safe base64 and multiple signatures.
+  Original receipt digests retain their documented verification scope.
+- Upgrade the existing standalone audit HTML with executive KPI cards, modality
+  counts, pass/fail/review pills, trust/keyring summaries and printable layout.
+  Escape untrusted text and preserve JSON, SARIF, JUnit and Markdown output.
+- Extend isolated-wheel smoke coverage to both streaming algorithms, chunk tamper
+  localization, DSSE export/verification and executive HTML. Refresh bilingual
+  documentation, packaged Studio guidance and the zero-CDN static portal.
+- Preserve the complete frozen v1.0.0 and additive v1.1.0 CLI/API contracts.
+  Runtime dependency families and existing signature domains remain unchanged.
+
 ## v1.1.0 — 2026-12-28
 
 - Add portable RFC 6962 inclusion and append-only consistency proofs with bounded

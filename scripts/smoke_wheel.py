@@ -16,6 +16,7 @@ import warnings
 import wave
 import xml.etree.ElementTree as ET
 import zipfile
+from contextlib import redirect_stdout
 from importlib.metadata import metadata, version
 from importlib.resources import files
 from pathlib import Path
@@ -69,7 +70,7 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
     from aegismark.vector import embed_svg
     from aegismark.web.trust import verify_trust_request
 
-    assert aegismark.__version__ == version("aegismark") == "1.1.0"
+    assert aegismark.__version__ == version("aegismark") == "1.2.0"
     package_metadata = metadata("aegismark")
     assert package_metadata["License-Expression"] == "Apache-2.0"
     assert set(package_metadata.get_all("License-File", [])) == {"LICENSE", "NOTICE"}
@@ -302,6 +303,125 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         assert not verify_log(log.path, checkpoint=checkpoint, public_key=next_public)[
             "verification_passed"
         ]
+        stream_root = root / "stream-workflow"
+        stream_root.mkdir()
+        private_path, public_path = (
+            stream_root / "private.pem",
+            stream_root / "public.pem",
+        )
+        private_path.write_bytes(private)
+        public_path.write_bytes(public)
+        stream_policy = Keyring.init_keyring(stream_root / "keyring.json")
+        stream_policy.add_key(public, "wheel DSSE signer", owner, created_at=0)
+
+        def cli_json(arguments: list[str], expected: int = 0) -> dict[str, Any]:
+            captured = io.StringIO()
+            with redirect_stdout(captured):
+                code = cli_main(arguments)
+            assert code == expected, (arguments, code, captured.getvalue())
+            result: dict[str, Any] = json.loads(captured.getvalue())
+            return result
+
+        for algorithm in ("HMAC-SHA256", "Ed25519"):
+            model = stream_root / (algorithm + ".safetensors")
+            model.write_bytes(bytes(range(251)) * 256)
+            signing = (
+                ["--secret", key]
+                if algorithm == "HMAC-SHA256"
+                else ["--signing-key", str(private_path)]
+            )
+            verifying = (
+                ["--secret", key]
+                if algorithm == "HMAC-SHA256"
+                else ["--keyring", str(stream_policy.path)]
+            )
+            streamed = cli_json(
+                [
+                    "stream",
+                    "sign",
+                    "--input",
+                    str(model),
+                    "--chunk-size",
+                    "1024",
+                    "--timestamp",
+                    str(epoch),
+                    *signing,
+                ]
+            )
+            assert (
+                streamed["provenance"]["statement"]["whole_sha256"]
+                == hashlib.sha256(model.read_bytes()).hexdigest()
+            )
+            assert cli_json(["stream", "verify", "--input", str(model), *verifying])[
+                "verification_passed"
+            ]
+            attestation = stream_root / (algorithm + ".intoto.json")
+            cli_json(
+                [
+                    "attest",
+                    "export-intoto",
+                    "--input",
+                    streamed["output"],
+                    "--signing-key",
+                    str(private_path),
+                    "--output",
+                    str(attestation),
+                    *(["--secret", key] if algorithm == "HMAC-SHA256" else []),
+                ]
+            )
+            for pinned in (
+                ["--public-key", str(public_path)],
+                ["--keyring", str(stream_policy.path)],
+            ):
+                assert cli_json(
+                    [
+                        "attest",
+                        "verify-intoto",
+                        "--input",
+                        str(attestation),
+                        *pinned,
+                    ]
+                )["verification_passed"]
+            changed = bytearray(model.read_bytes())
+            changed[1300] ^= 1
+            model.write_bytes(changed)
+            localized = cli_json(
+                [
+                    "stream",
+                    "verify",
+                    "--input",
+                    str(model),
+                    *verifying,
+                ],
+                expected=1,
+            )
+            assert localized["tampered_chunks"] == [1]
+        html_assets = stream_root / "html-assets"
+        html_assets.mkdir()
+        (html_assets / "signed.pdf").write_bytes(
+            embed_pdf(original, owner=owner, signing_key=private, timestamp=epoch)
+        )
+        html_output = stream_root / "executive-audit.html"
+        html_result = cli_json(
+            [
+                "audit-dir",
+                str(html_assets),
+                "--format",
+                "html",
+                "--output",
+                str(html_output),
+                "--keyring",
+                str(stream_policy.path),
+            ]
+        )
+        assert html_result["summary"]["status_counts"]["verified"] == 1
+        html_report = html_output.read_text(encoding="utf-8")
+        assert html_report.count('class="kpi"') == 4
+        assert (
+            "Trust / keyring summary" in html_report
+            and "PASS · verified" in html_report
+        )
+        assert "<script src=" not in html_report and "@import" not in html_report
     assert modalities == {
         "image",
         "svg",
@@ -347,6 +467,10 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         "packaged_offline_proof_inspector": "inspectMerkleProof"
         in files("aegismark.web").joinpath("studio.html").read_text(encoding="utf-8"),
         "spdx_license_metadata": True,
+        "stream_algorithms": ["HMAC-SHA256", "Ed25519"],
+        "stream_chunk_tamper_localized": True,
+        "intoto_dsse_pin_and_keyring_verified": True,
+        "executive_offline_html_cli": True,
     }
 
 

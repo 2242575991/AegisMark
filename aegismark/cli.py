@@ -56,6 +56,9 @@ def _parser(*, doctor_only: bool = False) -> argparse.ArgumentParser:
     _add_multimodal_commands(commands)
     _add_document_commands(commands)
     _add_audit_command(commands)
+    from aegismark.provenance_cli import add_commands as add_provenance_commands
+
+    add_provenance_commands(commands)
     from aegismark.trust.cli import add_commands
 
     add_commands(commands)
@@ -196,6 +199,10 @@ def _parser(*, doctor_only: bool = False) -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     command = args.command
+    if command in {"stream", "attest"}:
+        from aegismark.provenance_cli import run as run_provenance
+
+        return run_provenance(args, _optional_secret(args))
     if command == "doctor":
         from aegismark.doctor import run_diagnostics
 

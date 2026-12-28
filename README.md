@@ -17,11 +17,31 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 > - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
 > - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验图像、源码、SVG、WAV、PDF 和 Office 水印与篡改定位
 
-**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.1.0，新增离线 Merkle 证明、JUnit/Markdown CI 报告与生态集成，并保留 v1.x API 兼容性契约。
+**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.2.0，新增大模型文件流式溯源、in-toto/DSSE 与高管 HTML 审计报告，并保留 v1.x API 兼容性契约。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
-## 稳定版 1.1.0
+## 稳定版 1.2.0
+
+面向大模型权重与数据集，新增固定内存的流式文件签名、域分离块 Merkle 树与精确
+损坏块定位；新增 in-toto Statement v1 / Ed25519 DSSE PAE 导出与离线验签；增强
+独立 HTML 高管审计报告。完整保留 v1.0.0 与 v1.1.0 CLI、JSON、SDK 和退出码契约。
+
+```bash
+aegismark keygen --private-key publisher.key --public-key publisher.pub
+aegismark stream sign --input model.safetensors --signing-key publisher.key
+aegismark stream verify --input model.safetensors --public-key publisher.pub
+aegismark attest export-intoto --input model.safetensors.aegismark.json --signing-key publisher.key --output model.intoto.json
+aegismark attest verify-intoto --input model.intoto.json --public-key publisher.pub
+aegismark audit-dir assets --format html --output executive-audit.html
+```
+
+详见[流式溯源与 DSSE 双语指南](docs/STREAMING_PROVENANCE.md)。逐块摘要存储在磁盘，
+文件读取与内存开销有界；默认最多报告 1,024 个损坏块索引，并保留精确错误总数。
+支持 HMAC、Ed25519 与 keyring 策略。本功能使用自定义 in-toto 谓词和标准 DSSE
+封装，不声明 SLSA 等级或 Sigstore 证书身份；来源回执的真实签验范围保持不变。
+
+## 既有增量版本 1.1.0
 
 v1.1.0 新增 RFC 6962 包含性与一致性证明的离线导出/验证、JUnit XML、增强 Markdown
 摘要、GitHub Action 目录审计与 pre-commit 离线钩子。完整保留 v1.0.0 的 56 个 CLI
@@ -55,7 +75,7 @@ keyring JSON、验证规范 JSONL 日志及可选签名检查点，并生成或�
 `doctor` 检查 Python 与安装版本、Ed25519 签验、图像 DCT/ECC 往返、十模态处理器、
 密钥轮换与撤销、签名 Merkle 检查点，未就绪返回 1。参见 [API 稳定性契约](docs/API_STABILITY.md)
 与 [SARIF 规则和 GitHub Actions 零配置示例](docs/SARIF.md)。发布门禁包括完整的
-2,000 余项测试、静态检查、类型检查、构建和隔离 wheel 冒烟验证。
+3,000 余项测试、静态检查、类型检查、构建和隔离 wheel 冒烟验证。
 
 ## 功能
 

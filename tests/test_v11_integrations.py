@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from aegismark import __version__
 from aegismark.cli import main
 from aegismark.pdf import embed_pdf, make_minimal_pdf
 from aegismark.trust import (
@@ -234,12 +235,12 @@ def test_static_bundle_ships_inspector_guide_and_hashed_assets(tmp_path):
         raw = (tmp_path / name).read_bytes()
         assert manifest["files"][name]["sha256"] == hashlib.sha256(raw).hexdigest()
     studio = (tmp_path / "studio.html").read_text(encoding="utf-8")
-    assert "__VERSION__" not in studio and "v1.1.0" in studio
+    assert "__VERSION__" not in studio and f"v{__version__}" in studio
     assert "inspectMerkleProof" in studio and "trust-offline-verify" in studio
     assert "<script src=" not in studio and "https://cdn" not in studio
     index = (tmp_path / "index.html").read_text(encoding="utf-8")
     for snippet in (
-        "@v1.1.0",
+        f"@v{__version__}",
         "--format junit",
         "--format markdown",
         "prove-consistency",

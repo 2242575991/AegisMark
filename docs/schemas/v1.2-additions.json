@@ -1,0 +1,334 @@
+{
+  "version": "1.2.0",
+  "baseline": "v1-contract.json",
+  "baseline_sha256": "625ef18c9d472b139546e7711db465fcdf0dcbccbc3116576c4ff5c6a9eac2f2",
+  "v11_additions_sha256": "b7d406d03c97f97625782c7c06bf31241b4135f56273f0ef90abd371aacf6cec",
+  "cli": {
+    "stream sign": [
+      "input",
+      "secret",
+      "secret_file",
+      "signing_key",
+      "output",
+      "chunk_size",
+      "owner",
+      "timestamp"
+    ],
+    "stream verify": [
+      "input",
+      "secret",
+      "secret_file",
+      "public_key",
+      "keyring",
+      "sidecar",
+      "chunk_size",
+      "max_reported_chunks"
+    ],
+    "attest export-intoto": [
+      "input",
+      "secret",
+      "secret_file",
+      "signing_key",
+      "output",
+      "subject_name"
+    ],
+    "attest verify-intoto": [
+      "input",
+      "public_key",
+      "keyring"
+    ]
+  },
+  "public_callables_added": [
+    "aegismark.stream:sign_stream",
+    "aegismark.stream:verify_stream",
+    "aegismark.stream:read_stream_provenance",
+    "aegismark.attest:dsse_pae",
+    "aegismark.attest:export_intoto",
+    "aegismark.attest:verify_intoto",
+    "aegismark.attest:read_intoto"
+  ],
+  "audit_formats_added": [],
+  "audit_html_enhanced": [
+    "executive KPIs",
+    "modality breakdown",
+    "status pills",
+    "keyring summary",
+    "escaped fields"
+  ],
+  "existing_report_formats_unchanged": [
+    "json",
+    "sarif",
+    "junit",
+    "markdown"
+  ],
+  "stream_sidecar_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "provenance",
+      "chunk_digests"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "provenance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "statement",
+          "algorithm",
+          "signature_b64"
+        ],
+        "properties": {
+          "statement": {
+            "type": "object",
+            "required": [
+              "schema_version",
+              "kind",
+              "file_name",
+              "owner",
+              "timestamp",
+              "hash_algorithm",
+              "merkle_algorithm",
+              "chunk_count",
+              "chunk_size",
+              "file_size",
+              "whole_sha256",
+              "chunk_merkle_root"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "schema_version": {
+                "const": 1,
+                "type": "integer"
+              },
+              "kind": {
+                "const": "stream"
+              },
+              "file_name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "owner": {
+                "type": "string",
+                "maxLength": 1024
+              },
+              "timestamp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295
+              },
+              "hash_algorithm": {
+                "const": "sha256"
+              },
+              "merkle_algorithm": {
+                "const": "aegismark-chunks-v1"
+              },
+              "chunk_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "chunk_size": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 67108864
+              },
+              "file_size": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "whole_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "chunk_merkle_root": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "algorithm": {
+            "enum": [
+              "Ed25519",
+              "HMAC-SHA256"
+            ]
+          },
+          "signature_b64": {
+            "type": "string"
+          },
+          "public_key_pem": {
+            "type": "string"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "algorithm": {
+                  "const": "Ed25519"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "public_key_pem"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "public_key_pem"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "chunk_digests": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  },
+  "dsse_envelope_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "payloadType",
+      "payload",
+      "signatures"
+    ],
+    "properties": {
+      "payloadType": {
+        "const": "application/vnd.in-toto+json"
+      },
+      "payload": {
+        "type": "string"
+      },
+      "signatures": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 128,
+        "items": {
+          "type": "object",
+          "required": [
+            "sig"
+          ],
+          "properties": {
+            "keyid": {
+              "type": "string"
+            },
+            "sig": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "intoto_statement_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "_type",
+      "subject",
+      "predicateType",
+      "predicate"
+    ],
+    "properties": {
+      "_type": {
+        "const": "https://in-toto.io/Statement/v1"
+      },
+      "predicateType": {
+        "const": "https://aegismark.dev/provenance/v1"
+      },
+      "subject": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "digest"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "object",
+              "required": [
+                "sha256"
+              ],
+              "properties": {
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "predicate": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "source_kind",
+          "verification_scope",
+          "receipt_sha256",
+          "receipt"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": 1,
+            "type": "integer"
+          },
+          "source_kind": {
+            "type": "string"
+          },
+          "verification_scope": {
+            "type": "string"
+          },
+          "receipt_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "receipt": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "stream_verification_fields": [
+    "verification_passed",
+    "signature_valid",
+    "key_trusted",
+    "content_matches",
+    "reason",
+    "tampered_chunks",
+    "missing_chunks",
+    "added_chunks",
+    "mismatched_chunk_count",
+    "localization_truncated"
+  ],
+  "resources": {
+    "default_chunk_size": 1048576,
+    "maximum_chunk_size": 67108864,
+    "metadata_bytes_limit": 65536,
+    "default_diagnostic_limit": 1024,
+    "diagnostic_limit_maximum": 100000,
+    "index_storage": "disk, O(chunk_count)",
+    "ram": "O(chunk_size + capped diagnostics + 64 KiB metadata + at most 64 frontier hashes)"
+  },
+  "standards": [
+    "https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md",
+    "https://github.com/secure-systems-lab/dsse/blob/master/protocol.md",
+    "https://github.com/secure-systems-lab/dsse/blob/master/envelope.md"
+  ]
+}
