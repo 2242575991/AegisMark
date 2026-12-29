@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.7.0 — 2026-12-30
+
+- Add salted, domain-separated SHA-256 selective-disclosure provenance trees
+  with Ed25519 root endorsements, JSON-Pointer/dot-path selection, opaque hidden
+  claims, authenticated salt-reuse rejection, external keyring trust and cosigning.
+- Compare artifacts, JSON/SBOM/audit receipts, JSONL, capsules and wheels/tarballs
+  across hosts with explicit timestamp/absolute-host-path normalization policy.
+  Preserve payload, watermark, signature, digest and schema drift evidence.
+- Export deterministic JSON, escaped Markdown, SARIF 2.1.0 and self-contained,
+  script-free offline HTML reproducibility reports with bounded rows/exact totals.
+- Freeze all seven earlier contract hashes and inherited callable signatures in
+  `v1.7-additions.json`; add typed signatures and Draft 2020-12 wire schemas.
+- Publish the bilingual selective-disclosure/reproducibility guide and Pages
+  portal section, and extend isolated-wheel smoke for both workflows.
+
 ## v1.6.0 — 2026-12-30
 
 - Append independent Ed25519 DSSE witness signatures without changing payloads or

@@ -65,6 +65,9 @@ def _parser(*, doctor_only: bool = False) -> argparse.ArgumentParser:
     from aegismark.capsule_cli import add_commands as add_capsule_commands
 
     add_capsule_commands(commands)
+    from aegismark.disclosure_cli import add_commands as add_disclosure_commands
+
+    add_disclosure_commands(commands)
     from aegismark.trust.cli import add_commands
 
     add_commands(commands)
@@ -205,6 +208,10 @@ def _parser(*, doctor_only: bool = False) -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     command = args.command
+    if command in {"redact-proof", "repro-check"}:
+        from aegismark.disclosure_cli import run as run_disclosure
+
+        return run_disclosure(args)
     if command in {"capsule", "graph"} or (
         command == "sbom" and args.operation in {"diff", "attest-intoto"}
     ):

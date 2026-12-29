@@ -16,10 +16,37 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.6.0 is the stable release, adding threshold DSSE witness endorsements and deterministic multi-environment policy matrices alongside AI/RAG dataset provenance and policy-as-code gates, with explicit formats, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.7.0 is the stable release, adding selective-disclosure Merkle provenance proofs and cross-environment reproducibility comparisons alongside AI/RAG dataset provenance and policy-as-code gates, with explicit formats, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
+
+
+## v1.7.0: Selective disclosure & reproducibility / 选择性披露与跨环境复现
+
+Publish selected JSON-Pointer or dot-path claims with `redact-proof create`,
+verify salted Merkle commitments using external Ed25519 trust with
+`redact-proof verify`, and append witnesses using `redact-proof cosign`.
+Hidden claim paths, values and salts remain absent. Salt reuse and revoked
+signers reject. `repro-check` compares artifacts, wheels/tarballs, capsules,
+SBOMs and audit receipts with explicit timestamp/host-path normalization policy;
+payload, digest, signature, watermark and schema drift remain significant.
+Reports support deterministic JSON, Markdown, SARIF 2.1.0 and escaped offline HTML.
+
+仅披露指定字段，隐藏敏感路径、数据行与私有元数据；使用独立随机盐、域隔离 Merkle 树与
+外部 Ed25519/Keyring 信任校验。跨环境对比默认严格，仅按显式策略归一化许可的时间戳与
+主机路径。承诺不自动验证原始溯源，等价不自动认证签名或测量水印误码。
+
+```bash
+aegismark redact-proof create --input audit.json --signing-key issuer.pem --disclose /schema_version --output public-proof.json
+aegismark redact-proof verify --input public-proof.json --public-key issuer.pub --required-path /schema_version
+aegismark redact-proof cosign --input public-proof.json --signing-key reviewer.pem --public-key issuer.pub --output reviewed-proof.json
+aegismark repro-check --left linux.whl --right windows.whl --format html --output reproducibility.html
+```
+
+See the [EN/中文 selective disclosure and reproducibility guide](docs/SELECTIVE_DISCLOSURE_AND_REPRODUCIBILITY.md)
+and [v1.7 additive contract](docs/schemas/v1.7-additions.json). All seven earlier
+contract files and existing v1.x interfaces remain intact.
 
 
 ## v1.6.0: Witness quorum & policy matrix / 见证人门限与策略矩阵

@@ -17,10 +17,37 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 > - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
 > - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验图像、源码、SVG、WAV、PDF 和 Office 水印与篡改定位
 
-**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.6.0，新增多签署者 DSSE 见证人门限验证与多环境策略合规矩阵，并保留全部 v1.x API 兼容性契约。
+**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.7.0，新增选择性披露 Merkle 溯源证明与跨环境复现等价检查，并保留全部 v1.x API 兼容性契约。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
+
+
+## v1.7.0: Selective disclosure & reproducibility / 选择性披露与跨环境复现
+
+Publish selected JSON-Pointer or dot-path claims with `redact-proof create`,
+verify salted Merkle commitments using external Ed25519 trust with
+`redact-proof verify`, and append witnesses using `redact-proof cosign`.
+Hidden claim paths, values and salts remain absent. Salt reuse and revoked
+signers reject. `repro-check` compares artifacts, wheels/tarballs, capsules,
+SBOMs and audit receipts with explicit timestamp/host-path normalization policy;
+payload, digest, signature, watermark and schema drift remain significant.
+Reports support deterministic JSON, Markdown, SARIF 2.1.0 and escaped offline HTML.
+
+仅披露指定字段，隐藏敏感路径、数据行与私有元数据；使用独立随机盐、域隔离 Merkle 树与
+外部 Ed25519/Keyring 信任校验。跨环境对比默认严格，仅按显式策略归一化许可的时间戳与
+主机路径。承诺不自动验证原始溯源，等价不自动认证签名或测量水印误码。
+
+```bash
+aegismark redact-proof create --input audit.json --signing-key issuer.pem --disclose /schema_version --output public-proof.json
+aegismark redact-proof verify --input public-proof.json --public-key issuer.pub --required-path /schema_version
+aegismark redact-proof cosign --input public-proof.json --signing-key reviewer.pem --public-key issuer.pub --output reviewed-proof.json
+aegismark repro-check --left linux.whl --right windows.whl --format html --output reproducibility.html
+```
+
+See the [EN/中文 selective disclosure and reproducibility guide](docs/SELECTIVE_DISCLOSURE_AND_REPRODUCIBILITY.md)
+and [v1.7 additive contract](docs/schemas/v1.7-additions.json). All seven earlier
+contract files and existing v1.x interfaces remain intact.
 
 
 ## v1.6.0: Witness quorum & policy matrix / 见证人门限与策略矩阵

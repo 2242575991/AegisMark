@@ -1,0 +1,1780 @@
+{
+  "version": "1.7.0",
+  "frozen_contract_sha256": {
+    "v1-contract.json": "625ef18c9d472b139546e7711db465fcdf0dcbccbc3116576c4ff5c6a9eac2f2",
+    "v1.1-additions.json": "b7d406d03c97f97625782c7c06bf31241b4135f56273f0ef90abd371aacf6cec",
+    "v1.2-additions.json": "e6f10c27b393e9f2ed74848762a6e99bf875351e361dcb13c301f7be5eb652ab",
+    "v1.3-additions.json": "8b1e3c4082b0f3debfdd5dcf0c87e97fc4a27c5580978192c76efc88e9126c36",
+    "v1.4-additions.json": "e33628a36b3c7277cd0d2e3d0bf4749b8e544dd9e0eed517852ef1bc0003903a",
+    "v1.5-additions.json": "6a6916574172726a5a5521bf69ed129d34dcd4a3ceb2325059436d9d9a546821",
+    "v1.6-additions.json": "25f8efcf3ba3d6b32ce51874070e52f126abd8b4362c8c2c91cdf50a74916430"
+  },
+  "public_callables_added": [
+    "aegismark.redacted_proof:create_redacted_proof",
+    "aegismark.redacted_proof:verify_redacted_proof",
+    "aegismark.redacted_proof:cosign_redacted_proof",
+    "aegismark.repro_check:validate_repro_policy",
+    "aegismark.repro_check:compare_artifacts",
+    "aegismark.repro_check:render_repro_json",
+    "aegismark.repro_check:render_repro_markdown",
+    "aegismark.repro_check:render_repro_sarif",
+    "aegismark.repro_check:render_repro_html"
+  ],
+  "signatures": {
+    "aegismark.attest:dsse_pae": [
+      {
+        "name": "payload_type",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "payload",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.attest:export_intoto": [
+      {
+        "name": "source",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "signing_key",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "subject_name",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.attest:read_intoto": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.attest:verify_intoto": [
+      {
+        "name": "envelope",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.audit_diff:diff_audits": [
+      {
+        "name": "baseline",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "current",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.audit_diff:render_diff_json": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.audit_diff:render_diff_markdown": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.capsule:inspect_capsule_metadata": [
+      {
+        "name": "capsule",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.capsule:pack_capsule": [
+      {
+        "name": "directory",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "output",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "signing_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "policy",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "timestamp",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "0"
+      }
+    ],
+    "aegismark.capsule:render_capsule_inspection": [
+      {
+        "name": "result",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "format",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "'json'"
+      }
+    ],
+    "aegismark.capsule:render_capsule_report": [
+      {
+        "name": "result",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "format",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "'json'"
+      }
+    ],
+    "aegismark.capsule:verify_capsule": [
+      {
+        "name": "capsule",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "policy",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.dataset:detect_dataset": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "columns",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "format",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.dataset:read_dataset_provenance": [
+      {
+        "name": "sidecar",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.dataset:sign_dataset": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "signing_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "output",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "format",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "owner",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "''"
+      },
+      {
+        "name": "timestamp",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.dataset:verify_dataset": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "sidecar",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "format",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.dataset:watermark_dataset": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "signing_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "output",
+        "kind": "KEYWORD_ONLY",
+        "required": true
+      },
+      {
+        "name": "columns",
+        "kind": "KEYWORD_ONLY",
+        "required": true
+      },
+      {
+        "name": "density",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "1.0"
+      },
+      {
+        "name": "stealth",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "False"
+      },
+      {
+        "name": "format",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "owner",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "''"
+      },
+      {
+        "name": "asset_id",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "''"
+      },
+      {
+        "name": "timestamp",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.dataset_stream:profile_jsonl_corpus": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "max_line_bytes",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "1048576"
+      }
+    ],
+    "aegismark.dataset_stream:read_stream_dataset_provenance": [
+      {
+        "name": "sidecar",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.dataset_stream:render_corpus_profile": [
+      {
+        "name": "profile",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "format",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "'json'"
+      }
+    ],
+    "aegismark.dataset_stream:stream_sign_jsonl": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "signing_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "max_line_bytes",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "1048576"
+      },
+      {
+        "name": "output",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "owner",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "''"
+      },
+      {
+        "name": "timestamp",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.dataset_stream:stream_verify_jsonl": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "sidecar",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "max_line_bytes",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "1048576"
+      },
+      {
+        "name": "max_reported_rows",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "1024"
+      }
+    ],
+    "aegismark.graph:build_lineage_graph": [
+      {
+        "name": "source",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.graph:render_lineage_graph": [
+      {
+        "name": "graph",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "format",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "'json'"
+      }
+    ],
+    "aegismark.graph:render_lineage_html": [
+      {
+        "name": "graph",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.policy:check_policy": [
+      {
+        "name": "policy",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "evidence",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.policy:render_policy_json": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.policy:render_policy_markdown": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.policy:render_policy_sarif": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.policy_matrix:evaluate_policy_matrix": [
+      {
+        "name": "profiles",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "evidence",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.policy_matrix:render_matrix_html": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.policy_matrix:render_matrix_json": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.policy_matrix:render_matrix_markdown": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.policy_matrix:render_matrix_sarif": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.policy_matrix:validate_policy_profiles": [
+      {
+        "name": "profiles",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.quorum:cosign_intoto": [
+      {
+        "name": "envelope",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "signing_key",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "public_keys",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "()"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.quorum:render_quorum_json": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.quorum:render_quorum_markdown": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.quorum:render_quorum_sarif": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.quorum:validate_quorum_policy": [
+      {
+        "name": "policy",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.quorum:verify_quorum": [
+      {
+        "name": "envelope",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "threshold",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "1"
+      },
+      {
+        "name": "public_keys",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "()"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "distinct_owners",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "False"
+      },
+      {
+        "name": "required_roles",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "()"
+      },
+      {
+        "name": "signer_metadata",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "fail_on_revoked_cosigner",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "False"
+      }
+    ],
+    "aegismark.redacted_proof:cosign_redacted_proof": [
+      {
+        "name": "proof",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "signing_key",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "public_keys",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "()"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.redacted_proof:create_redacted_proof": [
+      {
+        "name": "source",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "signing_key",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "disclose",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "()"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.redacted_proof:verify_redacted_proof": [
+      {
+        "name": "proof",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "public_keys",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "()"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "threshold",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "1"
+      },
+      {
+        "name": "required_paths",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "()"
+      }
+    ],
+    "aegismark.report:render_audit_junit": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.repro_check:compare_artifacts": [
+      {
+        "name": "left",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "right",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "policy",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.repro_check:render_repro_html": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.repro_check:render_repro_json": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.repro_check:render_repro_markdown": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.repro_check:render_repro_sarif": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.repro_check:validate_repro_policy": [
+      {
+        "name": "policy",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.sbom:attest_intoto": [
+      {
+        "name": "document",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "signing_key",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "subject_name",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.sbom:diff_sboms": [
+      {
+        "name": "baseline",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "current",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.sbom:normalize_sbom": [
+      {
+        "name": "document",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.sbom:render_sbom_diff_json": [
+      {
+        "name": "result",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.sbom:render_sbom_diff_markdown": [
+      {
+        "name": "result",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.stream:read_stream_provenance": [
+      {
+        "name": "sidecar",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.stream:sign_stream": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "signing_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "chunk_size",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "1048576"
+      },
+      {
+        "name": "output",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "owner",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "''"
+      },
+      {
+        "name": "timestamp",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.stream:verify_stream": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "sidecar",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "chunk_size",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "max_reported_chunks",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "1024"
+      }
+    ],
+    "aegismark.trust:TransparencyLog.prove_consistency": [
+      {
+        "name": "self",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "from_size",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "to_size",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.trust:TransparencyLog.prove_inclusion": [
+      {
+        "name": "self",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "index",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.trust:create_consistency_export": [
+      {
+        "name": "entries",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "from_size",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "to_size",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.trust:create_inclusion_export": [
+      {
+        "name": "entries",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "index",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.trust:generate_consistency_proof": [
+      {
+        "name": "entries",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "from_size",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "to_size",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.trust:read_proof": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.trust:verify_consistency_export": [
+      {
+        "name": "value",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.trust:verify_consistency_proof": [
+      {
+        "name": "from_size",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "to_size",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "proof",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "from_root",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "to_root",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.trust:verify_inclusion_export": [
+      {
+        "name": "value",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "checkpoint",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ]
+  },
+  "typed_signatures_added": {
+    "aegismark.redacted_proof:create_redacted_proof": "(source: 'Mapping[str, Any] | list[Any] | str | Path', signing_key: 'bytes', *, disclose: 'Sequence[str]' = (), keyring: 'Keyring | str | Path | None' = None) -> 'dict[str, Any]'",
+    "aegismark.redacted_proof:verify_redacted_proof": "(proof: 'Mapping[str, Any] | str | Path', *, public_keys: 'Sequence[bytes]' = (), keyring: 'Keyring | str | Path | None' = None, threshold: 'int' = 1, required_paths: 'Sequence[str]' = ()) -> 'dict[str, Any]'",
+    "aegismark.redacted_proof:cosign_redacted_proof": "(proof: 'Mapping[str, Any] | str | Path', signing_key: 'bytes', *, public_keys: 'Sequence[bytes]' = (), keyring: 'Keyring | str | Path | None' = None) -> 'dict[str, Any]'",
+    "aegismark.repro_check:validate_repro_policy": "(policy: 'Mapping[str, Any]') -> 'dict[str, Any]'",
+    "aegismark.repro_check:compare_artifacts": "(left: 'Mapping[str, Any] | list[Any] | str | Path', right: 'Mapping[str, Any] | list[Any] | str | Path', *, policy: 'Mapping[str, Any] | None' = None) -> 'dict[str, Any]'",
+    "aegismark.repro_check:render_repro_json": "(report: 'Mapping[str, Any]') -> 'str'",
+    "aegismark.repro_check:render_repro_markdown": "(report: 'Mapping[str, Any]') -> 'str'",
+    "aegismark.repro_check:render_repro_sarif": "(report: 'Mapping[str, Any]') -> 'str'",
+    "aegismark.repro_check:render_repro_html": "(report: 'Mapping[str, Any]') -> 'str'"
+  },
+  "cli": {
+    "redact-proof create": [
+      "input",
+      "output",
+      "signing_key",
+      "disclose",
+      "keyring"
+    ],
+    "redact-proof verify": [
+      "input",
+      "output",
+      "public_key",
+      "keyring",
+      "threshold",
+      "required_path"
+    ],
+    "redact-proof cosign": [
+      "input",
+      "output",
+      "signing_key",
+      "public_key",
+      "keyring"
+    ],
+    "repro-check": [
+      "left",
+      "right",
+      "policy",
+      "format",
+      "output"
+    ]
+  },
+  "redacted_proof_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "schema_version": {
+        "type": "integer",
+        "const": 1
+      },
+      "kind": {
+        "const": "aegismark-redacted-proof"
+      },
+      "commitment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "kind": {
+            "const": "aegismark-redacted-commitment"
+          },
+          "algorithm": {
+            "const": "SHA-256/Ed25519"
+          },
+          "domain": {
+            "const": "aegismark/redacted-proof/v1"
+          },
+          "root_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "leaf_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4096
+          },
+          "source_kind": {
+            "enum": [
+              "json",
+              "dsse",
+              "capsule",
+              "dataset-jsonl"
+            ]
+          },
+          "evidence_scope": {
+            "const": "issuer-committed claims; original provenance and subject not reverified"
+          }
+        },
+        "required": [
+          "schema_version",
+          "kind",
+          "algorithm",
+          "domain",
+          "root_sha256",
+          "leaf_count",
+          "source_kind",
+          "evidence_scope"
+        ]
+      },
+      "leaves": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4095
+            },
+            "salt_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "claim_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "digest_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "disclosure": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "pattern": "^(?:/(?:[^~]|~[01])*)*$"
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": [
+                            "null",
+                            "boolean",
+                            "number",
+                            "string"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "maxProperties": 0
+                        },
+                        {
+                          "type": "array",
+                          "maxItems": 0
+                        }
+                      ]
+                    },
+                    "salt": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "value",
+                    "salt"
+                  ]
+                }
+              ]
+            },
+            "proof": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "side": {
+                    "enum": [
+                      "left",
+                      "right"
+                    ]
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                },
+                "required": [
+                  "side",
+                  "sha256"
+                ]
+              },
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "index",
+            "salt_sha256",
+            "claim_sha256",
+            "digest_sha256",
+            "disclosure",
+            "proof"
+          ]
+        },
+        "minItems": 1,
+        "maxItems": 4096
+      },
+      "signatures": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "keyid": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$"
+            },
+            "sig": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9+/]{86}==$"
+            }
+          },
+          "required": [
+            "keyid",
+            "sig"
+          ]
+        },
+        "minItems": 1,
+        "maxItems": 128
+      }
+    },
+    "required": [
+      "schema_version",
+      "kind",
+      "commitment",
+      "leaves",
+      "signatures"
+    ]
+  },
+  "redacted_verification_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "schema_version": {
+        "type": "integer",
+        "const": 1
+      },
+      "kind": {
+        "const": "aegismark-redacted-verification"
+      },
+      "verification_passed": {
+        "type": "boolean"
+      },
+      "root_sha256": {
+        "oneOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "leaf_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "disclosed_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "redacted_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "verified_key_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "uniqueItems": true
+      },
+      "revoked_key_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "uniqueItems": true
+      },
+      "disclosed_claims": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^(?:/(?:[^~]|~[01])*)*$"
+        }
+      },
+      "evidence_scope": {
+        "const": "issuer-committed claims; original provenance and subject not reverified"
+      },
+      "reason": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "schema_version",
+      "kind",
+      "verification_passed",
+      "root_sha256",
+      "leaf_count",
+      "disclosed_count",
+      "redacted_count",
+      "verified_key_ids",
+      "revoked_key_ids",
+      "disclosed_claims",
+      "evidence_scope",
+      "reason"
+    ]
+  },
+  "repro_policy_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "volatile_timestamps": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 16384,
+          "allOf": [
+            {
+              "pattern": "^(?!.*(?:[pP][aA][yY][lL][oO][aA][dD]|[cC][oO][nN][tT][eE][nN][tT]|[wW][aA][tT][eE][rR][mM][aA][rR][kK]|[sS][iI][gG][nN][aA][tT][uU][rR][eE]|[sS][cC][hH][eE][mM][aA]|[dD][iI][gG][eE][sS][tT]|[sS][hH][aA]|[hH][aA][sS][hH]|[bB][iI][tT]_[eE][rR][rR][oO][rR]|[bB][iI][tT][eE][rR][rR][oO][rR]|[bB][iI][tT]-[eE][rR][rR][oO][rR]))(?!.*(?:/|_)[bB][eE][rR](?:/|_|$))(?!.*/(?:[sS][iI][gG]|[dD][aA][tT][aA]|[vV][aA][lL][uU][eE]|[sS][uU][bB][jJ][eE][cC][tT]|[kK][eE][yY][iI][dD]|[kK][eE][yY]_[iI][dD])(?:/|$))(?!.*/[pP][uU][bB][lL][iI][cC]_[kK][eE][yY])(?:/(?:[^~/]|~[01])*){0,63}/(?:[bB][uU][iI][lL][dD]_[tT][iI][mM][eE][sS][tT][aA][mM][pP]|[bB][uU][iI][lL][tT]_[aA][tT]|[cC][rR][eE][aA][tT][eE][dD]|[cC][rR][eE][aA][tT][eE][dD]_[aA][tT]|[cC][rR][eE][aA][tT][iI][oO][nN][dD][aA][tT][eE]|[gG][eE][nN][eE][rR][aA][tT][eE][dD]_[aA][tT]|[gG][eE][nN][eE][rR][aA][tT][eE][dD]_[uU][tT][cC]|[lL][aA][sS][tT]_[mM][oO][dD][iI][fF][iI][eE][dD]|[mM][oO][dD][iI][fF][iI][eE][dD]_[aA][tT]|[tT][iI][mM][eE][sS][tT][aA][mM][pP])$"
+            }
+          ]
+        },
+        "maxItems": 128,
+        "uniqueItems": true
+      },
+      "volatile_paths": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 16384,
+          "allOf": [
+            {
+              "pattern": "^(?!.*(?:[pP][aA][yY][lL][oO][aA][dD]|[cC][oO][nN][tT][eE][nN][tT]|[wW][aA][tT][eE][rR][mM][aA][rR][kK]|[sS][iI][gG][nN][aA][tT][uU][rR][eE]|[sS][cC][hH][eE][mM][aA]|[dD][iI][gG][eE][sS][tT]|[sS][hH][aA]|[hH][aA][sS][hH]|[bB][iI][tT]_[eE][rR][rR][oO][rR]|[bB][iI][tT][eE][rR][rR][oO][rR]|[bB][iI][tT]-[eE][rR][rR][oO][rR]))(?!.*(?:/|_)[bB][eE][rR](?:/|_|$))(?!.*/(?:[sS][iI][gG]|[dD][aA][tT][aA]|[vV][aA][lL][uU][eE]|[sS][uU][bB][jJ][eE][cC][tT]|[kK][eE][yY][iI][dD]|[kK][eE][yY]_[iI][dD])(?:/|$))(?!.*/[pP][uU][bB][lL][iI][cC]_[kK][eE][yY])(?:/(?:[^~/]|~[01])*){0,63}/(?:[bB][uU][iI][lL][dD]_[pP][aA][tT][hH]|[bB][uU][iI][lL][dD]_[rR][oO][oO][tT]|[cC][wW][dD]|[hH][oO][sS][tT]_[pP][aA][tT][hH]|[oO][uU][tT][pP][uU][tT]_[pP][aA][tT][hH]|[pP][aA][tT][hH]|[sS][oO][uU][rR][cC][eE]_[pP][aA][tT][hH]|[sS][oO][uU][rR][cC][eE]_[rR][oO][oO][tT]|[wW][oO][rR][kK][iI][nN][gG]_[dD][iI][rR][eE][cC][tT][oO][rR][yY])$"
+            }
+          ]
+        },
+        "maxItems": 128,
+        "uniqueItems": true
+      },
+      "archive_timestamps": {
+        "type": "boolean"
+      }
+    }
+  },
+  "repro_result_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "schema_version": {
+        "type": "integer",
+        "const": 1
+      },
+      "kind": {
+        "const": "aegismark-repro-check"
+      },
+      "equivalent": {
+        "type": "boolean"
+      },
+      "left": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "json",
+              "jsonl",
+              "zip",
+              "tar",
+              "binary"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "kind",
+          "sha256"
+        ]
+      },
+      "right": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "json",
+              "jsonl",
+              "zip",
+              "tar",
+              "binary"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "kind",
+          "sha256"
+        ]
+      },
+      "policy": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "volatile_timestamps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 16384,
+              "allOf": [
+                {
+                  "pattern": "^(?!.*(?:[pP][aA][yY][lL][oO][aA][dD]|[cC][oO][nN][tT][eE][nN][tT]|[wW][aA][tT][eE][rR][mM][aA][rR][kK]|[sS][iI][gG][nN][aA][tT][uU][rR][eE]|[sS][cC][hH][eE][mM][aA]|[dD][iI][gG][eE][sS][tT]|[sS][hH][aA]|[hH][aA][sS][hH]|[bB][iI][tT]_[eE][rR][rR][oO][rR]|[bB][iI][tT][eE][rR][rR][oO][rR]|[bB][iI][tT]-[eE][rR][rR][oO][rR]))(?!.*(?:/|_)[bB][eE][rR](?:/|_|$))(?!.*/(?:[sS][iI][gG]|[dD][aA][tT][aA]|[vV][aA][lL][uU][eE]|[sS][uU][bB][jJ][eE][cC][tT]|[kK][eE][yY][iI][dD]|[kK][eE][yY]_[iI][dD])(?:/|$))(?!.*/[pP][uU][bB][lL][iI][cC]_[kK][eE][yY])(?:/(?:[^~/]|~[01])*){0,63}/(?:[bB][uU][iI][lL][dD]_[tT][iI][mM][eE][sS][tT][aA][mM][pP]|[bB][uU][iI][lL][tT]_[aA][tT]|[cC][rR][eE][aA][tT][eE][dD]|[cC][rR][eE][aA][tT][eE][dD]_[aA][tT]|[cC][rR][eE][aA][tT][iI][oO][nN][dD][aA][tT][eE]|[gG][eE][nN][eE][rR][aA][tT][eE][dD]_[aA][tT]|[gG][eE][nN][eE][rR][aA][tT][eE][dD]_[uU][tT][cC]|[lL][aA][sS][tT]_[mM][oO][dD][iI][fF][iI][eE][dD]|[mM][oO][dD][iI][fF][iI][eE][dD]_[aA][tT]|[tT][iI][mM][eE][sS][tT][aA][mM][pP])$"
+                }
+              ]
+            },
+            "maxItems": 128,
+            "uniqueItems": true
+          },
+          "volatile_paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 16384,
+              "allOf": [
+                {
+                  "pattern": "^(?!.*(?:[pP][aA][yY][lL][oO][aA][dD]|[cC][oO][nN][tT][eE][nN][tT]|[wW][aA][tT][eE][rR][mM][aA][rR][kK]|[sS][iI][gG][nN][aA][tT][uU][rR][eE]|[sS][cC][hH][eE][mM][aA]|[dD][iI][gG][eE][sS][tT]|[sS][hH][aA]|[hH][aA][sS][hH]|[bB][iI][tT]_[eE][rR][rR][oO][rR]|[bB][iI][tT][eE][rR][rR][oO][rR]|[bB][iI][tT]-[eE][rR][rR][oO][rR]))(?!.*(?:/|_)[bB][eE][rR](?:/|_|$))(?!.*/(?:[sS][iI][gG]|[dD][aA][tT][aA]|[vV][aA][lL][uU][eE]|[sS][uU][bB][jJ][eE][cC][tT]|[kK][eE][yY][iI][dD]|[kK][eE][yY]_[iI][dD])(?:/|$))(?!.*/[pP][uU][bB][lL][iI][cC]_[kK][eE][yY])(?:/(?:[^~/]|~[01])*){0,63}/(?:[bB][uU][iI][lL][dD]_[pP][aA][tT][hH]|[bB][uU][iI][lL][dD]_[rR][oO][oO][tT]|[cC][wW][dD]|[hH][oO][sS][tT]_[pP][aA][tT][hH]|[oO][uU][tT][pP][uU][tT]_[pP][aA][tT][hH]|[pP][aA][tT][hH]|[sS][oO][uU][rR][cC][eE]_[pP][aA][tT][hH]|[sS][oO][uU][rR][cC][eE]_[rR][oO][oO][tT]|[wW][oO][rR][kK][iI][nN][gG]_[dD][iI][rR][eE][cC][tT][oO][rR][yY])$"
+                }
+              ]
+            },
+            "maxItems": 128,
+            "uniqueItems": true
+          },
+          "archive_timestamps": {
+            "type": "boolean"
+          }
+        }
+      },
+      "difference_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "differences_truncated": {
+        "type": "boolean"
+      },
+      "differences": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rule_id": {
+              "enum": [
+                "repro.schema_drift",
+                "repro.signature_drift",
+                "repro.watermark_drift",
+                "repro.payload_drift",
+                "repro.digest_drift",
+                "repro.content_drift"
+              ]
+            },
+            "severity": {
+              "const": "error"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^(?:/(?:[^~]|~[01])*)*$"
+            },
+            "message": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "left": {},
+            "right": {}
+          },
+          "required": [
+            "rule_id",
+            "severity",
+            "path",
+            "message",
+            "left",
+            "right"
+          ]
+        },
+        "maxItems": 4096
+      },
+      "evidence_scope": {
+        "const": "content/provenance equivalence only; signatures and watermark authenticity not reverified"
+      }
+    },
+    "required": [
+      "schema_version",
+      "kind",
+      "equivalent",
+      "left",
+      "right",
+      "policy",
+      "difference_count",
+      "differences_truncated",
+      "differences",
+      "evidence_scope"
+    ]
+  },
+  "semantics": {
+    "tree": "SHA-256 domain-separated claim, leaf, node and signature messages; odd nodes promoted; sorted terminal RFC 6901 paths; 256-bit random salts.",
+    "privacy": "Hidden paths, values and salts absent; leaf count and opaque salt/claim digests public. Salt hashes are bound into each outer leaf; repeated salts reject globally.",
+    "trust": "Every included endorsement must verify with external full-key pins or keyring; revocation overrides pins; threshold and required claims are verifier policy.",
+    "cosigning": "Preserve commitment, leaves and prior signatures exactly; authenticate all prior endorsements before appending.",
+    "normalization": "Explicit timestamp/absolute-host-path pointers or standard archive mtimes only; protected evidence never normalized; retain normalized value types.",
+    "equivalence": "JSON key order/whitespace and archive ordering/compression bitstreams are representation details; member payload bytes, names, metadata, schema, digest, signature and watermark drift fail.",
+    "limits": "16 MiB JSON/member, 64 MiB archives/expanded data, 4096 claims/members, 64 JSON levels; binary files hashed in chunks; bounded report rows with exact difference counts.",
+    "schemas": "Draft 2020-12 wire shapes; indexed tree consistency, cryptographic authenticity, overlapping selectors, finite JSON and byte/depth limits remain runtime gates.",
+    "scope": "Commitments do not reverify original provenance; equality does not authenticate signatures or independently measure watermark bit errors."
+  }
+}

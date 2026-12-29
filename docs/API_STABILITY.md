@@ -1,4 +1,12 @@
-# AegisMark 1.6.0 API stability contract
+# AegisMark 1.7.0 API stability contract
+
+v1.7.0 adds `redact-proof create/verify/cosign` and `repro-check`, plus
+`aegismark.redacted_proof` and `aegismark.repro_check`. All seven v1.0?v1.6
+contracts remain byte-identical. See [v1.7 additions](schemas/v1.7-additions.json)
+and the [EN/中文 guide](SELECTIVE_DISCLOSURE_AND_REPRODUCIBILITY.md).
+Root endorsements use external keyring/pin trust; revoked signers reject.
+Equivalence normalizes only explicitly allowed timestamp/host-path fields and
+never suppresses payload, signature, digest, watermark or schema evidence.
 
 v1.6.0 adds `attest cosign`, `attest verify-quorum` and `policy matrix`, plus
 the `aegismark.quorum` and `aegismark.policy_matrix` modules. All six v1.0–v1.5

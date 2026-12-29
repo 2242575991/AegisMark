@@ -71,7 +71,7 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
     from aegismark.vector import embed_svg
     from aegismark.web.trust import verify_trust_request
 
-    assert aegismark.__version__ == version("aegismark") == "1.6.0"
+    assert aegismark.__version__ == version("aegismark") == "1.7.0"
     package_metadata = metadata("aegismark")
     assert package_metadata["License-Expression"] == "Apache-2.0"
     assert set(package_metadata.get_all("License-File", [])) == {"LICENSE", "NOTICE"}
@@ -880,7 +880,124 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
             if report_format == "html":
                 assert "<script" not in captured.getvalue()
                 assert "Raw JSON release bundle" in captured.getvalue()
+        from aegismark.redacted_proof import (
+            create_redacted_proof,
+            verify_redacted_proof,
+        )
+        from aegismark.repro_check import compare_artifacts
+
+        disclosure_source = quorum_root / "private-audit.json"
+        disclosure_source.write_text(
+            json.dumps({"owner": owner, "internal_path": "/private/customer/model"}),
+            encoding="utf-8",
+        )
+        disclosure_path = quorum_root / "public-proof.json"
+        disclosure = cli_json(
+            [
+                "redact-proof",
+                "create",
+                "--input",
+                str(disclosure_source),
+                "--signing-key",
+                str(private_path),
+                "--disclose",
+                "owner",
+                "--output",
+                str(disclosure_path),
+            ]
+        )
+        assert "internal_path" not in json.dumps(disclosure)
+        assert "/private/customer/model" not in json.dumps(disclosure)
+        assert cli_json(
+            [
+                "redact-proof",
+                "verify",
+                "--input",
+                str(disclosure_path),
+                "--public-key",
+                str(public_path),
+                "--required-path",
+                "/owner",
+            ]
+        )["disclosed_claims"] == {"/owner": owner}
+        witness_proof_path = quorum_root / "reviewed-proof.json"
+        witnessed = cli_json(
+            [
+                "redact-proof",
+                "cosign",
+                "--input",
+                str(disclosure_path),
+                "--signing-key",
+                str(witness_path),
+                "--keyring",
+                str(quorum_ring.path),
+                "--output",
+                str(witness_proof_path),
+            ]
+        )
+        assert witnessed["signatures"][:-1] == disclosure["signatures"]
+        assert verify_redacted_proof(witnessed, keyring=quorum_ring, threshold=2)[
+            "verification_passed"
+        ]
+        changed_proof = json.loads(json.dumps(witnessed))
+        for leaf in changed_proof["leaves"]:
+            if leaf["disclosure"]:
+                leaf["disclosure"]["value"] = "tampered"
+        assert not verify_redacted_proof(changed_proof, keyring=quorum_ring)[
+            "verification_passed"
+        ]
+        dsse_disclosure = create_redacted_proof(
+            endorsed, private, disclose=["/statement/_type"]
+        )
+        assert verify_redacted_proof(dsse_disclosure, public_keys=[public])[
+            "verification_passed"
+        ]
+        left_repro, right_repro = (
+            quorum_root / "linux.json",
+            quorum_root / "windows.json",
+        )
+        left_repro.write_text(
+            json.dumps({"timestamp": 0, "build_path": "/host-a", "digest": "same"}),
+            encoding="utf-8",
+        )
+        right_repro.write_text(
+            json.dumps({"timestamp": 1, "build_path": "C:\\host-b", "digest": "same"}),
+            encoding="utf-8",
+        )
+        repro_policy = quorum_root / "repro-policy.json"
+        repro_policy.write_text(
+            json.dumps(
+                {
+                    "volatile_timestamps": ["/timestamp"],
+                    "volatile_paths": ["/build_path"],
+                }
+            ),
+            encoding="utf-8",
+        )
+        repro_command = [
+            "repro-check",
+            "--left",
+            str(left_repro),
+            "--right",
+            str(right_repro),
+        ]
+        assert not cli_json(repro_command, expected=1)["equivalent"]
+        assert cli_json([*repro_command, "--policy", str(repro_policy)])["equivalent"]
+        for report_format in ("json", "markdown", "sarif", "html"):
+            captured = io.StringIO()
+            with redirect_stdout(captured):
+                assert cli_main([*repro_command, "--format", report_format]) == 1
+            if report_format == "html":
+                assert "<script" not in captured.getvalue()
+                assert "Content-Security-Policy" in captured.getvalue()
+        assert compare_artifacts(wheel, wheel)["equivalent"]
+        assert not compare_artifacts({"watermark_ber": 0}, {"watermark_ber": 0.1})[
+            "equivalent"
+        ]
         quorum_ring.revoke_key(witness_public, "wheel witness revocation", timestamp=1)
+        assert not verify_redacted_proof(
+            witnessed, keyring=quorum_ring, public_keys=[public, witness_public]
+        )["verification_passed"]
         pins = [public, witness_public]
         assert not verify_quorum(
             endorsed, threshold=2, keyring=quorum_ring, public_keys=pins
@@ -959,6 +1076,12 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         "quorum_revocation_overrides_explicit_pins": True,
         "policy_matrix_multiple_profiles_and_evidence": True,
         "policy_matrix_json_markdown_sarif_offline_html": True,
+        "selective_disclosure_hidden_claims_and_indexed_merkle_proofs": True,
+        "redacted_ed25519_cosigning_and_revocation_over_pins": True,
+        "redacted_dsse_structured_claims": True,
+        "repro_explicit_normalization_and_strict_watermark_drift": True,
+        "repro_json_markdown_sarif_script_free_html": True,
+        "repro_packaged_wheel_members_compared": True,
     }
 
 

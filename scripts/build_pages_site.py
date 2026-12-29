@@ -642,6 +642,27 @@ aegismark capsule inspect --input release.aegismark-capsule.zip --format html</p
     Illustrative lineage snapshot / 示例溯源快照浏览</a>
   </section>
 
+  <section class="panel" id="selective-disclosure-reproducibility">
+    <h2>Selective disclosure &amp; reproducibility / 选择性披露与跨环境复现</h2>
+    <p data-lang="en">v1.7.0 adds salted Merkle claim commitments, Ed25519 root
+    endorsements, external keyring trust and independent witnesses. Compare builds
+    with explicit timestamp/host-path normalization while retaining payload,
+    digest, signature, watermark and schema drift. All seven earlier contracts
+    remain intact. Commitment and comparison scopes are recorded in every report.</p>
+    <p data-lang="zh">v1.7.0 支持加盐 Merkle 选择性披露、Ed25519 根签名与 Keyring
+    外部信任；跨环境产物对比仅按显式策略归一化时间戳与主机路径，保留载荷、摘要、签名、
+    水印和模式漂移证据。完整保留七份旧契约。原始溯源真实性仍需独立验证。</p>
+    <pre>aegismark redact-proof create --input audit.json --signing-key issuer.pem \\
+  --disclose /schema_version --output public-proof.json
+aegismark redact-proof verify --input public-proof.json --public-key issuer.pub
+aegismark redact-proof cosign --input public-proof.json --signing-key reviewer.pem \\
+  --public-key issuer.pub --output reviewed-proof.json
+aegismark repro-check --left linux.whl --right windows.whl \\
+  --format html --output reproducibility.html</pre>
+    <a class="btn btn-primary" href="selective-disclosure-and-reproducibility.md">
+    Selective disclosure &amp; reproducibility guide /
+    选择性披露与跨环境复现双语指南</a>
+  </section>
   <section class="panel" id="quorum-policy-matrix">
     <h2>v{version_text} · Witness Quorum &amp; Policy Matrix / 门限与策略矩阵</h2>
     <p data-lang="en">Append independent Ed25519 DSSE witness signatures, verify
@@ -915,6 +936,11 @@ def build_pages_site(
         quorum_guide_path,
         (ROOT / "docs/QUORUM_AND_POLICY_MATRIX.md").read_bytes(),
     )
+    disclosure_guide_path = destination / "selective-disclosure-and-reproducibility.md"
+    atomic_write(
+        disclosure_guide_path,
+        (ROOT / "docs/SELECTIVE_DISCLOSURE_AND_REPRODUCIBILITY.md").read_bytes(),
+    )
 
     lineage_path = destination / "lineage-explorer.html"
     illustrative_graph = build_lineage_graph(
@@ -955,6 +981,7 @@ def build_pages_site(
         capsule_guide_path,
         streaming_html_guide_path,
         quorum_guide_path,
+        disclosure_guide_path,
         lineage_path,
     ):
         raw = path.read_bytes()
