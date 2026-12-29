@@ -70,9 +70,13 @@ from aegismark.quorum import cosign_intoto, verify_quorum
 
 endorsed = cosign_intoto(envelope, reviewer_private, public_keys=[publisher_public])
 verdict = verify_quorum(
-    endorsed, threshold=2, public_keys=[publisher_public, reviewer_public],
-    keyring="keyring.json", distinct_owners=True,
-    required_roles=["build", "security-review"], signer_metadata=trusted_metadata,
+    endorsed,
+    threshold=2,
+    public_keys=[publisher_public, reviewer_public],
+    keyring="keyring.json",
+    distinct_owners=True,
+    required_roles=["build", "security-review"],
+    signer_metadata=trusted_metadata,
     fail_on_revoked_cosigner=True,
 )
 ```
