@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.4.0 — 2026-12-29
+
+- Add air-gapped verification capsules (`capsule pack/verify`, `aegismark.capsule`)
+  packaging artifacts, receipts, stream/dataset sidecars, signed SBOMs, DSSE
+  envelopes, transparency proofs/checkpoints and optional keyring/policy files
+  into deterministic domain-separated Ed25519 or HMAC-SHA256 `.aegismark-capsule.zip`
+  bundles with strict ZIP-slip/device/case-collision rejection and zero extraction
+  calls before manifest authentication.
+- Add SBOM component drift & signed in-toto export (`sbom diff`,
+  `sbom attest-intoto`, `aegismark.sbom.governance`) across CycloneDX 1.5 and
+  SPDX 2.3 inventories with normalized versionless PURL/file identities, nested
+  component flattening, added/removed/version/license/hash diff reporting, and
+  Ed25519 DSSE PAE endorsements over verified signed SBOMs.
+- Add deterministic verifiable lineage graphs (`graph export`, `aegismark.graph`)
+  linking artifacts, receipts, signer keys, checkpoints and policy verdicts with
+  SHA-256 node IDs and zero-dependency JSON, Mermaid and Graphviz DOT exports.
+- Harden release and CI workflows (`scripts/verify_release_ref.py`) to bind
+  checkout and asset naming to the exact release ref, assert tag/source/metadata
+  agreement and pass isolated-wheel smoke tests across all commands before upload;
+  includes the Windows Python 3.12 `stream` file-stability snapshot fix.
+- Publish [v1.4 additions](docs/schemas/v1.4-additions.json) and the bilingual
+  [capsule, SBOM governance & lineage guide](docs/CAPSULE_AND_SBOM_GOVERNANCE.md),
+  preserving all four frozen v1.0–v1.3 contract files byte-for-byte.
+
 ## v1.3.0 — 2026-12-28
 
 - Add canonical JSONL/CSV/TSV dataset signatures with Ed25519 or HMAC-SHA256,

@@ -60,3 +60,4 @@ jobs:
       - run: python -m aegismark benchmark --output-dir examples/benchmark_results --report examples/benchmark_report.md
       - run: python -m aegismark html-report --output examples/visual_audit_dashboard.html --secret aegismark-benchmark-demo-key --owner SEU-CyberSec
       - run: python -m pip wheel . --no-deps --wheel-dir dist
+      - run: python -I scripts/smoke_wheel.py

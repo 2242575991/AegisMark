@@ -62,6 +62,9 @@ def _parser(*, doctor_only: bool = False) -> argparse.ArgumentParser:
     from aegismark.governance_cli import add_commands as add_governance_commands
 
     add_governance_commands(commands)
+    from aegismark.capsule_cli import add_commands as add_capsule_commands
+
+    add_capsule_commands(commands)
     from aegismark.trust.cli import add_commands
 
     add_commands(commands)
@@ -202,6 +205,17 @@ def _parser(*, doctor_only: bool = False) -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     command = args.command
+    if command in {"capsule", "graph"} or (
+        command == "sbom" and args.operation in {"diff", "attest-intoto"}
+    ):
+        from aegismark.capsule_cli import run as run_capsule
+
+        return run_capsule(
+            args,
+            _optional_secret(args)
+            if not (command == "sbom" and args.operation == "diff")
+            else None,
+        )
     if command in {"dataset", "policy", "audit-diff"}:
         from aegismark.governance_cli import run as run_governance
 
@@ -478,7 +492,7 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser(doctor_only=doctor_only).parse_args(arguments)
     try:
         data, status = _run(args)
-        if args.command in {"policy", "audit-diff"}:
+        if "rendered_report" in data and args.command != "audit-dir":
             print(data.pop("rendered_report"), end="")
         elif args.command == "audit-dir":
             from aegismark.audit import render_audit_json
@@ -709,6 +723,10 @@ def _add_provenance_commands(commands: Any) -> None:
     ):
         group = commands.add_parser(modality, help=f"{modality.upper()} provenance")
         subs = group.add_subparsers(dest="operation", required=True)
+        if modality == "sbom":
+            from aegismark.capsule_cli import add_sbom_commands
+
+            add_sbom_commands(subs)
         for operation in operations:
             sub = subs.add_parser(operation)
             keys = sub.add_mutually_exclusive_group()

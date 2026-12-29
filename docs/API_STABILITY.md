@@ -1,4 +1,13 @@
-# AegisMark 1.3.0 API stability contract
+# AegisMark 1.4.0 API stability contract
+
+v1.4.0 adds `capsule pack/verify`, `sbom diff`, `sbom attest-intoto` and
+`graph export`, plus the `aegismark.capsule`, `aegismark.graph` and additive
+`aegismark.sbom` governance callables. Capsule, SBOM drift/DSSE and lineage
+output protocols are specified in [v1.4 additions](schemas/v1.4-additions.json)
+and the [EN/ZH capsule, SBOM governance & lineage guide](CAPSULE_AND_SBOM_GOVERNANCE.md).
+All four frozen v1.0, v1.1, v1.2 and v1.3 contract files remain byte-for-byte
+preserved. No old CLI option, SDK signature, JSON field or exit-code meaning is
+changed.
 
 v1.3.0 adds `dataset sign/verify/watermark/detect`, `policy check` and
 `audit-diff`, plus the `aegismark.dataset`, `aegismark.policy` and

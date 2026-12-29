@@ -349,13 +349,13 @@ def render_portal_index(record: dict[str, Any]) -> str:
     action_snippet = (
         "permissions:\n  contents: read\n  security-events: write\n"
         "steps:\n  - uses: actions/checkout@v7\n"
-        "  - uses: 2242575991/AegisMark@v1.3.0\n"
+        f"  - uses: 2242575991/AegisMark@v{version_text}\n"
         "    with:\n      audit-dir: assets\n      trust-store: trust.json\n"
         "      upload-sarif: 'true'\n      fail-on-unverified: 'true'"
     )
     hook_snippet = (
         "repos:\n  - repo: https://github.com/2242575991/AegisMark\n"
-        "    rev: v1.3.0\n    hooks: [{id: aegismark-audit-dir}, "
+        f"    rev: v{version_text}\n    hooks: [{{id: aegismark-audit-dir}}, "
         "{id: aegismark-doctor}]"
     )
     bibtex = (
@@ -623,6 +623,32 @@ def render_portal_index(record: dict[str, Any]) -> str:
     </div>
   </section>
 
+  <section class="panel" id="capsule-sbom-lineage">
+    <h2>v{version_text} · Air-Gapped Capsules, SBOM Governance &amp; Lineage</h2>
+    <p data-lang="en">Package artifacts, receipts, stream/dataset sidecars, signed
+    SBOMs, DSSE envelopes and checkpoints into deterministic signed
+    <code>.aegismark-capsule.zip</code> bundles for air-gapped verification. Diff
+    CycloneDX 1.5 / SPDX 2.3 components, endorse signed SBOMs as in-toto DSSE
+    envelopes, and export deterministic JSON, Mermaid and Graphviz DOT lineage
+    graphs. All v1.0–v1.3 contracts are preserved.</p>
+    <p data-lang="zh">将多模态资产、回执、流式/数据集 sidecar、签名 SBOM、DSSE 与检查点
+    打包为确定性签名的 <code>.aegismark-capsule.zip</code> 空气隔离验证胶囊；支持跨标准
+    CycloneDX 1.5 / SPDX 2.3 组件漂移比对、SBOM in-toto DSSE 证明导出与零依赖
+    JSON / Mermaid / DOT 溯源关系图，完整保留既有 v1.x 契约。</p>
+    <pre>aegismark capsule pack --input-dir assets \\
+  --output release.aegismark-capsule.zip \\
+  --signing-key publisher.key --keyring keyring.json --policy policy.json
+aegismark capsule verify --input release.aegismark-capsule.zip \\
+  --public-key publisher.pub
+aegismark sbom diff baseline.cdx.json current.spdx.json --fail-on-drift
+aegismark sbom attest-intoto --input signed-sbom.json \\
+  --signing-key publisher.key --output sbom.intoto.json
+aegismark graph export --input release.aegismark-capsule.zip \\
+  --public-key publisher.pub --format mermaid --output lineage.mmd</pre>
+    <a class="btn btn-primary" href="capsule-and-sbom-governance.md">
+      Capsule, SBOM &amp; lineage guide / 胶囊、SBOM 与溯源图双语指南</a>
+  </section>
+
   <section class="panel" id="dataset-policy">
     <h2>v{version_text} · AI/RAG Dataset Integrity &amp; Policy Gates</h2>
     <p data-lang="en">Sign canonical JSONL, CSV and TSV rows with Ed25519 or
@@ -833,6 +859,11 @@ def build_pages_site(
     )
     dataset_guide_path = destination / "dataset-and-policy.md"
     atomic_write(dataset_guide_path, (ROOT / "docs/DATASET_AND_POLICY.md").read_bytes())
+    capsule_guide_path = destination / "capsule-and-sbom-governance.md"
+    atomic_write(
+        capsule_guide_path,
+        (ROOT / "docs/CAPSULE_AND_SBOM_GOVERNANCE.md").read_bytes(),
+    )
 
     files_info: dict[str, dict[str, Any]] = {}
     for path in (
@@ -843,6 +874,7 @@ def build_pages_site(
         guide_path,
         stream_guide_path,
         dataset_guide_path,
+        capsule_guide_path,
     ):
         raw = path.read_bytes()
         files_info[path.name] = {

@@ -71,7 +71,7 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
     from aegismark.vector import embed_svg
     from aegismark.web.trust import verify_trust_request
 
-    assert aegismark.__version__ == version("aegismark") == "1.3.0"
+    assert aegismark.__version__ == version("aegismark") == "1.4.0"
     package_metadata = metadata("aegismark")
     assert package_metadata["License-Expression"] == "Apache-2.0"
     assert set(package_metadata.get_all("License-File", [])) == {"LICENSE", "NOTICE"}
@@ -546,6 +546,119 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         assert not cli_json(["audit-diff", str(baseline_path), str(baseline_path)])[
             "has_regressions"
         ]
+        for algorithm in ("HMAC-SHA256", "Ed25519"):
+            payload_root = stream_root / (algorithm + "-capsule")
+            payload_root.mkdir()
+            model = payload_root / "weights.bin"
+            model.write_bytes(bytes(range(251)) * 8)
+            signing = (
+                ["--secret", key]
+                if algorithm == "HMAC-SHA256"
+                else ["--signing-key", str(private_path)]
+            )
+            verifying = (
+                ["--secret", key]
+                if algorithm == "HMAC-SHA256"
+                else ["--public-key", str(public_path)]
+            )
+            cli_json(
+                ["stream", "sign", "--input", str(model), "--timestamp", "0", *signing]
+            )
+            sbom_root = payload_root / "inventory"
+            sbom_root.mkdir()
+            (sbom_root / "source.txt").write_text("fixture", encoding="utf-8")
+            document = attest_sbom(
+                generate_sbom(sbom_root, timestamp=0),
+                sbom_root,
+                owner,
+                timestamp=0,
+                **(
+                    {"secret": key}
+                    if algorithm == "HMAC-SHA256"
+                    else {"signing_key": private}
+                ),
+            )
+            sbom_path = payload_root / "sbom.json"
+            sbom_path.write_text(json.dumps(document), encoding="utf-8")
+            dsse_path = payload_root / "sbom.intoto.json"
+            cli_json(
+                [
+                    "sbom",
+                    "attest-intoto",
+                    "--input",
+                    str(sbom_path),
+                    "--output",
+                    str(dsse_path),
+                    "--signing-key",
+                    str(private_path),
+                    *(["--secret", key] if algorithm == "HMAC-SHA256" else []),
+                ]
+            )
+            assert cli_json(
+                [
+                    "attest",
+                    "verify-intoto",
+                    "--input",
+                    str(dsse_path),
+                    "--public-key",
+                    str(public_path),
+                ]
+            )["verification_passed"]
+            assert not cli_json(
+                ["sbom", "diff", str(sbom_path), str(sbom_path), "--fail-on-drift"]
+            )["has_drift"]
+            current_sbom = stream_root / (algorithm + "-current-sbom.json")
+            changed_sbom = json.loads(json.dumps(document))
+            changed_sbom["components"][0]["version"] = "2"
+            current_sbom.write_text(json.dumps(changed_sbom), encoding="utf-8")
+            assert cli_json(
+                ["sbom", "diff", str(sbom_path), str(current_sbom), "--fail-on-drift"],
+                expected=1,
+            )["version_changes"]
+            capsule_path = stream_root / (algorithm + ".aegismark-capsule.zip")
+            cli_json(
+                [
+                    "capsule",
+                    "pack",
+                    "--input-dir",
+                    str(payload_root),
+                    "--output",
+                    str(capsule_path),
+                    *signing,
+                ]
+            )
+            capsule_verifying = [
+                *verifying,
+                *(
+                    ["--public-key", str(public_path)]
+                    if algorithm == "HMAC-SHA256"
+                    else []
+                ),
+            ]
+            assert cli_json(
+                ["capsule", "verify", "--input", str(capsule_path), *capsule_verifying]
+            )["verification_passed"]
+            graph_result = cli_json(
+                ["graph", "export", "--input", str(capsule_path), *capsule_verifying]
+            )
+            assert graph_result["evidence_scope"] == "verified-capsule"
+            for format in ("mermaid", "dot"):
+                captured = io.StringIO()
+                with redirect_stdout(captured):
+                    status = cli_main(
+                        [
+                            "graph",
+                            "export",
+                            "--input",
+                            str(capsule_path),
+                            "--format",
+                            format,
+                            *capsule_verifying,
+                        ]
+                    )
+                assert status == 0 and captured.getvalue().startswith(
+                    "flowchart LR" if format == "mermaid" else "digraph"
+                )
     assert modalities == {
         "image",
         "svg",
@@ -599,6 +712,9 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         "dataset_watermark_twenty_percent_subset": True,
         "policy_check_verified_sidecars": True,
         "audit_diff_regression_ci_exit": True,
+        "capsule_both_algorithms_offline_verified": True,
+        "sbom_diff_and_intoto_verified": True,
+        "lineage_json_mermaid_dot_verified": True,
     }
 
 

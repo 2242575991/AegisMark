@@ -16,12 +16,34 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.3.0 is the stable release, adding structured AI/RAG dataset provenance, policy-as-code gates and forensic snapshot diffs, with explicit formats, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.4.0 is the stable release, adding air-gapped verification capsules, CycloneDX/SPDX SBOM drift & in-toto endorsements, and deterministic lineage graphs alongside AI/RAG dataset provenance and policy-as-code gates, with explicit formats, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
 
-## v1.3.0: AI/RAG datasets and compliance / AI 语料与合规
+## v1.4.0: Air-gapped capsules, SBOM governance & lineage / 离线验证胶囊、SBOM 治理与溯源图
+
+Pack releasable artifacts, receipts, stream/dataset sidecars, signed SBOMs, DSSE
+envelopes and checkpoints into deterministic signed `.aegismark-capsule.zip`
+bundles for air-gapped verification. Diff CycloneDX 1.5 / SPDX 2.3 component
+inventories, endorse signed SBOMs as in-toto Statement v1 DSSE envelopes, and
+export deterministic JSON / Mermaid / Graphviz DOT lineage graphs.
+新增离线验证胶囊、跨标准 SBOM 组件差异与 in-toto DSSE 导出，以及零依赖溯源关系图。
+All frozen v1.0.0–v1.3.0 contracts remain byte-for-byte preserved.
+
+```bash
+aegismark capsule pack --input-dir assets --output release.aegismark-capsule.zip --signing-key publisher.key --keyring keyring.json --policy policy.json
+aegismark capsule verify --input release.aegismark-capsule.zip --public-key publisher.pub --format html --output capsule-report.html
+aegismark sbom diff baseline.cdx.json current.spdx.json --fail-on-drift --format markdown
+aegismark sbom attest-intoto --input signed-sbom.json --signing-key publisher.key --output sbom.intoto.json
+aegismark graph export --input release.aegismark-capsule.zip --public-key publisher.pub --format mermaid --output lineage.mmd
+```
+
+See the [EN/中文 capsule, SBOM governance & lineage guide](docs/CAPSULE_AND_SBOM_GOVERNANCE.md)
+for trust bootstrapping, ZIP archive safety bounds (4,096 members / 512 MiB),
+SBOM canonical PURL matching and evidence-scope labels.
+
+## Earlier additive release 1.3.0: AI/RAG datasets and compliance / AI 语料与合规
 
 Sign JSONL, CSV and TSV canonical rows; localize edited, inserted, deleted and
 reordered records. Recover signed text-field watermarks from offline row samples.

@@ -1,0 +1,1494 @@
+{
+  "version": "1.4.0",
+  "frozen_contract_sha256": {
+    "v1-contract.json": "625ef18c9d472b139546e7711db465fcdf0dcbccbc3116576c4ff5c6a9eac2f2",
+    "v1.1-additions.json": "b7d406d03c97f97625782c7c06bf31241b4135f56273f0ef90abd371aacf6cec",
+    "v1.2-additions.json": "e6f10c27b393e9f2ed74848762a6e99bf875351e361dcb13c301f7be5eb652ab",
+    "v1.3-additions.json": "8b1e3c4082b0f3debfdd5dcf0c87e97fc4a27c5580978192c76efc88e9126c36"
+  },
+  "public_callables_added": [
+    "aegismark.capsule:pack_capsule",
+    "aegismark.capsule:verify_capsule",
+    "aegismark.capsule:render_capsule_report",
+    "aegismark.graph:build_lineage_graph",
+    "aegismark.graph:render_lineage_graph",
+    "aegismark.sbom:normalize_sbom",
+    "aegismark.sbom:diff_sboms",
+    "aegismark.sbom:attest_intoto",
+    "aegismark.sbom:render_sbom_diff_json",
+    "aegismark.sbom:render_sbom_diff_markdown"
+  ],
+  "signatures": {
+    "aegismark.attest:dsse_pae": [
+      {
+        "name": "payload_type",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "payload",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.attest:export_intoto": [
+      {
+        "name": "source",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "signing_key",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "subject_name",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.attest:read_intoto": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.attest:verify_intoto": [
+      {
+        "name": "envelope",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.audit_diff:diff_audits": [
+      {
+        "name": "baseline",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "current",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.audit_diff:render_diff_json": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.audit_diff:render_diff_markdown": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.capsule:pack_capsule": [
+      {
+        "name": "directory",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "output",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "signing_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "policy",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "timestamp",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "0"
+      }
+    ],
+    "aegismark.capsule:render_capsule_report": [
+      {
+        "name": "result",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "format",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "'json'"
+      }
+    ],
+    "aegismark.capsule:verify_capsule": [
+      {
+        "name": "capsule",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "policy",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.dataset:detect_dataset": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "columns",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "format",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.dataset:read_dataset_provenance": [
+      {
+        "name": "sidecar",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.dataset:sign_dataset": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "signing_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "output",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "format",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "owner",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "''"
+      },
+      {
+        "name": "timestamp",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.dataset:verify_dataset": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "sidecar",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "format",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.dataset:watermark_dataset": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "signing_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "output",
+        "kind": "KEYWORD_ONLY",
+        "required": true
+      },
+      {
+        "name": "columns",
+        "kind": "KEYWORD_ONLY",
+        "required": true
+      },
+      {
+        "name": "density",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "1.0"
+      },
+      {
+        "name": "stealth",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "False"
+      },
+      {
+        "name": "format",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "owner",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "''"
+      },
+      {
+        "name": "asset_id",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "''"
+      },
+      {
+        "name": "timestamp",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.graph:build_lineage_graph": [
+      {
+        "name": "source",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.graph:render_lineage_graph": [
+      {
+        "name": "graph",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "format",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "'json'"
+      }
+    ],
+    "aegismark.policy:check_policy": [
+      {
+        "name": "policy",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "evidence",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.policy:render_policy_json": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.policy:render_policy_markdown": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.policy:render_policy_sarif": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.report:render_audit_junit": [
+      {
+        "name": "report",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.sbom:attest_intoto": [
+      {
+        "name": "document",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "signing_key",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "subject_name",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.sbom:diff_sboms": [
+      {
+        "name": "baseline",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "current",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.sbom:normalize_sbom": [
+      {
+        "name": "document",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.sbom:render_sbom_diff_json": [
+      {
+        "name": "result",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.sbom:render_sbom_diff_markdown": [
+      {
+        "name": "result",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.stream:read_stream_provenance": [
+      {
+        "name": "sidecar",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.stream:sign_stream": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "signing_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "chunk_size",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "1048576"
+      },
+      {
+        "name": "output",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "owner",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "''"
+      },
+      {
+        "name": "timestamp",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.stream:verify_stream": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "secret",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "sidecar",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "chunk_size",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "max_reported_chunks",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "1024"
+      }
+    ],
+    "aegismark.trust:TransparencyLog.prove_consistency": [
+      {
+        "name": "self",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "from_size",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "to_size",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.trust:TransparencyLog.prove_inclusion": [
+      {
+        "name": "self",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "index",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.trust:create_consistency_export": [
+      {
+        "name": "entries",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "from_size",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "to_size",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.trust:create_inclusion_export": [
+      {
+        "name": "entries",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "index",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.trust:generate_consistency_proof": [
+      {
+        "name": "entries",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "from_size",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "to_size",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ],
+    "aegismark.trust:read_proof": [
+      {
+        "name": "path",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.trust:verify_consistency_export": [
+      {
+        "name": "value",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.trust:verify_consistency_proof": [
+      {
+        "name": "from_size",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "to_size",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "proof",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "from_root",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "to_root",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      }
+    ],
+    "aegismark.trust:verify_inclusion_export": [
+      {
+        "name": "value",
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "required": true
+      },
+      {
+        "name": "checkpoint",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "keyring",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      },
+      {
+        "name": "public_key",
+        "kind": "KEYWORD_ONLY",
+        "required": false,
+        "default": "None"
+      }
+    ]
+  },
+  "cli": {
+    "capsule pack": [
+      "input_dir",
+      "output",
+      "secret",
+      "secret_file",
+      "signing_key",
+      "keyring",
+      "policy",
+      "timestamp"
+    ],
+    "capsule verify": [
+      "input",
+      "secret",
+      "secret_file",
+      "public_key",
+      "keyring",
+      "policy",
+      "format",
+      "output"
+    ],
+    "sbom diff": [
+      "baseline",
+      "current",
+      "fail_on_drift",
+      "format",
+      "output"
+    ],
+    "sbom attest-intoto": [
+      "input",
+      "output",
+      "signing_key",
+      "secret",
+      "secret_file",
+      "subject_name"
+    ],
+    "graph export": [
+      "input",
+      "output",
+      "format",
+      "secret",
+      "secret_file",
+      "public_key",
+      "keyring"
+    ]
+  },
+  "capsule_manifest_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "schema_version": {
+        "const": 1,
+        "type": "integer"
+      },
+      "kind": {
+        "const": "aegismark-capsule"
+      },
+      "timestamp": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4294967295
+      },
+      "members": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S",
+              "maxLength": 1024,
+              "allOf": [
+                {
+                  "not": {
+                    "pattern": "(^/|/$|//|\\\\|:|[\\u0000-\\u001f\\u007f]|(^|/)\\.{1,2}(/|$)|[. ](/|$)|(^|/)([Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])([.]|/|$))"
+                  }
+                }
+              ],
+              "not": {
+                "const": "capsule_manifest.json"
+              }
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 268435456
+            },
+            "role": {
+              "enum": [
+                "artifact",
+                "receipt",
+                "sidecar",
+                "envelope",
+                "proof",
+                "checkpoint",
+                "keyring",
+                "policy"
+              ]
+            }
+          },
+          "required": [
+            "path",
+            "sha256",
+            "size",
+            "role"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 4096
+      },
+      "keyring": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "maxLength": 1024,
+            "allOf": [
+              {
+                "not": {
+                  "pattern": "(^/|/$|//|\\\\|:|[\\u0000-\\u001f\\u007f]|(^|/)\\.{1,2}(/|$)|[. ](/|$)|(^|/)([Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])([.]|/|$))"
+                }
+              }
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "policy": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "maxLength": 1024,
+            "allOf": [
+              {
+                "not": {
+                  "pattern": "(^/|/$|//|\\\\|:|[\\u0000-\\u001f\\u007f]|(^|/)\\.{1,2}(/|$)|[. ](/|$)|(^|/)([Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])([.]|/|$))"
+                }
+              }
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "schema_version",
+      "kind",
+      "timestamp",
+      "members",
+      "keyring",
+      "policy"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "relative_path": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "maxLength": 1024,
+        "allOf": [
+          {
+            "not": {
+              "pattern": "(^/|/$|//|\\\\|:|[\\u0000-\\u001f\\u007f]|(^|/)\\.{1,2}(/|$)|[. ](/|$)|(^|/)([Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])([.]|/|$))"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "normalized_component_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "version": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "licenses": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "uniqueItems": true
+      },
+      "hashes": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "additionalProperties": {
+          "type": "string",
+          "pattern": "^[0-9a-f]+$"
+        }
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "version",
+      "licenses",
+      "hashes"
+    ],
+    "additionalProperties": false
+  },
+  "sbom_diff_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "schema_version": {
+        "const": 1,
+        "type": "integer"
+      },
+      "kind": {
+        "const": "aegismark-sbom-diff"
+      },
+      "has_drift": {
+        "type": "boolean"
+      },
+      "added_components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "version": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "licenses": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "uniqueItems": true
+            },
+            "hashes": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[0-9a-f]+$"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "version",
+            "licenses",
+            "hashes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "removed_components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "version": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "licenses": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "uniqueItems": true
+            },
+            "hashes": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[0-9a-f]+$"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "version",
+            "licenses",
+            "hashes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "version_changes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "before": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "after": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "before",
+            "after"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "license_changes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "before": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "uniqueItems": true
+            },
+            "after": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "id",
+            "before",
+            "after"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "hash_changes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "before": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[0-9a-f]+$"
+              }
+            },
+            "after": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[0-9a-f]+$"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "before",
+            "after"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schema_version",
+      "kind",
+      "has_drift",
+      "added_components",
+      "removed_components",
+      "version_changes",
+      "license_changes",
+      "hash_changes"
+    ],
+    "additionalProperties": false
+  },
+  "lineage_graph_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "schema_version": {
+        "const": 1,
+        "type": "integer"
+      },
+      "kind": {
+        "const": "aegismark-lineage-graph"
+      },
+      "evidence_scope": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "nodes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^n[0-9a-f]{64}$"
+            },
+            "kind": {
+              "enum": [
+                "artifact",
+                "receipt",
+                "signer",
+                "checkpoint",
+                "policy"
+              ]
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "details": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "label",
+            "details"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "edges": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "pattern": "^n[0-9a-f]{64}$"
+            },
+            "target": {
+              "type": "string",
+              "pattern": "^n[0-9a-f]{64}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "source",
+            "target",
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schema_version",
+      "kind",
+      "evidence_scope",
+      "nodes",
+      "edges"
+    ],
+    "additionalProperties": false
+  },
+  "policy_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "schema_version": {
+        "type": "integer",
+        "const": 1
+      },
+      "require_all_verified": {
+        "type": "boolean"
+      },
+      "require_keyring_trust": {
+        "type": "boolean"
+      },
+      "allowed_algorithms": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "uniqueItems": true
+      },
+      "required_key_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "uniqueItems": true
+      },
+      "forbidden_key_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "uniqueItems": true
+      },
+      "allowed_modalities": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "uniqueItems": true
+      },
+      "max_unsigned_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "max_tampered_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "min_watermark_confidence": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "anyOf": [
+      {
+        "required": [
+          "require_all_verified"
+        ]
+      },
+      {
+        "required": [
+          "require_keyring_trust"
+        ]
+      },
+      {
+        "required": [
+          "allowed_algorithms"
+        ]
+      },
+      {
+        "required": [
+          "required_key_ids"
+        ]
+      },
+      {
+        "required": [
+          "forbidden_key_ids"
+        ]
+      },
+      {
+        "required": [
+          "allowed_modalities"
+        ]
+      },
+      {
+        "required": [
+          "max_unsigned_count"
+        ]
+      },
+      {
+        "required": [
+          "max_tampered_count"
+        ]
+      },
+      {
+        "required": [
+          "min_watermark_confidence"
+        ]
+      }
+    ]
+  },
+  "runtime_relationship_constraints": [
+    "Manifest members are sorted and unique ignoring case; file/directory prefixes cannot collide.",
+    "Manifest keyring/policy references match exactly one member of the corresponding role.",
+    "Total member size is bounded; member SHA-256 and byte size must match.",
+    "Graph edges reference existing nodes; node identities are SHA-256 derived.",
+    "SBOM component identities are unique; hash lengths match known algorithms.",
+    "These cross-field, ordering, byte-length and cryptographic constraints are checked at runtime; scalar and whitespace parity are contract-tested."
+  ],
+  "trust_model": "External pin, keyring or HMAC secret authenticates the manifest before using an embedded keyring. External and embedded revocations both apply. DSSE and receipt signatures retain their original scope. Audit snapshots are observations, not signed proofs."
+}

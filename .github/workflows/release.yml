@@ -15,16 +15,21 @@ permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      RELEASE_REF: ${{ inputs.tag || github.ref_name }}
+      RELEASE_PUBLISH: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.tag != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.tag || github.ref_name }}
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -33,9 +38,12 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
+      - name: Verify checked-out release tag and both package versions
+        run: python scripts/verify_release_ref.py
+
       - name: Install AegisMark and build backend
         run: |
-          python -m pip install --upgrade pip 'setuptools>=68' wheel
+          python -m pip install --upgrade pip 'setuptools>=77' wheel
           python -m pip install -e '.[dev]'
           aegismark --version
 
@@ -55,6 +63,9 @@ jobs:
           print(f"Built {wheel_name} and {sdist_name}")
           PY
           ls -lh dist/*.whl dist/*.tar.gz
+
+      - name: Smoke isolated wheel before signing or uploading assets
+        run: python -I scripts/smoke_wheel.py
 
       - name: Generate offline visual audit dashboard
         run: |
@@ -77,8 +88,6 @@ jobs:
             --strength 28
 
       - name: Sign release bundle with Ed25519 receipt and self-verify
-        env:
-          RELEASE_REF: ${{ github.ref_name }}
         run: |
           python -m aegismark keygen \
             --private-key "${RUNNER_TEMP}/release_ed25519_private.pem" \
@@ -164,9 +173,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          INPUT_TAG: ${{ inputs.tag }}
         run: |
-          RELEASE_TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          RELEASE_TAG="${RELEASE_REF}"
           if gh release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release upload "${RELEASE_TAG}" dist/* --repo "${GITHUB_REPOSITORY}" --clobber
           else

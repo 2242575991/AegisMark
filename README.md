@@ -17,12 +17,34 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 > - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
 > - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验图像、源码、SVG、WAV、PDF 和 Office 水印与篡改定位
 
-**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.3.0，新增 AI/RAG 数据集行级溯源、声明式合规策略与审计快照取证差异，并保留 v1.x API 兼容性契约。
+**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.4.0，新增离线空气隔离验证胶囊、CycloneDX/SPDX SBOM 组件漂移与 DSSE 证明、可验证溯源关系图导出，并保留全部 v1.x API 兼容性契约。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
 
-## v1.3.0: AI/RAG datasets and compliance / AI 语料与合规
+## v1.4.0: Air-gapped capsules, SBOM governance & lineage / 离线验证胶囊、SBOM 治理与溯源图
+
+Pack releasable artifacts, receipts, stream/dataset sidecars, signed SBOMs, DSSE
+envelopes and checkpoints into deterministic signed `.aegismark-capsule.zip`
+bundles for air-gapped verification. Diff CycloneDX 1.5 / SPDX 2.3 component
+inventories, endorse signed SBOMs as in-toto Statement v1 DSSE envelopes, and
+export deterministic JSON / Mermaid / Graphviz DOT lineage graphs.
+新增离线验证胶囊、跨标准 SBOM 组件差异与 in-toto DSSE 导出，以及零依赖溯源关系图。
+All frozen v1.0.0–v1.3.0 contracts remain byte-for-byte preserved.
+
+```bash
+aegismark capsule pack --input-dir assets --output release.aegismark-capsule.zip --signing-key publisher.key --keyring keyring.json --policy policy.json
+aegismark capsule verify --input release.aegismark-capsule.zip --public-key publisher.pub --format html --output capsule-report.html
+aegismark sbom diff baseline.cdx.json current.spdx.json --fail-on-drift --format markdown
+aegismark sbom attest-intoto --input signed-sbom.json --signing-key publisher.key --output sbom.intoto.json
+aegismark graph export --input release.aegismark-capsule.zip --public-key publisher.pub --format mermaid --output lineage.mmd
+```
+
+See the [EN/中文 capsule, SBOM governance & lineage guide](docs/CAPSULE_AND_SBOM_GOVERNANCE.md)
+for trust bootstrapping, ZIP archive safety bounds (4,096 members / 512 MiB),
+SBOM canonical PURL matching and evidence-scope labels.
+
+## 既有兼容功能 1.3.0: AI/RAG datasets and compliance / AI 语料与合规
 
 Sign JSONL, CSV and TSV canonical rows; localize edited, inserted, deleted and
 reordered records. Recover signed text-field watermarks from offline row samples.

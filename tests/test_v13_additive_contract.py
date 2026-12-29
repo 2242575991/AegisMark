@@ -97,7 +97,9 @@ def test_v13_portal_build_links_and_hashes_new_guide(tmp_path):
         ROOT / "docs/DATASET_AND_POLICY.md"
     ).read_bytes()
     manifest = json.loads((destination / "site_manifest.json").read_bytes())
-    assert manifest["version"] == "1.3.0"
+    from aegismark import __version__
+
+    assert manifest["version"] == __version__
     assert (
         manifest["files"]["dataset-and-policy.md"]["sha256"]
         == hashlib.sha256(
