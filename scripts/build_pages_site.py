@@ -642,6 +642,26 @@ aegismark capsule inspect --input release.aegismark-capsule.zip --format html</p
     Illustrative lineage snapshot / 示例溯源快照浏览</a>
   </section>
 
+  <section class="panel" id="quorum-policy-matrix">
+    <h2>v{version_text} · Witness Quorum &amp; Policy Matrix / 门限与策略矩阵</h2>
+    <p data-lang="en">Append independent Ed25519 DSSE witness signatures, verify
+    M-of-N trusted signers with revocation and owner/role gates, and evaluate
+    multiple named policy profiles against one collected evidence set. Export
+    deterministic JSON, Markdown, SARIF and escaped offline HTML readiness bundles.
+    All six earlier contracts remain byte-identical.</p>
+    <p data-lang="zh">独立 DSSE 见证人签名、M-of-N 可信门限与撤销/所有者/角色策略，
+    一次收集证据评估多个环境，导出确定性 JSON、Markdown、SARIF 和离线 HTML 合规矩阵。
+    六份历史冻结契约逐字节不变；所有证据保留原始验证范围。</p>
+    <pre>aegismark attest cosign --input publisher.intoto.json \\
+  --signing-key reviewer.key --public-key publisher.pub --output reviewed.intoto.json
+aegismark attest verify-quorum --input reviewed.intoto.json \\
+  --keyring keyring.json --threshold 2 --fail-on-revoked-cosigner
+aegismark policy matrix --profiles profiles.json --input audit=audit.json \\
+  --keyring keyring.json --format html --output readiness.html</pre>
+    <a class="btn btn-primary" href="quorum-and-policy-matrix.md">
+    Witness quorum &amp; matrix guide / 见证人门限与策略矩阵双语指南</a>
+  </section>
+
   <section class="panel" id="capsule-sbom-lineage">
     <h2>v{version_text} · Air-Gapped Capsules, SBOM Governance &amp; Lineage</h2>
     <p data-lang="en">Package artifacts, receipts, stream/dataset sidecars, signed
@@ -890,6 +910,12 @@ def build_pages_site(
     )
     from aegismark.graph import build_lineage_graph, render_lineage_html
 
+    quorum_guide_path = destination / "quorum-and-policy-matrix.md"
+    atomic_write(
+        quorum_guide_path,
+        (ROOT / "docs/QUORUM_AND_POLICY_MATRIX.md").read_bytes(),
+    )
+
     lineage_path = destination / "lineage-explorer.html"
     illustrative_graph = build_lineage_graph(
         {
@@ -928,6 +954,7 @@ def build_pages_site(
         dataset_guide_path,
         capsule_guide_path,
         streaming_html_guide_path,
+        quorum_guide_path,
         lineage_path,
     ):
         raw = path.read_bytes()

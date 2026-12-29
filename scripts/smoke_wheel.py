@@ -71,7 +71,7 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
     from aegismark.vector import embed_svg
     from aegismark.web.trust import verify_trust_request
 
-    assert aegismark.__version__ == version("aegismark") == "1.5.0"
+    assert aegismark.__version__ == version("aegismark") == "1.6.0"
     package_metadata = metadata("aegismark")
     assert package_metadata["License-Expression"] == "Apache-2.0"
     assert set(package_metadata.get_all("License-File", [])) == {"LICENSE", "NOTICE"}
@@ -105,20 +105,22 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
     private, public, _ = generate_ed25519_keypair()
     original = make_minimal_pdf()
     for algorithm in ("HMAC-SHA256", "Ed25519"):
-        signing = (
+        modality_signing = (
             {"secret": key} if algorithm == "HMAC-SHA256" else {"signing_key": private}
         )
         verification = (
             {"secret": key} if algorithm == "HMAC-SHA256" else {"public_key": public}
         )
-        marked = embed_pdf(original, owner=owner, timestamp=epoch, **signing)
-        assert verify_pdf(marked, **verification)["verification_passed"]
-        assert not verify_pdf(marked + b"\n", **verification)["verification_passed"]
+        pdf_marked = embed_pdf(
+            original, owner=owner, timestamp=epoch, **modality_signing
+        )
+        assert verify_pdf(pdf_marked, **verification)["verification_passed"]
+        assert not verify_pdf(pdf_marked + b"\n", **verification)["verification_passed"]
         assert not verify_pdf(original, **verification)["verification_passed"]
         for format in OFFICE_FORMATS:
             original_office = make_minimal_office(format)
             office = embed_office(
-                original_office, owner=owner, timestamp=epoch, **signing
+                original_office, owner=owner, timestamp=epoch, **modality_signing
             )
             assert verify_office(office, **verification)["verification_passed"]
             assert not verify_office(original_office, **verification)[
@@ -132,11 +134,11 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
                 "pptx": "ppt/slides/slide1.xml",
             }[format]
             parts[target] += b" "
-            changed = io.BytesIO()
-            with zipfile.ZipFile(changed, "w") as archive:
+            office_changed = io.BytesIO()
+            with zipfile.ZipFile(office_changed, "w") as archive:
                 for name, data in parts.items():
                     archive.writestr(name, data)
-            assert not verify_office(changed.getvalue(), **verification)[
+            assert not verify_office(office_changed.getvalue(), **verification)[
                 "verification_passed"
             ]
     modalities = set()
@@ -776,6 +778,123 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
                     if format == "html"
                     else "digraph"
                 )
+        from aegismark.attest import export_intoto, verify_intoto
+        from aegismark.quorum import verify_quorum
+        from aegismark.stream import sign_stream
+
+        quorum_root = root / "quorum-matrix-workflow"
+        quorum_root.mkdir()
+        witness_private, witness_public, _ = generate_ed25519_keypair()
+        witness_path = quorum_root / "reviewer.key"
+        witness_path.write_bytes(witness_private)
+        quorum_ring = Keyring.init_keyring(quorum_root / "keyring.json")
+        quorum_ring.add_key(public, "publisher", "build-team", created_at=0)
+        quorum_ring.add_key(witness_public, "reviewer", "security-team", created_at=0)
+        model = quorum_root / "model.bin"
+        model.write_bytes(b"original wheel quorum fixture")
+        model_receipt = sign_stream(model, signing_key=private, timestamp=0)
+        initial = export_intoto(model_receipt["provenance"], private)
+        source_envelope = quorum_root / "publisher.intoto.json"
+        source_envelope.write_text(json.dumps(initial), encoding="utf-8")
+        endorsed_path = quorum_root / "endorsed.intoto.json"
+        endorsed = cli_json(
+            [
+                "attest",
+                "cosign",
+                "--input",
+                str(source_envelope),
+                "--output",
+                str(endorsed_path),
+                "--signing-key",
+                str(witness_path),
+                "--keyring",
+                str(quorum_ring.path),
+            ]
+        )
+        assert endorsed["payload"] == initial["payload"]
+        assert endorsed["signatures"][:-1] == initial["signatures"]
+        for pin in (public, witness_public):
+            assert verify_intoto(endorsed, public_key=pin)["verification_passed"]
+        quorum_policy = quorum_root / "quorum-policy.json"
+        quorum_policy.write_text(
+            json.dumps(
+                {
+                    "threshold": 2,
+                    "distinct_owners": True,
+                    "required_roles": ["build", "review"],
+                    "signer_metadata": {
+                        key_id(public): {"roles": ["build"]},
+                        key_id(witness_public): {"roles": ["review"]},
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        quorum_command = [
+            "attest",
+            "verify-quorum",
+            "--input",
+            str(endorsed_path),
+            "--keyring",
+            str(quorum_ring.path),
+            "--policy",
+            str(quorum_policy),
+        ]
+        assert cli_json(quorum_command)["trusted_signer_count"] == 2
+        for report_format in ("markdown", "sarif"):
+            captured = io.StringIO()
+            with redirect_stdout(captured):
+                assert cli_main([*quorum_command, "--format", report_format]) == 0
+            assert captured.getvalue()
+        profiles = quorum_root / "profiles.json"
+        profiles.write_text(
+            json.dumps(
+                {
+                    "dev": {"max_tampered_count": 0},
+                    "airgap-prod": {
+                        "require_all_verified": True,
+                        "require_keyring_trust": True,
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        matrix_command = [
+            "policy",
+            "matrix",
+            "--profiles",
+            str(profiles),
+            "--input",
+            "model=" + str(model),
+            "--input",
+            "dsse=" + str(endorsed_path),
+            "--keyring",
+            str(quorum_ring.path),
+        ]
+        matrix_report = cli_json(matrix_command)
+        assert matrix_report["release_ready"] and len(matrix_report["cells"]) == 4
+        for report_format in ("markdown", "sarif", "html"):
+            captured = io.StringIO()
+            with redirect_stdout(captured):
+                assert cli_main([*matrix_command, "--format", report_format]) == 0
+            if report_format == "html":
+                assert "<script" not in captured.getvalue()
+                assert "Raw JSON release bundle" in captured.getvalue()
+        quorum_ring.revoke_key(witness_public, "wheel witness revocation", timestamp=1)
+        pins = [public, witness_public]
+        assert not verify_quorum(
+            endorsed, threshold=2, keyring=quorum_ring, public_keys=pins
+        )["verification_passed"]
+        assert verify_quorum(
+            endorsed, threshold=1, keyring=quorum_ring, public_keys=pins
+        )["verification_passed"]
+        assert not verify_quorum(
+            endorsed,
+            threshold=1,
+            keyring=quorum_ring,
+            public_keys=pins,
+            fail_on_revoked_cosigner=True,
+        )["verification_passed"]
     assert modalities == {
         "image",
         "svg",
@@ -835,6 +954,11 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         "dataset_stream_both_algorithms_profile_and_localization": True,
         "offline_lineage_html_verified": True,
         "capsule_inventory_unverified_and_authenticated": True,
+        "dsse_witness_cosign_exact_payload_and_prior_signatures": True,
+        "quorum_distinct_owners_and_roles": True,
+        "quorum_revocation_overrides_explicit_pins": True,
+        "policy_matrix_multiple_profiles_and_evidence": True,
+        "policy_matrix_json_markdown_sarif_offline_html": True,
     }
 
 

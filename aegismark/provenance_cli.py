@@ -15,7 +15,7 @@ from aegismark.stream import DEFAULT_CHUNK_SIZE
 def add_commands(commands: Any) -> None:
     for group, operations in (
         ("stream", ("sign", "verify")),
-        ("attest", ("export-intoto", "verify-intoto")),
+        ("attest", ("export-intoto", "verify-intoto", "cosign", "verify-quorum")),
     ):
         parent = commands.add_parser(
             group,
@@ -26,6 +26,11 @@ def add_commands(commands: Any) -> None:
         subcommands = parent.add_subparsers(dest="operation", required=True)
         for operation in operations:
             sub = subcommands.add_parser(operation)
+            if operation in {"cosign", "verify-quorum"}:
+                from aegismark.quorum_cli import configure_attest
+
+                configure_attest(sub, operation)
+                continue
             sub.add_argument("--input", required=True, type=Path)
             keys = sub.add_mutually_exclusive_group()
             keys.add_argument("--secret")
@@ -67,6 +72,10 @@ def _protect_output(path: Path, protected: list[Path | None]) -> None:
 
 
 def run(args: argparse.Namespace, secret: Secret | None) -> tuple[dict[str, Any], int]:
+    if args.command == "attest" and args.operation in {"cosign", "verify-quorum"}:
+        from aegismark.quorum_cli import run_attest
+
+        return run_attest(args)
     if args.command == "stream":
         from aegismark.stream import sign_stream, verify_stream
 

@@ -49,7 +49,11 @@ def add_commands(commands: Any) -> None:
 
     add_stream_commands(operations)
     policy = commands.add_parser("policy", help="declarative provenance compliance")
-    sub = policy.add_subparsers(dest="operation", required=True).add_parser("check")
+    policies = policy.add_subparsers(dest="operation", required=True)
+    from aegismark.quorum_cli import add_matrix
+
+    add_matrix(policies)
+    sub = policies.add_parser("check")
     sub.add_argument("--policy", required=True, type=Path)
     sub.add_argument("--input", "--evidence", dest="input", required=True, type=Path)
     sub.add_argument("--format", choices=("json", "markdown", "sarif"), default="json")
@@ -64,6 +68,10 @@ def add_commands(commands: Any) -> None:
 
 
 def run(args: argparse.Namespace, secret: Secret | None) -> tuple[dict[str, Any], int]:
+    if args.command == "policy" and args.operation == "matrix":
+        from aegismark.quorum_cli import run_matrix
+
+        return run_matrix(args, secret)
     if args.command == "dataset":
         if args.operation in {"stream-sign", "stream-verify", "profile"}:
             from aegismark.dataset_stream_cli import run as run_stream_dataset

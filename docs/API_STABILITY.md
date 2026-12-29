@@ -1,4 +1,12 @@
-# AegisMark 1.5.0 API stability contract
+# AegisMark 1.6.0 API stability contract
+
+v1.6.0 adds `attest cosign`, `attest verify-quorum` and `policy matrix`, plus
+the `aegismark.quorum` and `aegismark.policy_matrix` modules. All six v1.0–v1.5
+frozen contracts remain byte-identical. See the [v1.6 additions](schemas/v1.6-additions.json)
+and [EN/中文 witness quorum and policy matrix guide](QUORUM_AND_POLICY_MATRIX.md).
+Threshold trust honors revocation even with explicit pins; owner and role
+constraints use external policy. Matrix evidence is verified once per entry and
+retains its existing scope. No older callable, command or field is removed.
 
 v1.5.0 adds `dataset stream-sign/stream-verify/profile`, `capsule inspect` and
 `graph export --format html`, plus `aegismark.dataset_stream` and additive

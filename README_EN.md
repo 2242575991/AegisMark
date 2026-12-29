@@ -16,11 +16,32 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.5.0 is the stable release, adding bounded-memory streaming JSONL provenance/profiling and interactive offline lineage/capsule explorers alongside AI/RAG dataset provenance and policy-as-code gates, with explicit formats, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.6.0 is the stable release, adding threshold DSSE witness endorsements and deterministic multi-environment policy matrices alongside AI/RAG dataset provenance and policy-as-code gates, with explicit formats, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
 
+
+## v1.6.0: Witness quorum & policy matrix / 见证人门限与策略矩阵
+
+Append independent Ed25519 DSSE witness signatures with `attest cosign`, verify
+M-of-N trusted keys with `attest verify-quorum`, and evaluate multiple named
+policy profiles with `policy matrix`. Revocation overrides explicit public-key
+pins; external owner/role rules constrain quorum. Matrix evidence is collected
+once and retains its verification scope. 六份历史冻结契约逐字节不变。
+
+~~~bash
+aegismark attest cosign --input publisher.intoto.json --signing-key reviewer.key --public-key publisher.pub --output reviewed.intoto.json
+aegismark attest verify-quorum --input reviewed.intoto.json --keyring keyring.json --threshold 2 --fail-on-revoked-cosigner --format sarif
+aegismark policy matrix --profiles profiles.json --input audit=audit.json --input stream=model.bin --keyring keyring.json --format html --output readiness.html
+~~~
+
+Quorum exports deterministic JSON/Markdown/SARIF; the matrix also exports escaped,
+self-contained offline HTML with a side-by-side release readiness table and raw
+JSON bundle. Audit snapshots remain caller-supplied observations; DSSE endorsements
+do not reread subject artifacts. 门限仅统计可信不同公钥，撤销优先于固定公钥；策略矩阵保留每项证据范围。
+See the [EN/中文 quorum and policy matrix guide](docs/QUORUM_AND_POLICY_MATRIX.md)
+and [v1.6 additive contract](docs/schemas/v1.6-additions.json).
 
 ## v1.5.0: Streaming JSONL & offline explorers / 流式语料与离线交互浏览
 

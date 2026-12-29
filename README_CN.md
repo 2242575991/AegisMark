@@ -17,11 +17,32 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 > - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
 > - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验图像、源码、SVG、WAV、PDF 和 Office 水印与篡改定位
 
-**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.5.0，新增有界内存 JSONL 语料签名与画像、离线交互式溯源 HTML 与胶囊清单浏览，并保留全部 v1.x API 兼容性契约。
+**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.6.0，新增多签署者 DSSE 见证人门限验证与多环境策略合规矩阵，并保留全部 v1.x API 兼容性契约。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
 
+
+## v1.6.0: Witness quorum & policy matrix / 见证人门限与策略矩阵
+
+Append independent Ed25519 DSSE witness signatures with `attest cosign`, verify
+M-of-N trusted keys with `attest verify-quorum`, and evaluate multiple named
+policy profiles with `policy matrix`. Revocation overrides explicit public-key
+pins; external owner/role rules constrain quorum. Matrix evidence is collected
+once and retains its verification scope. 六份历史冻结契约逐字节不变。
+
+~~~bash
+aegismark attest cosign --input publisher.intoto.json --signing-key reviewer.key --public-key publisher.pub --output reviewed.intoto.json
+aegismark attest verify-quorum --input reviewed.intoto.json --keyring keyring.json --threshold 2 --fail-on-revoked-cosigner --format sarif
+aegismark policy matrix --profiles profiles.json --input audit=audit.json --input stream=model.bin --keyring keyring.json --format html --output readiness.html
+~~~
+
+Quorum exports deterministic JSON/Markdown/SARIF; the matrix also exports escaped,
+self-contained offline HTML with a side-by-side release readiness table and raw
+JSON bundle. Audit snapshots remain caller-supplied observations; DSSE endorsements
+do not reread subject artifacts. 门限仅统计可信不同公钥，撤销优先于固定公钥；策略矩阵保留每项证据范围。
+See the [EN/中文 quorum and policy matrix guide](docs/QUORUM_AND_POLICY_MATRIX.md)
+and [v1.6 additive contract](docs/schemas/v1.6-additions.json).
 
 ## v1.5.0: Streaming JSONL & offline explorers / 流式语料与离线交互浏览
 

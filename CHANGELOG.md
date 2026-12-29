@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.6.0 — 2026-12-30
+
+- Append independent Ed25519 DSSE witness signatures without changing payloads or
+  prior endorsements; reject duplicate signers, invalid payloads and revoked keys.
+- Verify M-of-N trusted keys, revocation-over-pin precedence, known distinct
+  owners and externally assigned role coverage; export JSON, Markdown and SARIF.
+- Evaluate multiple named policy profiles over one collected evidence set, with
+  deterministic JSON, side-by-side Markdown, SARIF 2.1.0 and escaped offline HTML.
+- Freeze all six earlier contract hashes and full additive SDK signatures in
+  `v1.6-additions.json`; publish bilingual quorum/matrix and Pages documentation.
+- Extend isolated wheel smoke coverage for witness cosigning, revocation and
+  multi-environment release readiness. Preserve all existing v1.x interfaces.
+
 ## v1.5.0 — 2026-12-29
 
 - Add `dataset stream-sign/stream-verify/profile` and `aegismark.dataset_stream`:
