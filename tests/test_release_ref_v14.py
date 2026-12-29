@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from aegismark import __version__
 from scripts.verify_release_ref import verify_release_ref
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
     [
         "main",
         "v1.3.0",
+        "v1.4.0",
         "1.4.0",
         "v1.4",
         "v1.4.0-rc1",
@@ -48,11 +50,11 @@ def test_release_checked_out_commit_must_equal_tag(monkeypatch, same_commit):
 
     monkeypatch.setattr(subprocess, "check_output", commit)
     if same_commit:
-        assert verify_release_ref(ROOT, "v1.4.0")["version"] == "1.4.0"
+        assert verify_release_ref(ROOT, "v" + __version__)["version"] == __version__
     else:
         with pytest.raises(ValueError, match="checked-out commit"):
-            verify_release_ref(ROOT, "v1.4.0")
-    assert calls[-1][-1] == "refs/tags/v1.4.0^{commit}"
+            verify_release_ref(ROOT, "v" + __version__)
+    assert calls[-1][-1] == "refs/tags/v" + __version__ + "^{commit}"
 
 
 def test_build_only_dispatch_validates_versions_without_publishing(monkeypatch):
@@ -61,7 +63,7 @@ def test_build_only_dispatch_validates_versions_without_publishing(monkeypatch):
         "check_output",
         lambda *a, **k: pytest.fail("build-only requires no tag"),
     )
-    assert verify_release_ref(ROOT, "main", publish=False)["version"] == "1.4.0"
+    assert verify_release_ref(ROOT, "main", publish=False)["version"] == __version__
 
 
 def test_release_rejects_disagreeing_source_versions(tmp_path):

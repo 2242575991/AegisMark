@@ -16,10 +16,36 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.4.0 is the stable release, adding air-gapped verification capsules, CycloneDX/SPDX SBOM drift & in-toto endorsements, and deterministic lineage graphs alongside AI/RAG dataset provenance and policy-as-code gates, with explicit formats, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.5.0 is the stable release, adding bounded-memory streaming JSONL provenance/profiling and interactive offline lineage/capsule explorers alongside AI/RAG dataset provenance and policy-as-code gates, with explicit formats, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
+
+
+## v1.5.0: Streaming JSONL & offline explorers / 流式语料与离线交互浏览
+
+Sign and verify JSONL in one bounded-memory pass, profile exact canonical
+duplicates on disk, and explore lineage SVGs and capsule inventories offline.
+JSONL 单遍流式签名与验证、磁盘精确去重画像、零 CDN 交互式溯源图与胶囊清单浏览。
+All five v1.0–v1.4 contracts remain byte-identical / 完整保留既有五份冻结契约。
+
+~~~bash
+aegismark dataset stream-sign --input corpus.jsonl --signing-key publisher.key --timestamp 0
+aegismark dataset stream-verify --input corpus.jsonl --keyring keyring.json --max-reported-rows 128
+aegismark dataset profile --input corpus.jsonl --format markdown --output profile.md
+aegismark graph export --input corpus.jsonl.aegismark-dataset-stream.json --public-key publisher.pub --format html --output lineage.html
+aegismark capsule inspect --input release.aegismark-capsule.zip --format html --output inventory.html
+~~~
+
+The detached index uses `.aegismark-dataset-stream.json`. Diagnostics are
+zero-based and positional; exact counts remain available when lists are capped.
+`byte_matches` separately reports serialized-byte equality. Capsule inspection
+without keys is explicitly **unverified**. With external trust it authenticates
+the signed inventory and member bytes, while `capsule verify` checks embedded
+evidence and policies. 水印标记画像仅统计存在性，不断言认证或所有权。
+
+See the [EN/中文 streaming datasets and HTML guide](docs/STREAMING_DATASET_AND_LINEAGE_HTML.md)
+for SDK calls, memory/disk budgets, safety limits and trust scopes.
 
 ## v1.4.0: Air-gapped capsules, SBOM governance & lineage / 离线验证胶囊、SBOM 治理与溯源图
 

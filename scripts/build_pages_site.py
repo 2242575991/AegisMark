@@ -623,6 +623,25 @@ def render_portal_index(record: dict[str, Any]) -> str:
     </div>
   </section>
 
+  <section class="panel" id="streaming-dataset-html">
+    <h2>v{version_text} · Streaming JSONL &amp; Offline HTML Explorers</h2>
+    <p data-lang="en">Sign and verify JSONL in bounded memory, profile exact
+    duplicates on disk, and explore layered SVG lineage and capsule role
+    inventories offline. No-key inspection is explicitly unverified.
+    All five v1.0–v1.4 contracts remain byte-identical.</p>
+    <p data-lang="zh">有界内存 JSONL 签名/验证与磁盘精确去重画像，零 CDN 离线
+    SVG 溯源图与胶囊角色清单交互浏览。无密钥清单明确标记未认证，五份旧契约保持不变。</p>
+    <pre>aegismark dataset stream-sign --input corpus.jsonl --signing-key publisher.key
+aegismark dataset stream-verify --input corpus.jsonl --keyring keyring.json
+aegismark dataset profile --input corpus.jsonl --format markdown
+aegismark graph export --input evidence.json --format html --output lineage.html
+aegismark capsule inspect --input release.aegismark-capsule.zip --format html</pre>
+    <a class="btn btn-primary" href="streaming-dataset-and-lineage-html.md">
+    Streaming and HTML guide / 流式语料与 HTML 双语指南</a>
+    <a class="btn" href="lineage-explorer.html">
+    Illustrative lineage snapshot / 示例溯源快照浏览</a>
+  </section>
+
   <section class="panel" id="capsule-sbom-lineage">
     <h2>v{version_text} · Air-Gapped Capsules, SBOM Governance &amp; Lineage</h2>
     <p data-lang="en">Package artifacts, receipts, stream/dataset sidecars, signed
@@ -864,6 +883,39 @@ def build_pages_site(
         capsule_guide_path,
         (ROOT / "docs/CAPSULE_AND_SBOM_GOVERNANCE.md").read_bytes(),
     )
+    streaming_html_guide_path = destination / "streaming-dataset-and-lineage-html.md"
+    atomic_write(
+        streaming_html_guide_path,
+        (ROOT / "docs/STREAMING_DATASET_AND_LINEAGE_HTML.md").read_bytes(),
+    )
+    from aegismark.graph import build_lineage_graph, render_lineage_html
+
+    lineage_path = destination / "lineage-explorer.html"
+    illustrative_graph = build_lineage_graph(
+        {
+            "files": [
+                {
+                    "path": "illustrative/corpus.jsonl",
+                    "status": "unverified",
+                    "inspection": {
+                        "receipt": {
+                            "algorithm": "HMAC-SHA256",
+                            "statement": {
+                                "kind": "illustrative-dataset-snapshot",
+                                "note": (
+                                    "Example metadata only; no artifact verification."
+                                ),
+                            },
+                        },
+                    },
+                }
+            ],
+            "policy_results": [
+                {"policy_passed": False, "reason": "Illustrative snapshot"}
+            ],
+        }
+    )
+    atomic_write(lineage_path, render_lineage_html(illustrative_graph).encode("utf-8"))
 
     files_info: dict[str, dict[str, Any]] = {}
     for path in (
@@ -875,6 +927,8 @@ def build_pages_site(
         stream_guide_path,
         dataset_guide_path,
         capsule_guide_path,
+        streaming_html_guide_path,
+        lineage_path,
     ):
         raw = path.read_bytes()
         files_info[path.name] = {

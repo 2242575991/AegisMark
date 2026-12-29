@@ -30,7 +30,13 @@ from aegismark.io_utils import atomic_write
 from aegismark.trust._validation import digest, integer, strict_json
 from aegismark.trust.keyring import Keyring, load_keyring, receipt_public_key
 
-__all__ = ["pack_capsule", "verify_capsule", "render_capsule_report"]
+__all__ = [
+    "pack_capsule",
+    "verify_capsule",
+    "render_capsule_report",
+    "inspect_capsule_metadata",
+    "render_capsule_inspection",
+]
 
 MANIFEST = "capsule_manifest.json"
 MAX_MEMBER_BYTES = 256 * 1024 * 1024
@@ -50,6 +56,7 @@ _RESERVED = {MANIFEST, "capsule_keyring.json", "capsule_policy.json"}
 _CONTEXTS = {
     "stream": "stream",
     "dataset": "dataset",
+    "dataset-stream": "dataset-stream",
     "pdf": "pdf",
     "office": "office",
     "svg": "svg",
@@ -394,7 +401,7 @@ def _verify_contents(
         elif role == "sidecar":
             artifact = _linked_artifact(name, data, set(content))
             kind = data.get("provenance", {}).get("statement", {}).get("kind")
-            if kind not in {"stream", "dataset"}:
+            if kind not in {"stream", "dataset", "dataset-stream"}:
                 raise ValueError("unsupported capsule sidecar kind")
             if kind == "stream":
                 verdict = verify_stream(
@@ -403,6 +410,17 @@ def _verify_contents(
                     sidecar=root / name,
                     public_key=public_key,
                     keyring=ring,
+                )
+            elif kind == "dataset-stream":
+                from aegismark.dataset_stream import stream_verify_jsonl
+
+                verdict = stream_verify_jsonl(
+                    root / artifact,
+                    secret,
+                    sidecar=root / name,
+                    public_key=public_key,
+                    keyring=ring,
+                    max_line_bytes=data["provenance"]["statement"]["max_line_bytes"],
                 )
             else:
                 verdict = verify_dataset(
@@ -632,3 +650,243 @@ def render_capsule_report(result: Mapping[str, Any], format: str = "json") -> st
             + "</pre></html>\n"
         )
     raise ValueError("format must be json, markdown or html")
+
+
+def _inspection_entries(archive: zipfile.ZipFile) -> dict[str, zipfile.ZipInfo]:
+    entries = archive.infolist()
+    if not 2 <= len(entries) <= MAX_MEMBERS + 1:
+        raise ValueError("invalid capsule member count")
+    result = {}
+    folded: set[str] = set()
+    total = 0
+    for info in entries:
+        name = _safe_name(info.orig_filename)
+        mode = info.external_attr >> 16
+        if (
+            info.is_dir()
+            or stat.S_IFMT(mode) not in {0, stat.S_IFREG}
+            or info.flag_bits & 1
+            or name != info.filename
+            or info.file_size < 0
+            or info.file_size > MAX_MEMBER_BYTES
+            or name.casefold() in folded
+        ):
+            raise ValueError("unsafe, duplicate, encrypted or oversized capsule member")
+        if info.compress_type not in {
+            zipfile.ZIP_STORED,
+            zipfile.ZIP_DEFLATED,
+            zipfile.ZIP_BZIP2,
+            zipfile.ZIP_LZMA,
+        }:
+            raise ValueError("unsupported capsule compression")
+        total += info.file_size
+        folded.add(name.casefold())
+        result[name] = info
+    if total > MAX_CAPSULE_BYTES:
+        raise ValueError("capsule exceeds total member size limit")
+    for name in result:
+        if any(
+            str(p).casefold() in folded
+            for p in PurePosixPath(name).parents
+            if str(p) != "."
+        ):
+            raise ValueError("capsule file/directory path collision")
+    if MANIFEST not in result:
+        raise ValueError("capsule manifest is missing")
+    return result
+
+
+def _inspection_json(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> dict[str, Any]:
+    # The inventory has at most 4096 paths of at most 1024 characters each.
+    limit = min(MAX_MEMBER_BYTES, 32 * 1024 * 1024)
+    with archive.open(info) as stream:
+        raw = stream.read(limit + 1)
+    if len(raw) > limit or len(raw) != info.file_size:
+        raise ValueError("capsule metadata exceeds size bound or has invalid size")
+    return _object(raw)
+
+
+def inspect_capsule_metadata(
+    capsule: str | Path,
+    *,
+    secret: Secret | None = None,
+    public_key: bytes | None = None,
+    keyring: Keyring | str | Path | None = None,
+) -> dict[str, Any]:
+    """Inventory ZIP structure without extraction; optionally authenticate bytes.
+
+    No key: read only the manifest and central directory, explicitly unverified.
+    External key: verify manifest trust and stream every member digest/CRC.
+    This is inventory integrity, not re-verification of embedded watermark,
+    receipt, checkpoint or policy semantics (use verify_capsule for that).
+    Bundled keyrings can restrict, never bootstrap, external manifest trust.
+    """
+    supplied = secret is not None or public_key is not None or keyring is not None
+    result: dict[str, Any] = {
+        "schema_version": 1,
+        "kind": "aegismark-capsule-inspection",
+        "structure_valid": False,
+        "verification_performed": supplied,
+        "signature_status": "failed" if supplied else "unverified",
+        "signature_valid": False,
+        "key_trusted": False,
+        "verification_passed": False,
+        "members_valid": False,
+        "member_count": 0,
+        "total_uncompressed_bytes": 0,
+        "role_counts": {role: 0 for role in ROLES},
+        "members": [],
+        "reason": "",
+        "verification_scope": (
+            "manifest-and-member-bytes; embedded evidence semantics not reverified"
+        ),
+    }
+    try:
+        from aegismark.stream import _regular
+
+        path = Path(capsule)
+        _regular(path)
+        if path.stat().st_size > MAX_CAPSULE_BYTES + 16 * 1024 * 1024:
+            raise ValueError("capsule archive exceeds size limit")
+        with zipfile.ZipFile(path) as archive:
+            entries = _inspection_entries(archive)
+            signed = _inspection_json(archive, entries[MANIFEST])
+            manifest = _validate_manifest(signed.get("statement"))
+            algorithm = signed.get("algorithm")
+            fields = {"statement", "algorithm", "signature_b64"}
+            if algorithm == "Ed25519":
+                fields.add("public_key_pem")
+            if algorithm not in {"Ed25519", "HMAC-SHA256"} or set(signed) != fields:
+                raise ValueError("invalid capsule signature envelope")
+            expected = {row["path"] for row in manifest["members"]} | {MANIFEST}
+            if set(entries) != expected:
+                raise ValueError("capsule members do not match manifest inventory")
+            for row in manifest["members"]:
+                if entries[row["path"]].file_size != row["size"]:
+                    raise ValueError("capsule member size differs from manifest")
+                result["role_counts"][row["role"]] += 1
+                result["members"].append(
+                    {
+                        **row,
+                        "compressed_size": entries[row["path"]].compress_size,
+                        "digest_matches": None,
+                    }
+                )
+            result.update(
+                structure_valid=True,
+                algorithm=algorithm,
+                member_count=len(manifest["members"]),
+                total_uncompressed_bytes=sum(
+                    row["size"] for row in manifest["members"]
+                ),
+                manifest=manifest,
+            )
+            if not supplied:
+                result["reason"] = "signature unverified: no external trust supplied"
+                return result
+            trust = _trust(signed, "capsule", secret, public_key, keyring)
+            result.update(trust, verification_passed=False)
+            if not trust["verification_passed"]:
+                return result
+            result["signature_status"] = "verified"
+            for row in result["members"]:
+                hasher, size = hashlib.sha256(), 0
+                with archive.open(entries[row["path"]]) as stream:
+                    while block := stream.read(65536):
+                        size += len(block)
+                        if size > row["size"] or size > MAX_MEMBER_BYTES:
+                            raise ValueError("capsule uncompressed size exceeds bound")
+                        hasher.update(block)
+                row["digest_matches"] = (
+                    size == row["size"] and hasher.hexdigest() == row["sha256"]
+                )
+                if not row["digest_matches"]:
+                    raise ValueError(
+                        "capsule member digest/size mismatch: " + row["path"]
+                    )
+            if manifest["keyring"] and algorithm == "Ed25519":
+                bundled = Keyring.from_json(
+                    canonical_json(
+                        _inspection_json(archive, entries[manifest["keyring"]])
+                    )
+                )
+                verdict = bundled.evaluate_trust(signed["public_key_pem"])
+                if not verdict["key_trusted"]:
+                    result.update(key_trusted=False, trust_state=verdict["trust_state"])
+                    raise ValueError(
+                        "bundled keyring rejects manifest signer: "
+                        + verdict["trust_state"]
+                    )
+            result.update(members_valid=True, verification_passed=True, reason="")
+    except (
+        OSError,
+        ValueError,
+        TypeError,
+        KeyError,
+        AttributeError,
+        RecursionError,
+        zipfile.BadZipFile,
+        NotImplementedError,
+        RuntimeError,
+        InvalidSignature,
+        UnsupportedAlgorithm,
+    ) as exc:
+        result.update(
+            verification_passed=False, reason=str(exc) or "capsule inspection failed"
+        )
+    return result
+
+
+def render_capsule_inspection(result: Mapping[str, Any], format: str = "json") -> str:
+    """Render an inventory as JSON, Markdown or a searchable offline HTML explorer."""
+    if format in {"json", "markdown"}:
+        raw = json.dumps(
+            dict(result), ensure_ascii=True, sort_keys=True, indent=2, allow_nan=False
+        )
+        if format == "json":
+            return raw + "\n"
+        fence = chr(96) * 3
+        return (
+            "# Capsule inspection\n\n"
+            + fence
+            + "json\n"
+            + raw.replace(chr(96), "\\u0060")
+            + "\n"
+            + fence
+            + "\n"
+        )
+    if format != "html":
+        raise ValueError("format must be json, markdown or html")
+    from aegismark._offline_html import _detail, _document, _escape, _json, _toolbar
+
+    body = [
+        "<p><strong>Signature status: "
+        f"{_escape(result['signature_status'])}</strong> · "
+        f"{_escape(result['member_count'])} members · "
+        f"{_escape(result['total_uncompressed_bytes'])} bytes</p>",
+        f"<p>{_escape(result['reason'])}</p>",
+        "<details open><summary>Role breakdown</summary><pre>"
+        + _escape(_json(result["role_counts"]))
+        + "</pre></details>",
+        _toolbar(list(ROLES)),
+        '<div class="cards">',
+    ]
+    details = []
+    for number, row in enumerate(sorted(result["members"], key=lambda r: r["path"])):
+        identity = "member-" + str(number)
+        body.append(
+            f'<article class="card" data-item="{identity}" '
+            f'data-kind="{_escape(row["role"])}" '
+            f'data-search="{_escape(_json(row))}"><button data-node="{identity}">'
+            f"{_escape(row['path'])}</button><p>{_escape(row['role'])} · "
+            f"{_escape(row['size'])} bytes</p></article>"
+        )
+        details.append(_detail(identity, row["path"], row))
+    body.append("</div>")
+    body.extend(details)
+    scope = (
+        str(result["verification_scope"])
+        + "; signature "
+        + str(result["signature_status"])
+    )
+    return _document("Offline capsule inspection", scope, "".join(body), dict(result))

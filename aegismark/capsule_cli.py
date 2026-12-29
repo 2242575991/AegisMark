@@ -33,10 +33,19 @@ def add_commands(commands: Any) -> None:
     )
     verify.add_argument("--output", type=Path)
     _keys(verify)
+    inspect = operations.add_parser("inspect", help="read-only archive inventory")
+    inspect.add_argument("--input", required=True, type=Path)
+    inspect.add_argument(
+        "--format", choices=("json", "markdown", "html"), default="json"
+    )
+    inspect.add_argument("--output", type=Path)
+    _keys(inspect)
     graph = commands.add_parser("graph", help="offline provenance lineage")
     export = graph.add_subparsers(dest="operation", required=True).add_parser("export")
     export.add_argument("--input", required=True, type=Path)
-    export.add_argument("--format", choices=("json", "mermaid", "dot"), default="json")
+    export.add_argument(
+        "--format", choices=("json", "mermaid", "dot", "html"), default="json"
+    )
     export.add_argument("--output", type=Path)
     _keys(export)
 
@@ -59,7 +68,9 @@ def add_sbom_commands(operations: Any) -> None:
 def run(args: argparse.Namespace, secret: Secret | None) -> tuple[dict[str, Any], int]:
     if args.command == "capsule":
         from aegismark.capsule import (
+            inspect_capsule_metadata,
             pack_capsule,
+            render_capsule_inspection,
             render_capsule_report,
             verify_capsule,
         )
@@ -93,18 +104,33 @@ def run(args: argparse.Namespace, secret: Secret | None) -> tuple[dict[str, Any]
                     args.public_key,
                     args.secret_file,
                     args.keyring,
-                    args.policy,
+                    getattr(args, "policy", None),
                 ],
             )
-        result = verify_capsule(
-            args.input,
-            secret=secret,
-            public_key=args.public_key.read_bytes() if args.public_key else None,
-            keyring=args.keyring,
-            policy=args.policy,
-        )
-        rendered = render_capsule_report(result, args.format)
-        status = 0 if result["verification_passed"] else 1
+        if args.operation == "inspect":
+            result = inspect_capsule_metadata(
+                args.input,
+                secret=secret,
+                public_key=args.public_key.read_bytes() if args.public_key else None,
+                keyring=args.keyring,
+            )
+            rendered = render_capsule_inspection(result, args.format)
+            passed = (
+                result["verification_passed"]
+                if result["verification_performed"]
+                else result["structure_valid"]
+            )
+        else:
+            result = verify_capsule(
+                args.input,
+                secret=secret,
+                public_key=args.public_key.read_bytes() if args.public_key else None,
+                keyring=args.keyring,
+                policy=args.policy,
+            )
+            rendered = render_capsule_report(result, args.format)
+            passed = result["verification_passed"]
+        status = 0 if passed else 1
     elif args.command == "graph":
         from aegismark.graph import build_lineage_graph, render_lineage_graph
 

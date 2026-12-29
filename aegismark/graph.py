@@ -15,7 +15,7 @@ from aegismark.crypto.payload import Secret
 from aegismark.trust._validation import strict_json
 from aegismark.trust.keyring import Keyring, key_id, load_keyring
 
-__all__ = ["build_lineage_graph", "render_lineage_graph"]
+__all__ = ["build_lineage_graph", "render_lineage_graph", "render_lineage_html"]
 
 
 def build_lineage_graph(
@@ -31,6 +31,7 @@ def build_lineage_graph(
     while audit snapshots remain caller-supplied observations, never new proof.
     """
     source_name = "evidence.json"
+    stream_index_validated = False
     if isinstance(source, (str, Path)):
         path = Path(source)
         source_name = path.name
@@ -40,6 +41,11 @@ def build_lineage_graph(
             )
             if not data["verification_passed"]:
                 raise ValueError("capsule verification failed: " + data["reason"])
+        elif path.name.endswith(".aegismark-dataset-stream.json"):
+            from aegismark.dataset_stream import read_stream_dataset_provenance
+
+            data = {"provenance": read_stream_dataset_provenance(path)}
+            stream_index_validated = True
         else:
             with path.open("rb") as stream:
                 raw = stream.read(16 * 1024 * 1024 + 1)
@@ -86,6 +92,30 @@ def build_lineage_graph(
                     from aegismark.dataset import _validate
 
                     _validate(data)
+                elif kind == "dataset-stream":
+                    from aegismark.dataset_stream import _RowMerkle
+                    from aegismark.dataset_stream import (
+                        _validate_statement as _validate_dataset_statement,
+                    )
+                    from aegismark.trust._validation import digest
+
+                    _validate_dataset_statement(receipt["statement"])
+                    if not stream_index_validated:
+                        hashes = data.get("row_digests")
+                        if not isinstance(hashes, list):
+                            raise ValueError(
+                                "streaming dataset sidecar requires row digests"
+                            )
+                        tree = _RowMerkle()
+                        for value in hashes:
+                            tree.add(digest(value, "row digest"))
+                        if (
+                            tree.count != receipt["statement"]["row_count"]
+                            or tree.root() != receipt["statement"]["row_merkle_root"]
+                        ):
+                            raise ValueError(
+                                "streaming dataset index root/count mismatch"
+                            )
                 elif kind == "stream":
                     from aegismark.stream import _validate_statement
 
@@ -202,6 +232,8 @@ def _mermaid(value: str) -> str:
 
 def render_lineage_graph(graph: Mapping[str, Any], format: str = "json") -> str:
     """Render escaped Mermaid, Graphviz DOT or canonical deterministic JSON."""
+    if format == "html":
+        return render_lineage_html(graph)
     if format == "json":
         return (
             json.dumps(
@@ -214,7 +246,7 @@ def render_lineage_graph(graph: Mapping[str, Any], format: str = "json") -> str:
             + "\n"
         )
     if format not in {"mermaid", "dot"}:
-        raise ValueError("format must be json, mermaid or dot")
+        raise ValueError("format must be json, mermaid, dot or html")
     lines = ["flowchart LR" if format == "mermaid" else "digraph AegisMark {"]
     for node in graph["nodes"]:
         if not isinstance(node.get("id"), str) or not re.fullmatch(
@@ -248,3 +280,94 @@ def render_lineage_graph(graph: Mapping[str, Any], format: str = "json") -> str:
     if format == "dot":
         lines.append("}")
     return "\n".join(lines) + "\n"
+
+
+def render_lineage_html(graph: Mapping[str, Any]) -> str:
+    """Render deterministic layered SVG with searchable, escaped detail cards.
+
+    Rendering preserves the evidence scope supplied by build_lineage_graph; it
+    performs no verification and never upgrades caller-supplied observations.
+    """
+    from aegismark._offline_html import (
+        _detail,
+        _document,
+        _escape,
+        _json,
+        _toolbar,
+    )
+
+    kinds = ["artifact", "receipt", "signer", "checkpoint", "policy"]
+    nodes = sorted(graph["nodes"], key=lambda n: n["id"])
+    ids: set[str] = set()
+    layers: list[list[dict[str, Any]]] = [[] for _ in kinds]
+    for node in nodes:
+        identity = node.get("id")
+        if (
+            not isinstance(identity, str)
+            or not re.fullmatch(r"n[0-9a-f]{64}", identity)
+            or identity in ids
+            or node.get("kind") not in kinds
+            or not isinstance(node.get("label"), str)
+            or not node["label"].strip()
+        ):
+            raise ValueError("invalid or duplicate lineage node")
+        ids.add(identity)
+        layers[kinds.index(node["kind"])].append(node)
+    edges = sorted(graph["edges"], key=lambda e: (e["source"], e["target"], e["label"]))
+    for edge in edges:
+        if (
+            edge["source"] not in ids
+            or edge["target"] not in ids
+            or not isinstance(edge["label"], str)
+        ):
+            raise ValueError("invalid lineage edge")
+    height = max(220, max((len(layer) for layer in layers), default=0) * 110 + 70)
+    width = 1580
+    positions = {
+        node["id"]: (30 + layer_index * 310, 55 + row * 110)
+        for layer_index, layer in enumerate(layers)
+        for row, node in enumerate(layer)
+    }
+    lines = [
+        _toolbar(kinds),
+        f'<div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" '
+        f'viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
+        'role="group" aria-label="Provenance lineage graph">',
+        '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" '
+        'markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
+        '<path d="M0 0L10 5L0 10Z" fill="#7e96a5"/></marker></defs>',
+    ]
+    for edge in edges:
+        x, y = positions[edge["source"]]
+        tx, ty = positions[edge["target"]]
+        x, y, ty = x + 260, y + 35, ty + 35
+        middle = (x + tx) // 2
+        lines.append(
+            f'<g data-source="{edge["source"]}" data-target="{edge["target"]}">'
+            f'<path class="edge" d="M{x} {y}C{middle} {y},{middle} {ty},{tx} {ty}" '
+            'marker-end="url(#arrow)"/>'
+            f'<text class="edge-label" x="{middle}" y="{(y + ty) // 2 - 6}" '
+            f'text-anchor="middle">{_escape(edge["label"])}</text></g>'
+        )
+    for node in nodes:
+        identity = node["id"]
+        x, y = positions[identity]
+        search = _escape(node["label"] + " " + _json(node.get("details")))
+        label = node["label"]
+        short = label if len(label) <= 31 else label[:28] + "…"
+        lines.append(
+            f'<g class="node" data-item="{identity}" data-node="{identity}" '
+            f'data-kind="{node["kind"]}" data-search="{search}" tabindex="0" '
+            f'role="button" aria-label="{_escape(label)}">'
+            f"<title>{_escape(label)}</title>"
+            f'<rect x="{x}" y="{y}" width="260" height="76" rx="9"/>'
+            f'<text class="kind" x="{x + 12}" y="{y + 23}">{node["kind"]}</text>'
+            f'<text x="{x + 12}" y="{y + 51}">{_escape(short)}</text></g>'
+        )
+    lines.append(
+        '</svg></div><p class="muted">Select a node for its evidence details.</p>'
+    )
+    lines.extend(_detail(n["id"], n["label"], n) for n in nodes)
+    return _document(
+        "Provenance lineage", str(graph["evidence_scope"]), "".join(lines), dict(graph)
+    )

@@ -1,4 +1,13 @@
-# AegisMark 1.4.0 API stability contract
+# AegisMark 1.5.0 API stability contract
+
+v1.5.0 adds `dataset stream-sign/stream-verify/profile`, `capsule inspect` and
+`graph export --format html`, plus `aegismark.dataset_stream` and additive
+capsule/graph callables. See the [v1.5 additions](schemas/v1.5-additions.json)
+and [EN/中文 streaming and HTML guide](STREAMING_DATASET_AND_LINEAGE_HTML.md).
+All five v1.0–v1.4 frozen contracts remain byte-identical. Canonical row equality,
+byte equality, signature validity, external trust and evidence scope stay
+separate verdicts. The older materializing dataset APIs retain their signatures
+and semantics; the new JSONL APIs bound lines and schema metadata explicitly.
 
 v1.4.0 adds `capsule pack/verify`, `sbom diff`, `sbom attest-intoto` and
 `graph export`, plus the `aegismark.capsule`, `aegismark.graph` and additive

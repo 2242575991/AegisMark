@@ -71,7 +71,7 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
     from aegismark.vector import embed_svg
     from aegismark.web.trust import verify_trust_request
 
-    assert aegismark.__version__ == version("aegismark") == "1.4.0"
+    assert aegismark.__version__ == version("aegismark") == "1.5.0"
     package_metadata = metadata("aegismark")
     assert package_metadata["License-Expression"] == "Apache-2.0"
     assert set(package_metadata.get_all("License-File", [])) == {"LICENSE", "NOTICE"}
@@ -433,6 +433,80 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
                 assert cli_json(
                     ["dataset", "verify", "--input", str(corpus), *verifying]
                 )["verification_passed"]
+                if dataset_format == "jsonl":
+                    streamed_rows = cli_json(
+                        [
+                            "dataset",
+                            "stream-sign",
+                            "--input",
+                            str(corpus),
+                            "--timestamp",
+                            str(epoch),
+                            *signing,
+                        ]
+                    )
+                    assert cli_json(
+                        ["dataset", "stream-verify", "--input", str(corpus), *verifying]
+                    )["verification_passed"]
+                    profile = cli_json(["dataset", "profile", "--input", str(corpus)])
+                    assert profile["row_count"] == profile["unique_row_count"] == 10
+                    assert profile["duplicate_row_count"] == 0
+                    rendered_profile = io.StringIO()
+                    with redirect_stdout(rendered_profile):
+                        assert (
+                            cli_main(
+                                [
+                                    "dataset",
+                                    "profile",
+                                    "--input",
+                                    str(corpus),
+                                    "--format",
+                                    "markdown",
+                                ]
+                            )
+                            == 0
+                        )
+                    assert "# JSONL corpus profile" in rendered_profile.getvalue()
+                    html_lineage = dataset_root / "stream-lineage.html"
+                    captured_lineage = io.StringIO()
+                    with redirect_stdout(captured_lineage):
+                        assert (
+                            cli_main(
+                                [
+                                    "graph",
+                                    "export",
+                                    "--input",
+                                    streamed_rows["output"],
+                                    "--format",
+                                    "html",
+                                    "--output",
+                                    str(html_lineage),
+                                    *verifying,
+                                ]
+                            )
+                            == 0
+                        )
+                    assert "Raw JSON inspector" in html_lineage.read_text(
+                        encoding="utf-8"
+                    )
+                    assert "verified-receipt-signature" in captured_lineage.getvalue()
+                    original_rows = corpus.read_bytes()
+                    corpus.write_bytes(original_rows + b'{"id":"added","text":"row"}\n')
+                    mismatch = cli_json(
+                        [
+                            "dataset",
+                            "stream-verify",
+                            "--input",
+                            str(corpus),
+                            *verifying,
+                        ],
+                        expected=1,
+                    )
+                    assert (
+                        mismatch["added_rows"] == [10]
+                        and mismatch["mismatched_row_count"] == 1
+                    )
+                    corpus.write_bytes(original_rows)
                 marked = dataset_root / ("marked." + dataset_format)
                 cli_json(
                     [
@@ -638,11 +712,50 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
             assert cli_json(
                 ["capsule", "verify", "--input", str(capsule_path), *capsule_verifying]
             )["verification_passed"]
+            unverified_inventory = cli_json(
+                ["capsule", "inspect", "--input", str(capsule_path)]
+            )
+            assert unverified_inventory["signature_status"] == "unverified"
+            assert not unverified_inventory["verification_passed"]
+            assert cli_json(
+                [
+                    "capsule",
+                    "inspect",
+                    "--input",
+                    str(capsule_path),
+                    *capsule_verifying,
+                ]
+            )["verification_passed"]
+            for inventory_format in ("markdown", "html"):
+                inventory_output = stream_root / (
+                    algorithm + "-inventory." + inventory_format
+                )
+                inventory_text = io.StringIO()
+                with redirect_stdout(inventory_text):
+                    assert (
+                        cli_main(
+                            [
+                                "capsule",
+                                "inspect",
+                                "--input",
+                                str(capsule_path),
+                                "--format",
+                                inventory_format,
+                                "--output",
+                                str(inventory_output),
+                            ]
+                        )
+                        == 0
+                    )
+                assert (
+                    inventory_output.read_text(encoding="utf-8")
+                    == inventory_text.getvalue()
+                )
             graph_result = cli_json(
                 ["graph", "export", "--input", str(capsule_path), *capsule_verifying]
             )
             assert graph_result["evidence_scope"] == "verified-capsule"
-            for format in ("mermaid", "dot"):
+            for format in ("mermaid", "dot", "html"):
                 captured = io.StringIO()
                 with redirect_stdout(captured):
                     status = cli_main(
@@ -657,7 +770,11 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
                         ]
                     )
                 assert status == 0 and captured.getvalue().startswith(
-                    "flowchart LR" if format == "mermaid" else "digraph"
+                    "flowchart LR"
+                    if format == "mermaid"
+                    else "<!doctype html>"
+                    if format == "html"
+                    else "digraph"
                 )
     assert modalities == {
         "image",
@@ -715,6 +832,9 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         "capsule_both_algorithms_offline_verified": True,
         "sbom_diff_and_intoto_verified": True,
         "lineage_json_mermaid_dot_verified": True,
+        "dataset_stream_both_algorithms_profile_and_localization": True,
+        "offline_lineage_html_verified": True,
+        "capsule_inventory_unverified_and_authenticated": True,
     }
 
 

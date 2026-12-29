@@ -45,6 +45,9 @@ def add_commands(commands: Any) -> None:
             sub.add_argument("--asset-id", default="")
             sub.add_argument("--density", type=float, default=1.0)
             sub.add_argument("--stealth", action="store_true")
+    from aegismark.dataset_stream_cli import add_commands as add_stream_commands
+
+    add_stream_commands(operations)
     policy = commands.add_parser("policy", help="declarative provenance compliance")
     sub = policy.add_subparsers(dest="operation", required=True).add_parser("check")
     sub.add_argument("--policy", required=True, type=Path)
@@ -62,6 +65,10 @@ def add_commands(commands: Any) -> None:
 
 def run(args: argparse.Namespace, secret: Secret | None) -> tuple[dict[str, Any], int]:
     if args.command == "dataset":
+        if args.operation in {"stream-sign", "stream-verify", "profile"}:
+            from aegismark.dataset_stream_cli import run as run_stream_dataset
+
+            return run_stream_dataset(args, secret)
         from aegismark.dataset import (
             detect_dataset,
             sign_dataset,

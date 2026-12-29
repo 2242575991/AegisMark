@@ -17,10 +17,36 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 > - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
 > - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验图像、源码、SVG、WAV、PDF 和 Office 水印与篡改定位
 
-**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.4.0，新增离线空气隔离验证胶囊、CycloneDX/SPDX SBOM 组件漂移与 DSSE 证明、可验证溯源关系图导出，并保留全部 v1.x API 兼容性契约。
+**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.5.0，新增有界内存 JSONL 语料签名与画像、离线交互式溯源 HTML 与胶囊清单浏览，并保留全部 v1.x API 兼容性契约。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
+
+
+## v1.5.0: Streaming JSONL & offline explorers / 流式语料与离线交互浏览
+
+Sign and verify JSONL in one bounded-memory pass, profile exact canonical
+duplicates on disk, and explore lineage SVGs and capsule inventories offline.
+JSONL 单遍流式签名与验证、磁盘精确去重画像、零 CDN 交互式溯源图与胶囊清单浏览。
+All five v1.0–v1.4 contracts remain byte-identical / 完整保留既有五份冻结契约。
+
+~~~bash
+aegismark dataset stream-sign --input corpus.jsonl --signing-key publisher.key --timestamp 0
+aegismark dataset stream-verify --input corpus.jsonl --keyring keyring.json --max-reported-rows 128
+aegismark dataset profile --input corpus.jsonl --format markdown --output profile.md
+aegismark graph export --input corpus.jsonl.aegismark-dataset-stream.json --public-key publisher.pub --format html --output lineage.html
+aegismark capsule inspect --input release.aegismark-capsule.zip --format html --output inventory.html
+~~~
+
+The detached index uses `.aegismark-dataset-stream.json`. Diagnostics are
+zero-based and positional; exact counts remain available when lists are capped.
+`byte_matches` separately reports serialized-byte equality. Capsule inspection
+without keys is explicitly **unverified**. With external trust it authenticates
+the signed inventory and member bytes, while `capsule verify` checks embedded
+evidence and policies. 水印标记画像仅统计存在性，不断言认证或所有权。
+
+See the [EN/中文 streaming datasets and HTML guide](docs/STREAMING_DATASET_AND_LINEAGE_HTML.md)
+for SDK calls, memory/disk budgets, safety limits and trust scopes.
 
 ## v1.4.0: Air-gapped capsules, SBOM governance & lineage / 离线验证胶囊、SBOM 治理与溯源图
 

@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.5.0 — 2026-12-29
+
+- Add `dataset stream-sign/stream-verify/profile` and `aegismark.dataset_stream`:
+  bounded physical JSONL lines, strict canonical objects, disk-streamed digest
+  indexes, indexed domain-separated Merkle roots, Ed25519/HMAC authentication,
+  capped positional diagnostics with exact counts, schema-keyset tracking,
+  SQLite exact duplicate counting, and visible/stealth marker presence profiles.
+  This resolves audit P3 for the new streaming JSONL workflow. Existing
+  `dataset sign/verify` keeps its v1.3 behavior and materialized CSV/TSV support.
+- Add `graph export --format html` / `render_lineage_html`: deterministic
+  layered SVG, keyboard/click detail cards, search/kind filters, explicit
+  evidence scope and a raw JSON inspector in one escaped, zero-CDN file.
+- Add `capsule inspect` / `inspect_capsule_metadata`: structural/role inventory
+  without extraction; no-key reports remain unverified, while externally pinned
+  trust authenticates the manifest and streamed member bytes. Embedded evidence
+  semantics remain the scope of `capsule verify`.
+- Add the bilingual [streaming dataset and HTML guide](docs/STREAMING_DATASET_AND_LINEAGE_HTML.md),
+  portal links and a caller-supplied demonstration lineage explorer. Extend the
+  isolated wheel smoke workflow and [v1.5 contract](docs/schemas/v1.5-additions.json)
+  with complete callable signatures and Draft 2020-12 output schemas.
+- Preserve all five v1.0–v1.4 contract files byte-for-byte and every existing
+  command, flag, output field, exit meaning and public callable signature.
+
+
 ## v1.4.0 — 2026-12-29
 
 - Add air-gapped verification capsules (`capsule pack/verify`, `aegismark.capsule`)
