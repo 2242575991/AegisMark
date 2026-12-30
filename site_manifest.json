@@ -1,9 +1,9 @@
 {
   "project": "AegisMark",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "live_url": "https://2242575991.github.io/AegisMark/",
   "repository_url": "https://github.com/2242575991/AegisMark",
-  "generated_utc": "2026-12-30T04:36:32.691636Z",
+  "generated_utc": "2026-12-30T09:14:59.937359Z",
   "summary": {
     "image_cases": 60,
     "image_recovered": 57,
@@ -37,8 +37,8 @@
   },
   "files": {
     "index.html": {
-      "size_bytes": 42002,
-      "sha256": "4394ded2b58b36b874d6f4cf7ebb8fc7c0f642f6afeaa84abcdef1e5d6e4ec42"
+      "size_bytes": 43395,
+      "sha256": "24f8447e94fc97892a42c4de01a0bab30dd473ffff1cbfa1ae22b489a47c70e0"
     },
     "visual_audit_dashboard.html": {
       "size_bytes": 1564325,
@@ -49,8 +49,8 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "studio.html": {
-      "size_bytes": 59205,
-      "sha256": "69129b6e130366fcfd60ad63602f41a28d8789aae336539e9ad1462fbcff4916"
+      "size_bytes": 60081,
+      "sha256": "b474580f250d94daa1bff3005255851c38399f006a6d6e56cc8238058b88e022"
     },
     "ci-cd-integration.md": {
       "size_bytes": 10822,
@@ -83,6 +83,10 @@
     "trust-audit-and-airgap-bundle.md": {
       "size_bytes": 13030,
       "sha256": "95a5dcb6c662bbb0a038900b9576bc7b3cae6ed43b8fb53207d5f8d49058c7ab"
+    },
+    "custody-chain-and-gate-compare.md": {
+      "size_bytes": 8615,
+      "sha256": "5ceada3645206800b241e1960f5b22a4dba08d0be7768144ba6c54b9d2bb87eb"
     },
     "lineage-explorer.html": {
       "size_bytes": 13354,
