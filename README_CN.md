@@ -17,11 +17,28 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 > - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
 > - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验图像、源码、SVG、WAV、PDF 和 Office 水印与篡改定位
 
-**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.8.0，新增信任库与回执卫生审计及多证明离线发布归档验证，并保留全部 v1.x API 兼容性契约。
+**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.9.0，新增信任库与回执卫生审计及多证明离线发布归档验证，并保留全部 v1.x API 兼容性契约。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
 
+
+## v1.9.0: Custody chain & CI gate / 供应链交接账本与 CI 门禁
+
+`chain build` / `chain verify` link dataset -> stream/model-weights ->
+release-artifact -> sbom-dsse -> witness-quorum -> airgap-bundle with
+Ed25519 signatures, domain-separated hash chaining, monotonic sequences,
+rotation windows and revocation enforcement, including explicit pins.
+`gate compare` classifies new regressions, resolved findings, unchanged findings
+and time-bounded signed/documented waivers; expired waivers reject.
+Both support JSON, Markdown, SARIF 2.1.0 and script-free offline HTML.
+
+六阶段账本绑定输入输出摘要与签名者身份，撤销优先于显式公钥信任；
+CI 比较支持签名或有据可查的限时豁免，拒绝过期豁免。账本证明签名者的摘要声明，
+各模态证据仍由原生验证器验证。保留外部链头以检测回滚。
+See the [EN/中文 guide](docs/CUSTODY_CHAIN_AND_GATE_COMPARE.md) and
+[v1.9 additive contract](docs/schemas/v1.9-additions.json).
+All nine earlier contracts remain byte-identical / 九份旧契约逐字节保留。
 
 ## v1.8.0: Trust hygiene & air-gap bundles / 信任卫生与离线发布归档
 

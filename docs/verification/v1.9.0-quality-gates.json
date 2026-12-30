@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-30",
+  "doctor": [
+    {
+      "checks_passed": 6,
+      "environment": ".venv",
+      "location": "inside-checkout",
+      "version": "1.9.0"
+    },
+    {
+      "checks_passed": 6,
+      "environment": ".venv",
+      "location": "outside-checkout",
+      "version": "1.9.0"
+    },
+    {
+      "checks_passed": 6,
+      "environment": "anaconda",
+      "location": "inside-checkout",
+      "version": "1.9.0"
+    },
+    {
+      "checks_passed": 6,
+      "environment": "anaconda",
+      "location": "outside-checkout",
+      "version": "1.9.0"
+    }
+  ],
+  "frozen_contract_sha256": {
+    "v1-contract.json": "625ef18c9d472b139546e7711db465fcdf0dcbccbc3116576c4ff5c6a9eac2f2",
+    "v1.1-additions.json": "b7d406d03c97f97625782c7c06bf31241b4135f56273f0ef90abd371aacf6cec",
+    "v1.2-additions.json": "e6f10c27b393e9f2ed74848762a6e99bf875351e361dcb13c301f7be5eb652ab",
+    "v1.3-additions.json": "8b1e3c4082b0f3debfdd5dcf0c87e97fc4a27c5580978192c76efc88e9126c36",
+    "v1.4-additions.json": "e33628a36b3c7277cd0d2e3d0bf4749b8e544dd9e0eed517852ef1bc0003903a",
+    "v1.5-additions.json": "6a6916574172726a5a5521bf69ed129d34dcd4a3ceb2325059436d9d9a546821",
+    "v1.6-additions.json": "25f8efcf3ba3d6b32ce51874070e52f126abd8b4362c8c2c91cdf50a74916430",
+    "v1.7-additions.json": "b2c9fd0bcf0af626743fa60f2d24f6855ae4c1dbf5f16d2cf845400dc926d207",
+    "v1.8-additions.json": "ac48180179c30e37c0ab00afe203ebac8dc291234c29b0d0960c9f18d064c351"
+  },
+  "pytest": {
+    "command": "python -m pytest -W error -q",
+    "passed": 7021,
+    "seconds": 601.81,
+    "warnings": 0
+  },
+  "quality": {
+    "mypy aegismark": "passed (86 source files)",
+    "ruff check .": "passed",
+    "ruff format --check .": "passed"
+  },
+  "readme_cn_byte_identical": true,
+  "scope": "Custody signatures authenticate digest claims; native evidence verifiers retain their own scope. External head retention is needed for rollback detection.",
+  "version": "1.9.0",
+  "wheel_smoke": {
+    "wheel-smoke": {
+      "all_aegismark_modules_from_wheel": true,
+      "custody_external_head_and_revocation_over_pins": true,
+      "custody_gate_json_markdown_sarif_script_free_html": true,
+      "custody_six_stage_ed25519_continuity_and_tamper": true,
+      "gate_regression_signed_waiver_expiry_and_ci_exit": true,
+      "isolated": true,
+      "module_count": 85,
+      "version": "1.9.0",
+      "wheel": "aegismark-1.9.0-py3-none-any.whl"
+    },
+    "wheel-smoke-anaconda": {
+      "all_aegismark_modules_from_wheel": true,
+      "custody_external_head_and_revocation_over_pins": true,
+      "custody_gate_json_markdown_sarif_script_free_html": true,
+      "custody_six_stage_ed25519_continuity_and_tamper": true,
+      "gate_regression_signed_waiver_expiry_and_ci_exit": true,
+      "isolated": true,
+      "module_count": 85,
+      "version": "1.9.0",
+      "wheel": "aegismark-1.9.0-py3-none-any.whl"
+    }
+  }
+}

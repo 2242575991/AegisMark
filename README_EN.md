@@ -16,11 +16,28 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.8.0 is the stable release, adding trust-store hygiene audits and multi-proof air-gapped release verification alongside AI/RAG dataset provenance and policy-as-code gates, with explicit formats, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.9.0 is the stable release, adding trust-store hygiene audits and multi-proof air-gapped release verification alongside AI/RAG dataset provenance and policy-as-code gates, with explicit formats, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
 
+
+## v1.9.0: Custody chain & CI gate / 供应链交接账本与 CI 门禁
+
+`chain build` / `chain verify` link dataset -> stream/model-weights ->
+release-artifact -> sbom-dsse -> witness-quorum -> airgap-bundle with
+Ed25519 signatures, domain-separated hash chaining, monotonic sequences,
+rotation windows and revocation enforcement, including explicit pins.
+`gate compare` classifies new regressions, resolved findings, unchanged findings
+and time-bounded signed/documented waivers; expired waivers reject.
+Both support JSON, Markdown, SARIF 2.1.0 and script-free offline HTML.
+
+六阶段账本绑定输入输出摘要与签名者身份，撤销优先于显式公钥信任；
+CI 比较支持签名或有据可查的限时豁免，拒绝过期豁免。账本证明签名者的摘要声明，
+各模态证据仍由原生验证器验证。保留外部链头以检测回滚。
+See the [EN/中文 guide](docs/CUSTODY_CHAIN_AND_GATE_COMPARE.md) and
+[v1.9 additive contract](docs/schemas/v1.9-additions.json).
+All nine earlier contracts remain byte-identical / 九份旧契约逐字节保留。
 
 ## v1.8.0: Trust hygiene & air-gap bundles / 信任卫生与离线发布归档
 

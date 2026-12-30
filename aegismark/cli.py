@@ -68,6 +68,9 @@ def _parser(*, doctor_only: bool = False) -> argparse.ArgumentParser:
     from aegismark.disclosure_cli import add_commands as add_disclosure_commands
 
     add_disclosure_commands(commands)
+    from aegismark.custody_cli import add_commands as add_custody_commands
+
+    add_custody_commands(commands)
     from aegismark.trust.cli import add_commands
 
     add_commands(commands)
@@ -208,6 +211,10 @@ def _parser(*, doctor_only: bool = False) -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     command = args.command
+    if command in {"chain", "gate"}:
+        from aegismark.custody_cli import run as run_custody
+
+        return run_custody(args)
     if command in {"redact-proof", "repro-check"}:
         from aegismark.disclosure_cli import run as run_disclosure
 

@@ -660,6 +660,25 @@ aegismark bundle verify-airgap --input release.airgap.zip --keyring trust.json \
     <a class="btn btn-primary" href="trust-audit-and-airgap-bundle.md">
     Trust audit &amp; air-gap guide / 信任审计与离线归档双语指南</a>
   </section>
+  <section class="panel" id="custody-chain-gate-compare">
+    <h2>v1.9.0 · Custody chain &amp; CI gate / 交接账本与 CI 门禁</h2>
+    <p data-lang="en">chain build / chain verify link six Ed25519 custody stages
+    with digest continuity, rotation windows and revocation over explicit pins.
+    gate compare classifies new regressions, resolved findings, unchanged baseline
+    findings and time-bounded signed/documented waivers, rejecting expired waivers.
+    JSON, Markdown, SARIF 2.1.0 and script-free offline HTML are supported.
+    All nine earlier contracts remain byte-identical.</p>
+    <p data-lang="zh">六阶段账本绑定摘要、序号与签名者身份，撤销优先于显式公钥；
+    CI 门禁比较治理报告并拒绝过期豁免。原生证据仍由原生验证器验证，保留外部链头
+    以检测回滚。九份旧契约逐字节保留。</p>
+    <pre>aegismark chain build --input stages.json --chain-id release-001 \\
+  --signing-key publisher.key --output custody.json
+aegismark chain verify --input custody.json --keyring trust.json
+aegismark gate compare --baseline baseline.json --candidate candidate.json \\
+  --at-time 1800000000 --fail-on-regression --format html --output gate.html</pre>
+    <a class="btn btn-primary" href="custody-chain-and-gate-compare.md">
+    Custody &amp; gate guide / 交接账本与门禁双语指南</a>
+  </section>
   <section class="panel" id="selective-disclosure-reproducibility">
     <h2>Selective disclosure &amp; reproducibility / 选择性披露与跨环境复现</h2>
     <p data-lang="en">v1.7.0 adds salted Merkle claim commitments, Ed25519 root
@@ -992,6 +1011,11 @@ def build_pages_site(
     )
     atomic_write(lineage_path, render_lineage_html(illustrative_graph).encode("utf-8"))
 
+    custody_guide_path = destination / "custody-chain-and-gate-compare.md"
+    atomic_write(
+        custody_guide_path,
+        (ROOT / "docs/CUSTODY_CHAIN_AND_GATE_COMPARE.md").read_bytes(),
+    )
     files_info: dict[str, dict[str, Any]] = {}
     for path in (
         index_path,
@@ -1006,6 +1030,7 @@ def build_pages_site(
         quorum_guide_path,
         disclosure_guide_path,
         trust_airgap_guide_path,
+        custody_guide_path,
         lineage_path,
     ):
         raw = path.read_bytes()

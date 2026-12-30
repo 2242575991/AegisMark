@@ -1,4 +1,10 @@
-# AegisMark 1.8.0 API stability contract
+# AegisMark 1.9.0 API stability contract
+
+v1.9.0 adds `chain build`, `chain verify` and `gate compare`, plus
+`aegismark.custody_chain` and `aegismark.gate_compare`. All nine earlier contracts
+remain byte-identical. The [v1.9 additions](schemas/v1.9-additions.json) freeze
+full inherited signatures and bounded Draft 2020-12 wire schemas. See the
+[EN/中文 guide](CUSTODY_CHAIN_AND_GATE_COMPARE.md) for trust and waiver scope.
 
 v1.8.0 adds `trust audit`, `bundle pack-airgap` and `bundle verify-airgap`, plus
 `aegismark.trust_audit` and `aegismark.airgap_bundle`. All eight v1.0–v1.7

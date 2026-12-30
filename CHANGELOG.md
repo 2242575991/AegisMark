@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.9.0 ? 2026-12-30
+
+- Add six-stage Ed25519 custody ledgers with digest continuity, rotation-window
+  enforcement, revocation over pins and externally retained head checks.
+- Add deterministic governance regression comparisons, severity escalation,
+  scoped expiring documented/signed waivers and CI exit gates.
+- Export JSON, Markdown, SARIF 2.1.0 and escaped script-free offline HTML.
+- Freeze nine earlier contracts and full signatures; extend isolated wheel smoke
+  and bilingual release documentation.
+
 ## v1.8.0 — 2026-12-30
 
 - Added `trust audit` with deterministic key-window, revocation, pin, owner,

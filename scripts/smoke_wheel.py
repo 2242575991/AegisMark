@@ -17,7 +17,7 @@ import warnings
 import wave
 import xml.etree.ElementTree as ET
 import zipfile
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from importlib.metadata import metadata, version
 from importlib.resources import files
 from pathlib import Path
@@ -71,7 +71,7 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
     from aegismark.vector import embed_svg
     from aegismark.web.trust import verify_trust_request
 
-    assert aegismark.__version__ == version("aegismark") == "1.8.0"
+    assert aegismark.__version__ == version("aegismark") == "1.9.0"
     package_metadata = metadata("aegismark")
     assert package_metadata["License-Expression"] == "Apache-2.0"
     assert set(package_metadata.get_all("License-File", [])) == {"LICENSE", "NOTICE"}
@@ -1072,7 +1072,201 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
                 "error",
             ]
         )["audit_passed"]
+        from aegismark.custody_chain import (
+            ROLES,
+            build_custody_chain,
+            verify_custody_chain,
+        )
+        from aegismark.gate_compare import (
+            compare_gate_reports,
+            normalize_findings,
+            sign_gate_waiver,
+        )
+
+        hashes = [
+            hashlib.sha256(raw).hexdigest()
+            for raw in (
+                b"original dataset source",
+                b"original model weights",
+                release_pdf,
+                canonical_json(release_sbom),
+                canonical_json(release_dsse),
+                canonical_json(release_proof),
+                release_archive.read_bytes(),
+            )
+        ]
+        stages = [
+            {
+                "stage_role": roles[0],
+                "input_digests": [hashes[index]],
+                "output_digests": [hashes[index + 1]],
+            }
+            for index, roles in enumerate(ROLES)
+        ]
+        ledger = build_custody_chain(
+            stages,
+            witness_private,
+            chain_id="wheel-release",
+            timestamp=0,
+            keyring=quorum_ring,
+        )
+        assert verify_custody_chain(
+            ledger,
+            keyring=quorum_ring,
+            expected_head_digest=ledger["head_digest"],
+        )["verification_passed"]
+        stages_path = quorum_root / "stages.json"
+        stages_path.write_text(json.dumps(stages), encoding="utf-8")
+        ledger_path = quorum_root / "custody.json"
+        cli_json(
+            [
+                "chain",
+                "build",
+                "--input",
+                str(stages_path),
+                "--chain-id",
+                "wheel-release",
+                "--signing-key",
+                str(witness_path),
+                "--keyring",
+                str(quorum_ring.path),
+                "--output",
+                str(ledger_path),
+            ]
+        )
+        assert json.loads(ledger_path.read_bytes()) == ledger
+        gate_baseline = {
+            "kind": "aegismark-trust-audit",
+            "audit_passed": True,
+            "findings": [],
+        }
+        gate_candidate = {
+            "kind": "aegismark-trust-audit",
+            "audit_passed": False,
+            "findings": [
+                {
+                    "rule_id": "wheel.review",
+                    "severity": "warning",
+                    "path": "model.bin",
+                    "message": "review required",
+                }
+            ],
+        }
+        waiver = sign_gate_waiver(
+            {
+                "schema_version": 1,
+                "kind": "aegismark-gate-waiver",
+                "waiver_id": "WHEEL-001",
+                "reason": "approved transition",
+                "owner": "security",
+                "reference": "WHEEL-001 approval",
+                "finding_fingerprint": normalize_findings(gate_candidate)[0][
+                    "fingerprint"
+                ],
+                "issued_at": 0,
+                "expires_at": 10,
+                "max_severity": "warning",
+            },
+            witness_private,
+        )
+        assert not compare_gate_reports(gate_baseline, gate_candidate)["gate_passed"]
+        assert compare_gate_reports(
+            gate_baseline,
+            gate_candidate,
+            waivers=[waiver],
+            at_time=1,
+            keyring=quorum_ring,
+            require_signed_waivers=True,
+        )["gate_passed"]
+        baseline_path, candidate_path, waivers_path = (
+            quorum_root / name
+            for name in ("baseline.json", "candidate.json", "waivers.json")
+        )
+        for path, data in (
+            (baseline_path, gate_baseline),
+            (candidate_path, gate_candidate),
+            (waivers_path, [waiver]),
+        ):
+            path.write_text(json.dumps(data), encoding="utf-8")
+        gate_command = [
+            "gate",
+            "compare",
+            "--baseline",
+            str(baseline_path),
+            "--candidate",
+            str(candidate_path),
+            "--fail-on-regression",
+        ]
+        assert not cli_json(gate_command, expected=1)["gate_passed"]
+        assert cli_json(
+            [
+                *gate_command,
+                "--waivers",
+                str(waivers_path),
+                "--at-time",
+                "1",
+                "--require-signed-waivers",
+                "--keyring",
+                str(quorum_ring.path),
+            ]
+        )["gate_passed"]
+        for report_format in ("markdown", "sarif", "html"):
+            for command, status in (
+                (
+                    [
+                        "chain",
+                        "verify",
+                        "--input",
+                        str(ledger_path),
+                        "--keyring",
+                        str(quorum_ring.path),
+                    ],
+                    0,
+                ),
+                (gate_command, 1),
+            ):
+                captured = io.StringIO()
+                with redirect_stdout(captured):
+                    assert cli_main([*command, "--format", report_format]) == status
+                rendered = captured.getvalue()
+                assert rendered
+                if report_format == "html":
+                    assert (
+                        "<script" not in rendered
+                        and "Content-Security-Policy" in rendered
+                    )
+                elif report_format == "sarif":
+                    assert json.loads(rendered)["version"] == "2.1.0"
+        expired = io.StringIO()
+        with redirect_stdout(expired), redirect_stderr(expired):
+            assert (
+                cli_main(
+                    [*gate_command, "--waivers", str(waivers_path), "--at-time", "10"]
+                )
+                == 2
+            )
+        changed_ledger = json.loads(json.dumps(ledger))
+        changed_ledger["stages"][2]["output_digests"] = ["f" * 64]
+        assert not verify_custody_chain(changed_ledger, keyring=quorum_ring)[
+            "verification_passed"
+        ]
         quorum_ring.revoke_key(witness_public, "wheel witness revocation", timestamp=1)
+        assert not verify_custody_chain(
+            ledger, keyring=quorum_ring, public_keys=[witness_public]
+        )["verification_passed"]
+        try:
+            compare_gate_reports(
+                gate_baseline,
+                gate_candidate,
+                waivers=[waiver],
+                at_time=1,
+                keyring=quorum_ring,
+                public_keys=[witness_public],
+            )
+        except ValueError as exc:
+            assert "revoked" in str(exc)
+        else:
+            raise AssertionError("revoked waiver signer accepted")
         assert not verify_airgap_bundle(
             release_archive, keyring=quorum_ring, public_keys=[public, witness_public]
         )["verification_passed"]
@@ -1171,6 +1365,10 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         "trust_hygiene_ci_gate_sarif_and_revocation": True,
         "airgap_root_sbom_quorum_disclosure_and_replayed_repro": True,
         "airgap_external_revocation_overrides_bundled_snapshot": True,
+        "custody_six_stage_ed25519_continuity_and_tamper": True,
+        "custody_external_head_and_revocation_over_pins": True,
+        "gate_regression_signed_waiver_expiry_and_ci_exit": True,
+        "custody_gate_json_markdown_sarif_script_free_html": True,
     }
 
 
