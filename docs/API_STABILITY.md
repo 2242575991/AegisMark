@@ -1,4 +1,8 @@
-# AegisMark 1.9.0 API stability contract
+# AegisMark 1.10.0 API stability contract
+
+v1.10.0 adds `release-graph build`, `release-graph verify` and `trust simulate-rotation`.
+The ten earlier frozen schemas remain byte-identical; see the
+[v1.10 additions](schemas/v1.10-additions.json) for full signatures and wire schemas.
 
 v1.9.0 adds `chain build`, `chain verify` and `gate compare`, plus
 `aegismark.custody_chain` and `aegismark.gate_compare`. All nine earlier contracts

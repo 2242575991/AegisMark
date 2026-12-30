@@ -16,11 +16,29 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.9.0 is the stable release, adding trust-store hygiene audits and multi-proof air-gapped release verification alongside AI/RAG dataset provenance and policy-as-code gates, with explicit formats, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.10.0 is the stable release, adding trust-store hygiene audits and multi-proof air-gapped release verification alongside AI/RAG dataset provenance and policy-as-code gates, with explicit formats, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
 
+
+## v1.10.0: Release DAG & key rotation simulation / 发布溯源图与密钥轮换模拟
+
+`release-graph build` and `release-graph verify` authenticate a deterministic
+Ed25519 release DAG connecting source watermarks, dataset manifests, streamed
+model weights, multimodal artifacts, CycloneDX/SPDX SBOMs, witness quorums and
+custody ledgers. Detect cycles, dangling references, cross-node SHA-256
+substitution and orphaned deliverables. Revocation overrides explicit pins.
+
+`trust simulate-rotation` verifies a native signed corpus against baseline and
+candidate Keyring snapshots without writes, classifying `unaffected`,
+`re_attestation_recommended`, `quorum_below_threshold` and
+`invalidated_by_revocation`. Use `--fail-on-quorum-loss` in CI. Both workflows
+export JSON, Markdown, SARIF 2.1.0 and escaped script-free offline HTML.
+发布图绑定每个节点及依赖摘要；轮换模拟预演撤销、门限丢失和密钥停用，保留十份既有契约。
+
+[Release graph & rotation guide / 双语指南](docs/RELEASE_GRAPH_AND_ROTATION_SIM.md)
+· [v1.10 additive contract](docs/schemas/v1.10-additions.json).
 
 ## v1.9.0: Custody chain & CI gate / 供应链交接账本与 CI 门禁
 

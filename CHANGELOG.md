@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.10.0 — 2026-12-30
+
+- Add signed deterministic release provenance DAG build/verify with full-key trust, digest-bound dependencies, ancestry gates and optional streamed artifact hashing.
+- Add read-only native-evidence rotation/revocation/sunset simulation with quorum-loss CI exits.
+- Add JSON, Markdown, SARIF and script-free HTML reports, bilingual guides and ten-baseline contract freeze.
+
+
 ## v1.9.0 ? 2026-12-30
 
 - Add six-stage Ed25519 custody ledgers with digest continuity, rotation-window

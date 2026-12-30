@@ -43,6 +43,9 @@ def add_commands(commands: Any) -> None:
     from aegismark.release_governance_cli import add_trust_command
 
     add_trust_command(operations)
+    from aegismark.release_graph_cli import add_rotation_command
+
+    add_rotation_command(operations)
     log = commands.add_parser("log", help="checkpointed receipt transparency evidence")
     operations = log.add_subparsers(dest="operation", required=True)
     for operation in ("append", "verify", "prove", "checkpoint"):
@@ -96,6 +99,10 @@ def _protect(output: Path, *inputs: Path | None) -> None:
 
 
 def run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
+    if args.command == "trust" and args.operation == "simulate-rotation":
+        from aegismark.release_graph_cli import run as run_rotation
+
+        return run_rotation(args)
     if args.command == "trust" and args.operation == "audit":
         from aegismark.release_governance_cli import run as run_release_governance
 

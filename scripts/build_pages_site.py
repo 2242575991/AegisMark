@@ -660,6 +660,24 @@ aegismark bundle verify-airgap --input release.airgap.zip --keyring trust.json \
     <a class="btn btn-primary" href="trust-audit-and-airgap-bundle.md">
     Trust audit &amp; air-gap guide / 信任审计与离线归档双语指南</a>
   </section>
+  <section class="panel" id="release-graph-rotation-sim">
+    <h2>v1.10.0 · Release DAG &amp; rotation simulation / 发布溯源图与轮换模拟</h2>
+    <p data-lang="en">release-graph build / release-graph verify authenticate
+    multi-artifact Ed25519 provenance DAGs with topological order, digest-bound
+    dependencies and release ancestry checks. trust simulate-rotation evaluates
+    candidate Keyring rotation, revocation and sunset policy against native
+    signed evidence. Export JSON, Markdown, SARIF and script-free offline HTML.
+    All ten earlier contracts remain byte-identical.</p>
+    <p data-lang="zh">发布图绑定源码、数据集、权重、多模态资产、SBOM、见证和账本；
+    轮换模拟预演撤销、密钥停用与门限丢失，不修改输入文件，支持 CI 门禁与离线报告。</p>
+    <pre>aegismark release-graph build --input manifest.json --graph-id release-001 \\
+  --signing-key publisher.key --output release-graph.json
+aegismark release-graph verify --input release-graph.json --keyring trust.json
+aegismark trust simulate-rotation --keyring baseline.json \\
+  --candidate-keyring candidate.json --input corpus.json --fail-on-quorum-loss</pre>
+    <a class="btn btn-primary" href="release-graph-and-rotation-sim.md">
+    Release graph &amp; rotation guide / 发布图与轮换双语指南</a>
+  </section>
   <section class="panel" id="custody-chain-gate-compare">
     <h2>v1.9.0 · Custody chain &amp; CI gate / 交接账本与 CI 门禁</h2>
     <p data-lang="en">chain build / chain verify link six Ed25519 custody stages
@@ -1017,6 +1035,11 @@ def build_pages_site(
         (ROOT / "docs/CUSTODY_CHAIN_AND_GATE_COMPARE.md").read_bytes(),
     )
     files_info: dict[str, dict[str, Any]] = {}
+    release_graph_guide_path = destination / "release-graph-and-rotation-sim.md"
+    atomic_write(
+        release_graph_guide_path,
+        (ROOT / "docs/RELEASE_GRAPH_AND_ROTATION_SIM.md").read_bytes(),
+    )
     for path in (
         index_path,
         target_dashboard,
@@ -1031,6 +1054,7 @@ def build_pages_site(
         disclosure_guide_path,
         trust_airgap_guide_path,
         custody_guide_path,
+        release_graph_guide_path,
         lineage_path,
     ):
         raw = path.read_bytes()

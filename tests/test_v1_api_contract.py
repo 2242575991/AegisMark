@@ -144,7 +144,7 @@ def test_v1_callable_parameters_keep_names_kinds_and_defaults(name) -> None:
 
 
 def test_release_metadata_is_stable_and_consistent() -> None:
-    assert __version__ == "1.9.0" and __all__ == ["__version__"]
+    assert __version__ == "1.10.0" and __all__ == ["__version__"]
     assert f'version = "{__version__}"' in (ROOT / "pyproject.toml").read_text(
         encoding="utf-8"
     )

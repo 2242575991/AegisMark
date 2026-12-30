@@ -71,7 +71,7 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
     from aegismark.vector import embed_svg
     from aegismark.web.trust import verify_trust_request
 
-    assert aegismark.__version__ == version("aegismark") == "1.9.0"
+    assert aegismark.__version__ == version("aegismark") == "1.10.0"
     package_metadata = metadata("aegismark")
     assert package_metadata["License-Expression"] == "Apache-2.0"
     assert set(package_metadata.get_all("License-File", [])) == {"LICENSE", "NOTICE"}
@@ -1250,7 +1250,92 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         assert not verify_custody_chain(changed_ledger, keyring=quorum_ring)[
             "verification_passed"
         ]
+        from aegismark.release_graph import (
+            build_release_graph,
+            render_release_graph_html,
+            verify_release_graph,
+        )
+        from aegismark.trust_rotation_sim import (
+            render_rotation_html,
+            rotation_exit_code,
+            simulate_rotation,
+        )
+
+        graph_nodes = [
+            {
+                "node_id": "source",
+                "artifact_kind": "source-watermark",
+                "artifact_sha256": "a" * 64,
+                "dependencies": [],
+            },
+            {
+                "node_id": "release",
+                "artifact_kind": "release-artifact",
+                "artifact_sha256": "b" * 64,
+                "dependencies": [{"node_id": "source", "artifact_sha256": "a" * 64}],
+            },
+        ]
+        release_graph = build_release_graph(
+            graph_nodes,
+            witness_private,
+            graph_id="wheel-release",
+            deliverables=["release"],
+            keyring=quorum_ring,
+        )
+        graph_verdict = verify_release_graph(release_graph, keyring=quorum_ring)
+        assert graph_verdict["verification_passed"]
+        assert "<script" not in render_release_graph_html(graph_verdict)
+        graph_file = quorum_root / "release-graph.json"
+        graph_file.write_text(json.dumps(release_graph), encoding="utf-8")
+        assert cli_json(
+            [
+                "release-graph",
+                "verify",
+                "--input",
+                str(graph_file),
+                "--keyring",
+                str(quorum_ring.path),
+            ]
+        )["verification_passed"]
+        rotation_before = Keyring.from_json(canonical_json(quorum_ring.to_dict()))
+        rotation_corpus = [
+            {
+                "artifact_id": "quorum",
+                "kind": "quorum",
+                "document": release_dsse,
+                "quorum_policy": {"threshold": 2, "distinct_owners": True},
+            },
+            {
+                "artifact_id": "graph",
+                "kind": "release-graph",
+                "document": release_graph,
+            },
+            {"artifact_id": "custody", "kind": "custody-chain", "document": ledger},
+            {
+                "artifact_id": "airgap",
+                "kind": "airgap-bundle",
+                "path": str(release_archive),
+            },
+        ]
+        assert (
+            simulate_rotation(rotation_before, quorum_ring, rotation_corpus)["summary"][
+                "unaffected"
+            ]
+            == 4
+        )
         quorum_ring.revoke_key(witness_public, "wheel witness revocation", timestamp=1)
+        simulation = simulate_rotation(
+            rotation_before,
+            quorum_ring,
+            rotation_corpus,
+            public_keys=[public, witness_public],
+        )
+        assert simulation["summary"]["quorum_below_threshold"] == 2
+        assert rotation_exit_code(simulation, True) == 1
+        assert "<script" not in render_rotation_html(simulation)
+        assert not verify_release_graph(
+            release_graph, keyring=quorum_ring, public_keys=[witness_public]
+        )["verification_passed"]
         assert not verify_custody_chain(
             ledger, keyring=quorum_ring, public_keys=[witness_public]
         )["verification_passed"]
@@ -1369,6 +1454,8 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         "custody_external_head_and_revocation_over_pins": True,
         "gate_regression_signed_waiver_expiry_and_ci_exit": True,
         "custody_gate_json_markdown_sarif_script_free_html": True,
+        "release_dag_signed_edges_topology_and_revocation": True,
+        "rotation_native_corpus_airgap_quorum_loss_and_ci_exit": True,
     }
 
 

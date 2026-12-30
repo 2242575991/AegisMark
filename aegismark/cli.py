@@ -71,6 +71,9 @@ def _parser(*, doctor_only: bool = False) -> argparse.ArgumentParser:
     from aegismark.custody_cli import add_commands as add_custody_commands
 
     add_custody_commands(commands)
+    from aegismark.release_graph_cli import add_commands as add_release_graph_commands
+
+    add_release_graph_commands(commands)
     from aegismark.trust.cli import add_commands
 
     add_commands(commands)
@@ -211,6 +214,10 @@ def _parser(*, doctor_only: bool = False) -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     command = args.command
+    if command == "release-graph":
+        from aegismark.release_graph_cli import run as run_release_graph
+
+        return run_release_graph(args)
     if command in {"chain", "gate"}:
         from aegismark.custody_cli import run as run_custody
 

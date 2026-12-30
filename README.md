@@ -17,11 +17,29 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 > - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
 > - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验图像、源码、SVG、WAV、PDF 和 Office 水印与篡改定位
 
-**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.9.0，新增信任库与回执卫生审计及多证明离线发布归档验证，并保留全部 v1.x API 兼容性契约。
+**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.10.0，新增信任库与回执卫生审计及多证明离线发布归档验证，并保留全部 v1.x API 兼容性契约。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
 
+
+## v1.10.0: Release DAG & key rotation simulation / 发布溯源图与密钥轮换模拟
+
+`release-graph build` and `release-graph verify` authenticate a deterministic
+Ed25519 release DAG connecting source watermarks, dataset manifests, streamed
+model weights, multimodal artifacts, CycloneDX/SPDX SBOMs, witness quorums and
+custody ledgers. Detect cycles, dangling references, cross-node SHA-256
+substitution and orphaned deliverables. Revocation overrides explicit pins.
+
+`trust simulate-rotation` verifies a native signed corpus against baseline and
+candidate Keyring snapshots without writes, classifying `unaffected`,
+`re_attestation_recommended`, `quorum_below_threshold` and
+`invalidated_by_revocation`. Use `--fail-on-quorum-loss` in CI. Both workflows
+export JSON, Markdown, SARIF 2.1.0 and escaped script-free offline HTML.
+发布图绑定每个节点及依赖摘要；轮换模拟预演撤销、门限丢失和密钥停用，保留十份既有契约。
+
+[Release graph & rotation guide / 双语指南](docs/RELEASE_GRAPH_AND_ROTATION_SIM.md)
+· [v1.10 additive contract](docs/schemas/v1.10-additions.json).
 
 ## v1.9.0: Custody chain & CI gate / 供应链交接账本与 CI 门禁
 
