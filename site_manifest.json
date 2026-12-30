@@ -1,0 +1,92 @@
+{
+  "project": "AegisMark",
+  "version": "1.8.0",
+  "live_url": "https://2242575991.github.io/AegisMark/",
+  "repository_url": "https://github.com/2242575991/AegisMark",
+  "generated_utc": "2026-12-30T04:36:32.691636Z",
+  "summary": {
+    "image_cases": 60,
+    "image_recovered": 57,
+    "rotation_cases": 9,
+    "rotation_recovered": 9,
+    "rotation_baseline_recovered": 0,
+    "vector_cases": 5,
+    "vector_expectations_met": 5,
+    "minimum_embedding_psnr_db": 41.34790882348432,
+    "mean_embedding_psnr_db": 41.648451844907136,
+    "source_expectations_met": 8,
+    "source_cases": 8,
+    "control_false_positives": 0,
+    "control_cases": 6,
+    "tamper_mask_iou": 1.0,
+    "audio_cases": 12,
+    "audio_expectations_met": 12,
+    "bundle_cases": 8,
+    "bundle_expectations_met": 8,
+    "pdf_cases": 12,
+    "pdf_expectations_met": 12,
+    "inspect_cases": 10,
+    "inspect_verified": 10,
+    "jsonld_receipts_preserved": 10,
+    "office_cases": 48,
+    "office_expectations_met": 48,
+    "audit_cases": 3,
+    "audit_expectations_met": 3,
+    "trust_cases": 17,
+    "trust_expectations_met": 17
+  },
+  "files": {
+    "index.html": {
+      "size_bytes": 42002,
+      "sha256": "4394ded2b58b36b874d6f4cf7ebb8fc7c0f642f6afeaa84abcdef1e5d6e4ec42"
+    },
+    "visual_audit_dashboard.html": {
+      "size_bytes": 1564325,
+      "sha256": "73c755de116a38ad5b370634162e2c890989315cd3f114c1b6f84267a1e4cb95"
+    },
+    ".nojekyll": {
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "studio.html": {
+      "size_bytes": 59205,
+      "sha256": "69129b6e130366fcfd60ad63602f41a28d8789aae336539e9ad1462fbcff4916"
+    },
+    "ci-cd-integration.md": {
+      "size_bytes": 10822,
+      "sha256": "c1de5cf2aa7f145fc71a10861720b42919f213fce654d0f670db033075113e1c"
+    },
+    "streaming-provenance.md": {
+      "size_bytes": 10708,
+      "sha256": "09f2245c9be539d86f24ba99f564e2161721578b15bb30e760f3d72b9c6105ed"
+    },
+    "dataset-and-policy.md": {
+      "size_bytes": 15530,
+      "sha256": "9781d5d2bf00132da5408dd4b686a5a65f8325924752b8d2f815defef12d271c"
+    },
+    "capsule-and-sbom-governance.md": {
+      "size_bytes": 10808,
+      "sha256": "9dbb13aa8e6e4939f3d62cd3ff9ef9586f453a7e83afadf262c75081a4af2f31"
+    },
+    "streaming-dataset-and-lineage-html.md": {
+      "size_bytes": 12266,
+      "sha256": "a6912f03612bd1fda39064817a021748c6d1ded48207babb22837bd8b6249b8e"
+    },
+    "quorum-and-policy-matrix.md": {
+      "size_bytes": 11970,
+      "sha256": "6aeb320eb5cd8930a15167ff0711551c4b2d611ceb890eec6151691cbada0d73"
+    },
+    "selective-disclosure-and-reproducibility.md": {
+      "size_bytes": 12543,
+      "sha256": "a3894bea11c383a2ecb24fb343375f0f1122ff6c4a9ab43ed02f9e37c8973e11"
+    },
+    "trust-audit-and-airgap-bundle.md": {
+      "size_bytes": 13030,
+      "sha256": "95a5dcb6c662bbb0a038900b9576bc7b3cae6ed43b8fb53207d5f8d49058c7ab"
+    },
+    "lineage-explorer.html": {
+      "size_bytes": 13354,
+      "sha256": "7e8fb7f2a744004b0163b80a3b613d0ecad528a675881de35305c04a04213522"
+    }
+  }
+}

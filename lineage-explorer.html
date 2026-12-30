@@ -1,0 +1,180 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gsAuETn3JXy4k7NuS+rMuVW9whjZo8TdP12C6cNttG8='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Provenance lineage</title><style>
+:root{color-scheme:light;--ink:#172d3d;--muted:#516878;--line:#d4e1e8}
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:var(--ink);
+font:15px/1.6 system-ui,sans-serif}header{background:#142e42;color:white;padding:28px}
+main{max-width:1500px;margin:auto;padding:24px}h1{margin:0}h2{font-size:19px}
+.scope{background:#fff5d9;border:1px solid #d4b967;padding:16px;border-radius:8px}
+.toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:20px 0}
+input,select,button{font:inherit;padding:8px;border:1px solid #a9bfcc;border-radius:6px}
+input{min-width:240px}button,.node{cursor:pointer}.canvas{overflow:auto;background:white;
+border:1px solid var(--line);border-radius:10px}svg{display:block;max-width:none}
+.node rect{fill:#e5f2fa;stroke:#3c7695;stroke-width:1.5}
+.node:focus rect,.node:hover rect{stroke:#14394e;stroke-width:3}
+.node text{fill:#172d3d;font:13px system-ui,sans-serif}
+.node .kind{font-size:11px;fill:#516878}.edge{fill:none;stroke:#7e96a5;stroke-width:1.5}
+.edge-label{font:10px system-ui,sans-serif;fill:#516878}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card,.detail,details{background:white;border:1px solid var(--line);border-radius:8px;
+padding:16px;margin:12px 0;overflow-wrap:anywhere}.card button{text-align:left;
+width:100%;background:#f1f7fb;color:var(--ink)}pre{white-space:pre-wrap;overflow-wrap:anywhere;
+font:13px/1.5 ui-monospace,Consolas,monospace}a{color:#175d7e}
+[hidden]{display:none!important}.muted{color:var(--muted)}
+</style></head><body><header><h1>Provenance lineage</h1><p>Self-contained offline explorer · AegisMark</p></header><main><aside class="scope"><strong>Evidence scope</strong><br>caller-supplied-audit-snapshot</aside><div class="toolbar"><label>Search <input id="search" type="search" placeholder="Filter labels and details"></label><label>Kind / role <select id="kind"><option value="">All</option><option value="artifact">artifact</option><option value="checkpoint">checkpoint</option><option value="policy">policy</option><option value="receipt">receipt</option><option value="signer">signer</option></select></label><output id="count" aria-live="polite"></output></div><div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1580 220" width="1580" height="220" role="group" aria-label="Provenance lineage graph"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#7e96a5"/></marker></defs><g data-source="n1b4bc6f2d4ee9b369232d1f7be277d375bba49750b32bfe06097dc73acd7b859" data-target="na9504765bceae97f0016934fb9455a731ba29836ba986a852b406fe6b0ac769e"><path class="edge" d="M910 90C1090 90,1090 90,1270 90" marker-end="url(#arrow)"/><text class="edge-label" x="1090" y="84" text-anchor="middle">policy verdict</text></g><g data-source="naffaca4a4108fa6baf91e0d792e41a6490618b6bc1dd12c107e1f6657402f3cb" data-target="nd90c40224e0c5e256889ad1bbc35f8715f5fe1a3f486f8f84f38c2066ff867af"><path class="edge" d="M290 90C315 90,315 90,340 90" marker-end="url(#arrow)"/><text class="edge-label" x="315" y="84" text-anchor="middle">has receipt</text></g><g data-source="nd90c40224e0c5e256889ad1bbc35f8715f5fe1a3f486f8f84f38c2066ff867af" data-target="n1b4bc6f2d4ee9b369232d1f7be277d375bba49750b32bfe06097dc73acd7b859"><path class="edge" d="M600 90C625 90,625 90,650 90" marker-end="url(#arrow)"/><text class="edge-label" x="625" y="84" text-anchor="middle">signed by</text></g><g class="node" data-item="n1b4bc6f2d4ee9b369232d1f7be277d375bba49750b32bfe06097dc73acd7b859" data-node="n1b4bc6f2d4ee9b369232d1f7be277d375bba49750b32bfe06097dc73acd7b859" data-kind="signer" data-search="HMAC-SHA256 (shared secret) {
+  &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+  &quot;trust_state&quot;: &quot;unreported&quot;
+}" tabindex="0" role="button" aria-label="HMAC-SHA256 (shared secret)"><title>HMAC-SHA256 (shared secret)</title><rect x="650" y="55" width="260" height="76" rx="9"/><text class="kind" x="662" y="78">signer</text><text x="662" y="106">HMAC-SHA256 (shared secret)</text></g><g class="node" data-item="na9504765bceae97f0016934fb9455a731ba29836ba986a852b406fe6b0ac769e" data-node="na9504765bceae97f0016934fb9455a731ba29836ba986a852b406fe6b0ac769e" data-kind="policy" data-search="policy FAIL {
+  &quot;policy_passed&quot;: false,
+  &quot;reason&quot;: &quot;Illustrative snapshot&quot;
+}" tabindex="0" role="button" aria-label="policy FAIL"><title>policy FAIL</title><rect x="1270" y="55" width="260" height="76" rx="9"/><text class="kind" x="1282" y="78">policy</text><text x="1282" y="106">policy FAIL</text></g><g class="node" data-item="naffaca4a4108fa6baf91e0d792e41a6490618b6bc1dd12c107e1f6657402f3cb" data-node="naffaca4a4108fa6baf91e0d792e41a6490618b6bc1dd12c107e1f6657402f3cb" data-kind="artifact" data-search="illustrative/corpus.jsonl {
+  &quot;sha256&quot;: null,
+  &quot;status&quot;: &quot;unverified&quot;
+}" tabindex="0" role="button" aria-label="illustrative/corpus.jsonl"><title>illustrative/corpus.jsonl</title><rect x="30" y="55" width="260" height="76" rx="9"/><text class="kind" x="42" y="78">artifact</text><text x="42" y="106">illustrative/corpus.jsonl</text></g><g class="node" data-item="nd90c40224e0c5e256889ad1bbc35f8715f5fe1a3f486f8f84f38c2066ff867af" data-node="nd90c40224e0c5e256889ad1bbc35f8715f5fe1a3f486f8f84f38c2066ff867af" data-kind="receipt" data-search="receipt sha256:9651ed933f341c2088ce286a2a1243fd5098367f127fc930c6307e252aa82341 {
+  &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+  &quot;statement&quot;: {
+    &quot;kind&quot;: &quot;illustrative-dataset-snapshot&quot;,
+    &quot;note&quot;: &quot;Example metadata only; no artifact verification.&quot;
+  }
+}" tabindex="0" role="button" aria-label="receipt sha256:9651ed933f341c2088ce286a2a1243fd5098367f127fc930c6307e252aa82341"><title>receipt sha256:9651ed933f341c2088ce286a2a1243fd5098367f127fc930c6307e252aa82341</title><rect x="340" y="55" width="260" height="76" rx="9"/><text class="kind" x="352" y="78">receipt</text><text x="352" y="106">receipt sha256:9651ed933f341…</text></g></svg></div><p class="muted">Select a node for its evidence details.</p><article class="detail" id="detail-n1b4bc6f2d4ee9b369232d1f7be277d375bba49750b32bfe06097dc73acd7b859" tabindex="-1" hidden><h2>HMAC-SHA256 (shared secret)</h2><pre>{
+  &quot;details&quot;: {
+    &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+    &quot;trust_state&quot;: &quot;unreported&quot;
+  },
+  &quot;id&quot;: &quot;n1b4bc6f2d4ee9b369232d1f7be277d375bba49750b32bfe06097dc73acd7b859&quot;,
+  &quot;kind&quot;: &quot;signer&quot;,
+  &quot;label&quot;: &quot;HMAC-SHA256 (shared secret)&quot;
+}</pre></article><article class="detail" id="detail-na9504765bceae97f0016934fb9455a731ba29836ba986a852b406fe6b0ac769e" tabindex="-1" hidden><h2>policy FAIL</h2><pre>{
+  &quot;details&quot;: {
+    &quot;policy_passed&quot;: false,
+    &quot;reason&quot;: &quot;Illustrative snapshot&quot;
+  },
+  &quot;id&quot;: &quot;na9504765bceae97f0016934fb9455a731ba29836ba986a852b406fe6b0ac769e&quot;,
+  &quot;kind&quot;: &quot;policy&quot;,
+  &quot;label&quot;: &quot;policy FAIL&quot;
+}</pre></article><article class="detail" id="detail-naffaca4a4108fa6baf91e0d792e41a6490618b6bc1dd12c107e1f6657402f3cb" tabindex="-1" hidden><h2>illustrative/corpus.jsonl</h2><pre>{
+  &quot;details&quot;: {
+    &quot;sha256&quot;: null,
+    &quot;status&quot;: &quot;unverified&quot;
+  },
+  &quot;id&quot;: &quot;naffaca4a4108fa6baf91e0d792e41a6490618b6bc1dd12c107e1f6657402f3cb&quot;,
+  &quot;kind&quot;: &quot;artifact&quot;,
+  &quot;label&quot;: &quot;illustrative/corpus.jsonl&quot;
+}</pre></article><article class="detail" id="detail-nd90c40224e0c5e256889ad1bbc35f8715f5fe1a3f486f8f84f38c2066ff867af" tabindex="-1" hidden><h2>receipt sha256:9651ed933f341c2088ce286a2a1243fd5098367f127fc930c6307e252aa82341</h2><pre>{
+  &quot;details&quot;: {
+    &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+    &quot;statement&quot;: {
+      &quot;kind&quot;: &quot;illustrative-dataset-snapshot&quot;,
+      &quot;note&quot;: &quot;Example metadata only; no artifact verification.&quot;
+    }
+  },
+  &quot;id&quot;: &quot;nd90c40224e0c5e256889ad1bbc35f8715f5fe1a3f486f8f84f38c2066ff867af&quot;,
+  &quot;kind&quot;: &quot;receipt&quot;,
+  &quot;label&quot;: &quot;receipt sha256:9651ed933f341c2088ce286a2a1243fd5098367f127fc930c6307e252aa82341&quot;
+}</pre></article><details><summary>Raw JSON inspector</summary><pre id="raw-json">{
+  &quot;edges&quot;: [
+    {
+      &quot;label&quot;: &quot;policy verdict&quot;,
+      &quot;source&quot;: &quot;n1b4bc6f2d4ee9b369232d1f7be277d375bba49750b32bfe06097dc73acd7b859&quot;,
+      &quot;target&quot;: &quot;na9504765bceae97f0016934fb9455a731ba29836ba986a852b406fe6b0ac769e&quot;
+    },
+    {
+      &quot;label&quot;: &quot;has receipt&quot;,
+      &quot;source&quot;: &quot;naffaca4a4108fa6baf91e0d792e41a6490618b6bc1dd12c107e1f6657402f3cb&quot;,
+      &quot;target&quot;: &quot;nd90c40224e0c5e256889ad1bbc35f8715f5fe1a3f486f8f84f38c2066ff867af&quot;
+    },
+    {
+      &quot;label&quot;: &quot;signed by&quot;,
+      &quot;source&quot;: &quot;nd90c40224e0c5e256889ad1bbc35f8715f5fe1a3f486f8f84f38c2066ff867af&quot;,
+      &quot;target&quot;: &quot;n1b4bc6f2d4ee9b369232d1f7be277d375bba49750b32bfe06097dc73acd7b859&quot;
+    }
+  ],
+  &quot;evidence_scope&quot;: &quot;caller-supplied-audit-snapshot&quot;,
+  &quot;kind&quot;: &quot;aegismark-lineage-graph&quot;,
+  &quot;nodes&quot;: [
+    {
+      &quot;details&quot;: {
+        &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+        &quot;trust_state&quot;: &quot;unreported&quot;
+      },
+      &quot;id&quot;: &quot;n1b4bc6f2d4ee9b369232d1f7be277d375bba49750b32bfe06097dc73acd7b859&quot;,
+      &quot;kind&quot;: &quot;signer&quot;,
+      &quot;label&quot;: &quot;HMAC-SHA256 (shared secret)&quot;
+    },
+    {
+      &quot;details&quot;: {
+        &quot;policy_passed&quot;: false,
+        &quot;reason&quot;: &quot;Illustrative snapshot&quot;
+      },
+      &quot;id&quot;: &quot;na9504765bceae97f0016934fb9455a731ba29836ba986a852b406fe6b0ac769e&quot;,
+      &quot;kind&quot;: &quot;policy&quot;,
+      &quot;label&quot;: &quot;policy FAIL&quot;
+    },
+    {
+      &quot;details&quot;: {
+        &quot;sha256&quot;: null,
+        &quot;status&quot;: &quot;unverified&quot;
+      },
+      &quot;id&quot;: &quot;naffaca4a4108fa6baf91e0d792e41a6490618b6bc1dd12c107e1f6657402f3cb&quot;,
+      &quot;kind&quot;: &quot;artifact&quot;,
+      &quot;label&quot;: &quot;illustrative/corpus.jsonl&quot;
+    },
+    {
+      &quot;details&quot;: {
+        &quot;algorithm&quot;: &quot;HMAC-SHA256&quot;,
+        &quot;statement&quot;: {
+          &quot;kind&quot;: &quot;illustrative-dataset-snapshot&quot;,
+          &quot;note&quot;: &quot;Example metadata only; no artifact verification.&quot;
+        }
+      },
+      &quot;id&quot;: &quot;nd90c40224e0c5e256889ad1bbc35f8715f5fe1a3f486f8f84f38c2066ff867af&quot;,
+      &quot;kind&quot;: &quot;receipt&quot;,
+      &quot;label&quot;: &quot;receipt sha256:9651ed933f341c2088ce286a2a1243fd5098367f127fc930c6307e252aa82341&quot;
+    }
+  ],
+  &quot;schema_version&quot;: 1
+}</pre></details></main><script>
+(() => {
+  'use strict';
+  const search = document.getElementById('search');
+  const kind = document.getElementById('kind');
+  const items = Array.from(document.querySelectorAll('[data-item]'));
+  const details = Array.from(document.querySelectorAll('.detail'));
+  function show(id) {
+    details.forEach(card => { card.hidden = card.id !== 'detail-' + id; });
+    const card = document.getElementById('detail-' + id);
+    if (card) { card.focus(); }
+  }
+  document.querySelectorAll('[data-node]').forEach(el => {
+    el.addEventListener('click', () => show(el.dataset.node));
+    el.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault(); show(el.dataset.node);
+      }
+    });
+  });
+  function filter() {
+    const needle = search.value.toLocaleLowerCase();
+    let count = 0;
+    const visible = new Set();
+    items.forEach(el => {
+      const pass = (!kind.value || el.dataset.kind === kind.value)
+        && el.dataset.search.toLocaleLowerCase().includes(needle);
+      el.hidden = !pass;
+      if (el.namespaceURI === 'http://www.w3.org/2000/svg')
+        el.style.display = pass ? '' : 'none';
+      if (pass) { count++; visible.add(el.dataset.item); }
+    });
+    document.querySelectorAll('[data-source]').forEach(el => {
+      const both = visible.has(el.dataset.source) && visible.has(el.dataset.target);
+      el.style.display = both
+        ? '' : 'none';
+    });
+    details.forEach(card => {
+      if (!visible.has(card.id.slice(7))) card.hidden = true;
+    });
+    document.getElementById('count').textContent = count + ' shown / ' + items.length;
+  }
+  search.addEventListener('input', filter);
+  kind.addEventListener('change', filter);
+  filter();
+})();
+</script></body></html>
