@@ -71,7 +71,7 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
     from aegismark.vector import embed_svg
     from aegismark.web.trust import verify_trust_request
 
-    assert aegismark.__version__ == version("aegismark") == "1.7.0"
+    assert aegismark.__version__ == version("aegismark") == "1.8.0"
     package_metadata = metadata("aegismark")
     assert package_metadata["License-Expression"] == "Apache-2.0"
     assert set(package_metadata.get_all("License-File", [])) == {"LICENSE", "NOTICE"}
@@ -994,7 +994,93 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         assert not compare_artifacts({"watermark_ber": 0}, {"watermark_ber": 0.1})[
             "equivalent"
         ]
+        from aegismark.airgap_bundle import pack_airgap_bundle, verify_airgap_bundle
+        from aegismark.crypto.asymmetric import canonical_json
+        from aegismark.quorum import cosign_intoto
+        from aegismark.sbom import attest_intoto
+        from aegismark.trust_audit import audit_trust, render_trust_audit_sarif
+
+        release_root = root / "airgap-release"
+        release_root.mkdir()
+        release_pdf = embed_pdf(
+            make_minimal_pdf(), owner=owner, timestamp=0, signing_key=private
+        )
+        (release_root / "manual.pdf").write_bytes(release_pdf)
+        for name, timestamp in (("linux.json", 1), ("windows.json", 2)):
+            (release_root / name).write_bytes(
+                canonical_json({"timestamp": timestamp, "payload": "same"})
+            )
+        release_sbom = attest_sbom(
+            generate_sbom(release_root, name="Wheel release", timestamp=0),
+            release_root,
+            owner,
+            signing_key=private,
+            timestamp=0,
+        )
+        (release_root / "sbom.json").write_bytes(canonical_json(release_sbom))
+        release_dsse = cosign_intoto(
+            attest_intoto(release_sbom, private), witness_private, keyring=quorum_ring
+        )
+        (release_root / "witnesses.json").write_bytes(canonical_json(release_dsse))
+        release_proof = create_redacted_proof(
+            {"artifact_sha256": hashlib.sha256(release_pdf).hexdigest()},
+            private,
+            disclose=["/artifact_sha256"],
+        )
+        (release_root / "redacted.json").write_bytes(canonical_json(release_proof))
+        release_repro = compare_artifacts(
+            release_root / "linux.json",
+            release_root / "windows.json",
+            policy={"volatile_timestamps": ["/timestamp"]},
+        )
+        (release_root / "repro.json").write_bytes(canonical_json(release_repro))
+        release_archive = root / "release.airgap.zip"
+        release_packed = pack_airgap_bundle(
+            release_root, release_archive, signing_key=private, keyring=quorum_ring
+        )
+        assert release_packed["verification"]["verification_passed"]
+        assert verify_airgap_bundle(release_archive, keyring=quorum_ring)[
+            "verification_passed"
+        ]
+        assert not verify_airgap_bundle(release_archive)["verification_passed"]
+        assert cli_json(
+            [
+                "bundle",
+                "verify-airgap",
+                "--input",
+                str(release_archive),
+                "--keyring",
+                str(quorum_ring.path),
+            ]
+        )["verification_passed"]
+        hygiene = audit_trust(
+            quorum_ring, receipts=[release_dsse], at_time=100, fail_on="error"
+        )
+        assert hygiene["audit_passed"]
+        assert json.loads(render_trust_audit_sarif(hygiene))["version"] == "2.1.0"
+        assert cli_json(
+            [
+                "trust",
+                "audit",
+                "--keyring",
+                str(quorum_ring.path),
+                "--receipt",
+                str(release_root / "witnesses.json"),
+                "--at-time",
+                "100",
+                "--fail-on",
+                "error",
+            ]
+        )["audit_passed"]
         quorum_ring.revoke_key(witness_public, "wheel witness revocation", timestamp=1)
+        assert not verify_airgap_bundle(
+            release_archive, keyring=quorum_ring, public_keys=[public, witness_public]
+        )["verification_passed"]
+        revoked_audit = audit_trust(quorum_ring, receipts=[release_dsse], at_time=100)
+        assert any(
+            row["rule_id"] == "trust.revoked_reference"
+            for row in revoked_audit["findings"]
+        )
         assert not verify_redacted_proof(
             witnessed, keyring=quorum_ring, public_keys=[public, witness_public]
         )["verification_passed"]
@@ -1082,6 +1168,9 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         "repro_explicit_normalization_and_strict_watermark_drift": True,
         "repro_json_markdown_sarif_script_free_html": True,
         "repro_packaged_wheel_members_compared": True,
+        "trust_hygiene_ci_gate_sarif_and_revocation": True,
+        "airgap_root_sbom_quorum_disclosure_and_replayed_repro": True,
+        "airgap_external_revocation_overrides_bundled_snapshot": True,
     }
 
 

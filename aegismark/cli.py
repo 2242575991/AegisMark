@@ -779,6 +779,10 @@ def _add_multimodal_commands(commands: Any) -> None:
     ):
         group = commands.add_parser(modality, help=f"{modality} provenance")
         subs = group.add_subparsers(dest="operation", required=True)
+        if modality == "bundle":
+            from aegismark.release_governance_cli import add_bundle_commands
+
+            add_bundle_commands(subs)
         for operation in operations:
             sub = subs.add_parser(operation)
             keys = sub.add_mutually_exclusive_group()
@@ -819,6 +823,10 @@ def _add_multimodal_commands(commands: Any) -> None:
 
 
 def _run_multimodal(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
+    if args.command == "bundle" and args.operation in {"pack-airgap", "verify-airgap"}:
+        from aegismark.release_governance_cli import run as run_release_governance
+
+        return run_release_governance(args)
     if args.command == "bundle":
         from aegismark.bundle import BUNDLE_NAME, create_bundle, verify_bundle
 

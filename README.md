@@ -17,11 +17,29 @@ Open-Source Multimodal Digital Watermarking & Supply-Chain Provenance Security T
 > - **Ed25519 自举签名正式版下载**：[`GitHub Releases`](https://github.com/2242575991/AegisMark/releases)（自动附带 `.whl`、`.tar.gz`、离线审计 HTML、`SHA256SUMS.txt` 与 `RELEASE_PROVENANCE_RECEIPT.json` 公钥溯源回执）
 > - **本地双语交互式 Web Studio**：安装后执行 `aegismark studio --open-browser` 即可在 `http://127.0.0.1:8765` 体验图像、源码、SVG、WAV、PDF 和 Office 水印与篡改定位
 
-**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.7.0，新增选择性披露 Merkle 溯源证明与跨环境复现等价检查，并保留全部 v1.x API 兼容性契约。
+**给图像、SVG 矢量图、WAV 音频、PDF 与 Office 文档、Python 源码和技术 Markdown 嵌入可验证的发布者标识，以统一签名清单绑定跨模态资产，提供十模态通用取证、并行目录审计与无损图像块级篡改定位。** AegisMark 是以 Python 实现的原创工程项目：组合标准信号处理和标准密码组件，公开协议、容量约束、测试和真实基准结果。当前稳定版本为 1.8.0，新增信任库与回执卫生审计及多证明离线发布归档验证，并保留全部 v1.x API 兼容性契约。
 
 Python ≥ 3.10；依赖 NumPy、SciPy、Pillow、cryptography；Apache-2.0 开源。
 
 
+
+## v1.8.0: Trust hygiene & air-gap bundles / 信任卫生与离线发布归档
+
+`trust audit` 统一检查 Keyring、回执、DSSE/门限、检查点、RFC 6962 证明、胶囊与
+选择性披露证明，提供确定性的 JSON、Markdown、SARIF 2.1.0 和无脚本离线 HTML。
+通过显式 `--at-time` 与 `--fail-on` 在 CI 中控制密钥有效窗口及严重级别门禁。
+`bundle pack-airgap` 与 `bundle verify-airgap` 将多模态作品、签名 SBOM、独立见证、
+披露证明和复现等价回执封装在规范 SHA-256 清单与 Ed25519 根回执下，离线重算关联
+摘要和复现结果。外部撤销策略始终生效，危险归档路径与超限解压均拒绝。
+
+```bash
+aegismark trust audit --keyring trust.json --receipt witnesses.json --at-time 1798675200 --fail-on error --format sarif --output trust-audit.sarif
+aegismark bundle pack-airgap --input-dir release --keyring trust.json --signing-key issuer.pem --output release.airgap.zip
+aegismark bundle verify-airgap --input release.airgap.zip --keyring trust.json --format html --output release-verification.html
+```
+
+参见 [EN/中文信任审计与离线归档指南](docs/TRUST_AUDIT_AND_AIRGAP_BUNDLE.md) 和
+[v1.8 增量契约](docs/schemas/v1.8-additions.json)。八份旧契约逐字节保留。
 
 ## v1.7.0: Selective disclosure & reproducibility / 选择性披露与跨环境复现
 

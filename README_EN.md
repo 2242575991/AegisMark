@@ -16,11 +16,32 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.7.0 is the stable release, adding selective-disclosure Merkle provenance proofs and cross-environment reproducibility comparisons alongside AI/RAG dataset provenance and policy-as-code gates, with explicit formats, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.8.0 is the stable release, adding trust-store hygiene audits and multi-proof air-gapped release verification alongside AI/RAG dataset provenance and policy-as-code gates, with explicit formats, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
 
+
+## v1.8.0: Trust hygiene & air-gap bundles / 信任卫生与离线发布归档
+
+`trust audit` checks key windows, receipt signer pins and revocations, quorum
+owners, signed checkpoints, RFC 6962 proofs, capsules and selective disclosures.
+JSON, Markdown, SARIF 2.1.0 and script-free offline HTML reports use an explicit
+evaluation epoch and configurable `--fail-on` CI gates. `bundle pack-airgap`
+and `bundle verify-airgap` combine multimodal artifacts, signed SBOM DSSE quorum,
+redacted subject proofs and replayed `repro-check` receipts under a canonical
+SHA-256 inventory and Ed25519 root receipt. External revocations override stale
+bundled policy. Unsafe paths, excessive expansion and digest mismatches reject.
+
+```bash
+aegismark trust audit --keyring trust.json --receipt witnesses.json --at-time 1798675200 --fail-on error --format sarif --output trust-audit.sarif
+aegismark bundle pack-airgap --input-dir release --keyring trust.json --signing-key issuer.pem --output release.airgap.zip
+aegismark bundle verify-airgap --input release.airgap.zip --keyring trust.json --format html --output release-verification.html
+```
+
+See the [EN/中文 trust audit and air-gap guide](docs/TRUST_AUDIT_AND_AIRGAP_BUNDLE.md)
+and [v1.8 additive contract](docs/schemas/v1.8-additions.json). All eight earlier
+contract files remain byte-identical.
 
 ## v1.7.0: Selective disclosure & reproducibility / 选择性披露与跨环境复现
 

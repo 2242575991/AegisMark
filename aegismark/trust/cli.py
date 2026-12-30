@@ -40,6 +40,9 @@ def add_commands(commands: Any) -> None:
             sub.add_argument("--reason", required=True)
         if operation in {"add", "rotate", "revoke"}:
             sub.add_argument("--timestamp", type=int)
+    from aegismark.release_governance_cli import add_trust_command
+
+    add_trust_command(operations)
     log = commands.add_parser("log", help="checkpointed receipt transparency evidence")
     operations = log.add_subparsers(dest="operation", required=True)
     for operation in ("append", "verify", "prove", "checkpoint"):
@@ -93,6 +96,10 @@ def _protect(output: Path, *inputs: Path | None) -> None:
 
 
 def run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
+    if args.command == "trust" and args.operation == "audit":
+        from aegismark.release_governance_cli import run as run_release_governance
+
+        return run_release_governance(args)
     if args.command == "trust":
         if args.operation == "init":
             return Keyring.init_keyring(args.keyring).to_dict(), 0

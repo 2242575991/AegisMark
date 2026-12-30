@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.8.0 — 2026-12-30
+
+- Added `trust audit` with deterministic key-window, revocation, pin, owner,
+  policy and RFC 6962 coverage findings; JSON, Markdown, SARIF 2.1.0 and
+  script-free escaped HTML reports; configurable CI severity gates.
+- Added `bundle pack-airgap` / `bundle verify-airgap`: canonical SHA-256 member
+  inventory and Ed25519 root receipt, signed SBOM/DSSE witness quorum, selective
+  disclosure and replayed reproducibility evidence with cross-artifact checks.
+- Enforced external trust and revocation precedence, safe portable paths,
+  bounded ZIP expansion, deterministic packaging and atomic failed-pack behavior.
+- Froze all eight earlier contracts and complete additive SDK signatures in
+  the Draft 2020-12 v1.8 contract; added bilingual documentation and wheel smoke.
+
 ## v1.7.0 — 2026-12-30
 
 - Add salted, domain-separated SHA-256 selective-disclosure provenance trees

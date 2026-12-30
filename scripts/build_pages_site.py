@@ -642,6 +642,24 @@ aegismark capsule inspect --input release.aegismark-capsule.zip --format html</p
     Illustrative lineage snapshot / 示例溯源快照浏览</a>
   </section>
 
+  <section class="panel" id="trust-audit-airgap">
+    <h2>v1.8.0 · Trust audit &amp; air-gap release / 信任审计与离线发布</h2>
+    <p data-lang="en">Deterministic key windows, revocations, signer pins,
+    quorum owners and RFC 6962 coverage. Offline multi-proof releases combine
+    signed SBOM DSSE witnesses, selective disclosure and replayed equivalence
+    under a canonical SHA-256 inventory and external Ed25519 root trust.</p>
+    <p data-lang="zh">以显式审计时间和严重级别门禁检查密钥、撤销与透明日志证明。
+    多模态发布归档统一校验 SBOM DSSE、独立见证、披露证明与复现回执；
+    八份旧契约逐字节保留，外部撤销策略优先。</p>
+    <pre>aegismark trust audit --keyring trust.json --at-time 1798675200 \\
+  --fail-on error --format sarif
+aegismark bundle pack-airgap --input-dir release --keyring trust.json \\
+  --signing-key issuer.pem --output release.airgap.zip
+aegismark bundle verify-airgap --input release.airgap.zip --keyring trust.json \\
+  --format html --output release-verification.html</pre>
+    <a class="btn btn-primary" href="trust-audit-and-airgap-bundle.md">
+    Trust audit &amp; air-gap guide / 信任审计与离线归档双语指南</a>
+  </section>
   <section class="panel" id="selective-disclosure-reproducibility">
     <h2>Selective disclosure &amp; reproducibility / 选择性披露与跨环境复现</h2>
     <p data-lang="en">v1.7.0 adds salted Merkle claim commitments, Ed25519 root
@@ -941,6 +959,11 @@ def build_pages_site(
         disclosure_guide_path,
         (ROOT / "docs/SELECTIVE_DISCLOSURE_AND_REPRODUCIBILITY.md").read_bytes(),
     )
+    trust_airgap_guide_path = destination / "trust-audit-and-airgap-bundle.md"
+    atomic_write(
+        trust_airgap_guide_path,
+        (ROOT / "docs/TRUST_AUDIT_AND_AIRGAP_BUNDLE.md").read_bytes(),
+    )
 
     lineage_path = destination / "lineage-explorer.html"
     illustrative_graph = build_lineage_graph(
@@ -982,6 +1005,7 @@ def build_pages_site(
         streaming_html_guide_path,
         quorum_guide_path,
         disclosure_guide_path,
+        trust_airgap_guide_path,
         lineage_path,
     ):
         raw = path.read_bytes()

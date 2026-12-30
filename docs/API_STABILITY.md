@@ -1,4 +1,11 @@
-# AegisMark 1.7.0 API stability contract
+# AegisMark 1.8.0 API stability contract
+
+v1.8.0 adds `trust audit`, `bundle pack-airgap` and `bundle verify-airgap`, plus
+`aegismark.trust_audit` and `aegismark.airgap_bundle`. All eight v1.0–v1.7
+contracts remain byte-identical. See [v1.8 additions](schemas/v1.8-additions.json)
+and the [EN/中文 guide](TRUST_AUDIT_AND_AIRGAP_BUNDLE.md). Explicit audit epochs
+and severity gates are deterministic. Release inventories require external
+Ed25519 trust, reject revoked witnesses and replay subject equivalence.
 
 v1.7.0 adds `redact-proof create/verify/cosign` and `repro-check`, plus
 `aegismark.redacted_proof` and `aegismark.repro_check`. All seven v1.0?v1.6
