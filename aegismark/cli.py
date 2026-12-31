@@ -74,6 +74,9 @@ def _parser(*, doctor_only: bool = False) -> argparse.ArgumentParser:
     from aegismark.release_graph_cli import add_commands as add_release_graph_commands
 
     add_release_graph_commands(commands)
+    from aegismark.fleet_incident_cli import add_commands as add_fleet_commands
+
+    add_fleet_commands(commands)
     from aegismark.trust.cli import add_commands
 
     add_commands(commands)
@@ -214,6 +217,10 @@ def _parser(*, doctor_only: bool = False) -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     command = args.command
+    if command in {"fleet-benchmark", "incident"}:
+        from aegismark.fleet_incident_cli import run as run_fleet_incident
+
+        return run_fleet_incident(args)
     if command == "release-graph":
         from aegismark.release_graph_cli import run as run_release_graph
 

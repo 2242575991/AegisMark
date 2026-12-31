@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.11.0 — 2026-12-31
+
+- Add deterministic ten-modality fleet benchmarks with Ed25519-signed receipts,
+  measured BER/erasure coverage and recovery/tamper regression CI gates.
+- Add native-verified incident digest tracing across release DAGs, custody chains,
+  air-gap archives, SBOMs and transparency checkpoints, with witness quorum loss
+  and prioritized containment/re-signing reports.
+- Export JSON, Markdown, SARIF 2.1.0 and escaped script-free HTML; preserve eleven
+  frozen contracts and freeze complete v1.11 callable/wire schemas.
+
 ## v1.10.0 — 2026-12-30
 
 - Add signed deterministic release provenance DAG build/verify with full-key trust, digest-bound dependencies, ancestry gates and optional streamed artifact hashing.

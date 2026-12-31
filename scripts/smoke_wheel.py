@@ -71,7 +71,7 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
     from aegismark.vector import embed_svg
     from aegismark.web.trust import verify_trust_request
 
-    assert aegismark.__version__ == version("aegismark") == "1.10.0"
+    assert aegismark.__version__ == version("aegismark") == "1.11.0"
     package_metadata = metadata("aegismark")
     assert package_metadata["License-Expression"] == "Apache-2.0"
     assert set(package_metadata.get_all("License-File", [])) == {"LICENSE", "NOTICE"}
@@ -1298,6 +1298,37 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
             ]
         )["verification_passed"]
         rotation_before = Keyring.from_json(canonical_json(quorum_ring.to_dict()))
+        from aegismark.fleet_benchmark import (
+            compare_fleet_benchmarks,
+            run_fleet_benchmark,
+            verify_fleet_benchmark,
+        )
+        from aegismark.incident_trace import (
+            incident_exit_code,
+            render_incident_html,
+            trace_incident,
+        )
+
+        fleet_receipt = run_fleet_benchmark(witness_private)
+        assert len(fleet_receipt["rows"]) == 33
+        assert verify_fleet_benchmark(fleet_receipt, keyring=rotation_before)
+        assert compare_fleet_benchmarks(
+            fleet_receipt, fleet_receipt, keyring=rotation_before
+        )["comparison_passed"]
+        incident_report = trace_incident(
+            [
+                {
+                    "artifact_id": "graph",
+                    "kind": "release-graph",
+                    "document": release_graph,
+                }
+            ],
+            [{"kind": "artifact_sha256", "value": "a" * 64}],
+            keyring=rotation_before,
+        )
+        assert incident_report["impacted_release_artifacts"] == ["b" * 64]
+        assert incident_exit_code(incident_report, True) == 1
+        assert "<script" not in render_incident_html(incident_report)
         rotation_corpus = [
             {
                 "artifact_id": "quorum",
@@ -1456,6 +1487,8 @@ def smoke_wheel(wheel: Path) -> dict[str, Any]:
         "custody_gate_json_markdown_sarif_script_free_html": True,
         "release_dag_signed_edges_topology_and_revocation": True,
         "rotation_native_corpus_airgap_quorum_loss_and_ci_exit": True,
+        "fleet_signed_ten_modality_matrix_and_authenticated_compare": True,
+        "incident_native_digest_trace_and_impact_ci_gate": True,
     }
 
 

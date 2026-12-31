@@ -310,7 +310,7 @@ def test_bilingual_docs_and_pages_guide_manifest(tmp_path):
         manifest["files"][guide.name]["sha256"]
         == hashlib.sha256(guide.read_bytes()).hexdigest()
     )
-    assert manifest["version"] == "1.10.0"
+    assert manifest["version"] == "1.11.0"
 
 
 @pytest.mark.parametrize(

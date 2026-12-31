@@ -1,4 +1,8 @@
-# AegisMark 1.10.0 API stability contract
+# AegisMark 1.11.0 API stability contract
+
+v1.11.0 adds `fleet-benchmark run`, `fleet-benchmark compare` and `incident trace`.
+All eleven earlier contracts remain byte-identical. See [v1.11 additions](schemas/v1.11-additions.json)
+and the [EN/中文 guide](FLEET_BENCHMARK_AND_INCIDENT_TRACE.md) for metric and trust scope.
 
 v1.10.0 adds `release-graph build`, `release-graph verify` and `trust simulate-rotation`.
 The ten earlier frozen schemas remain byte-identical; see the

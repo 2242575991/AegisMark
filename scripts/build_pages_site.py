@@ -661,6 +661,12 @@ aegismark bundle verify-airgap --input release.airgap.zip --keyring trust.json \
     Trust audit &amp; air-gap guide / 信任审计与离线归档双语指南</a>
   </section>
   <section class="panel" id="release-graph-rotation-sim">
+    <h2>v1.11.0 · Fleet regression &amp; incident trace / 鲁棒性回退与事件溯源</h2>
+    <p><code>fleet-benchmark run</code>, <code>fleet-benchmark compare</code>,
+    <code>incident trace</code>: signed ten-modality measurements, BER/coverage
+    regression gates, authenticated blast radius and witness quorum degradation.</p>
+    <a class="btn btn-primary" href="fleet-benchmark-and-incident-trace.md">
+    English / 中文 guide</a>
     <h2>v1.10.0 · Release DAG &amp; rotation simulation / 发布溯源图与轮换模拟</h2>
     <p data-lang="en">release-graph build / release-graph verify authenticate
     multi-artifact Ed25519 provenance DAGs with topological order, digest-bound
@@ -1040,6 +1046,11 @@ def build_pages_site(
         release_graph_guide_path,
         (ROOT / "docs/RELEASE_GRAPH_AND_ROTATION_SIM.md").read_bytes(),
     )
+    fleet_guide_path = destination / "fleet-benchmark-and-incident-trace.md"
+    atomic_write(
+        fleet_guide_path,
+        (ROOT / "docs/FLEET_BENCHMARK_AND_INCIDENT_TRACE.md").read_bytes(),
+    )
     for path in (
         index_path,
         target_dashboard,
@@ -1055,6 +1066,7 @@ def build_pages_site(
         trust_airgap_guide_path,
         custody_guide_path,
         release_graph_guide_path,
+        fleet_guide_path,
         lineage_path,
     ):
         raw = path.read_bytes()

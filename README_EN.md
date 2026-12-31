@@ -16,11 +16,28 @@
 > - **Ed25519 Self-Attested GitHub Releases**: [`https://github.com/2242575991/AegisMark/releases`](https://github.com/2242575991/AegisMark/releases) — automated wheel, sdist, visual audit HTML, `SHA256SUMS.txt`, and `RELEASE_PROVENANCE_RECEIPT.json`.
 > - **Local Interactive Web Studio**: run `aegismark studio --open-browser` to launch the loopback-only bilingual UI at `http://127.0.0.1:8765`.
 
-**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.10.0 is the stable release, adding trust-store hygiene audits and multi-proof air-gapped release verification alongside AI/RAG dataset provenance and policy-as-code gates, with explicit formats, tests and reproducible engineering benchmarks.
+**Authenticated provenance for images, SVG vectors, WAV audio, PDF and Office documents, Python source and technical Markdown, with signed bundles, ten-modality forensic inspection, parallel directory audits and lossless image tamper localization.** AegisMark is an original Python implementation combining established signal-processing and cryptographic components. Version 1.11.0 is the stable release, adding signed fleet robustness regressions and supply-chain incident blast-radius tracing alongside AI/RAG dataset provenance and policy-as-code gates, with explicit formats, tests and reproducible engineering benchmarks.
 
 Python ≥3.10 · NumPy / SciPy / Pillow / cryptography · Apache-2.0 · No GPU or external service required.
 
 
+
+## v1.11.0: Fleet robustness and incident trace / 舰队鲁棒性与事件溯源
+
+`fleet-benchmark run` executes a deterministic ten-modality watermark matrix with
+Ed25519-signed receipts. `fleet-benchmark compare` detects BER, coverage, recovery
+and tamper-rejection regressions with `--fail-on-ber-regression`.
+`incident trace` follows authenticated release DAGs, custody ledgers, air-gap
+bundles and checkpoints for artifact, signer, dataset and SBOM component indicators;
+`--fail-on-impact` gates downstream impact and degraded witness quorums.
+JSON, Markdown, SARIF 2.1.0 and escaped script-free offline HTML are supported.
+Eleven earlier frozen contracts remain byte-identical.
+
+十模态实验真实测量恢复、误码与篡改拒绝，缺失观测不冒充零误差。事件追踪先验证证据，
+再按摘要遍历上游上下文与传递下游影响，给出门限降级及隔离、重建、重新签名建议。
+
+[English / 中文 guide](docs/FLEET_BENCHMARK_AND_INCIDENT_TRACE.md) ·
+[Full v1.11 API and wire contract](docs/schemas/v1.11-additions.json)
 
 ## v1.10.0: Release DAG & key rotation simulation / 发布溯源图与密钥轮换模拟
 
