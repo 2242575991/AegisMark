@@ -1,9 +1,9 @@
 {
   "project": "AegisMark",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "live_url": "https://2242575991.github.io/AegisMark/",
   "repository_url": "https://github.com/2242575991/AegisMark",
-  "generated_utc": "2026-12-30T14:48:48.382355Z",
+  "generated_utc": "2026-12-31T05:37:55.091403Z",
   "summary": {
     "image_cases": 60,
     "image_recovered": 57,
@@ -37,8 +37,8 @@
   },
   "files": {
     "index.html": {
-      "size_bytes": 44783,
-      "sha256": "6772db6cd28fbc03ed612d2e94e18c79b6fee55e87eaa3e199b033b195badc6b"
+      "size_bytes": 45230,
+      "sha256": "9bd9c5e04f015db370083a830e0dbad0251eca83f352473c076a7d2b70a1a9fd"
     },
     "visual_audit_dashboard.html": {
       "size_bytes": 1564325,
@@ -49,8 +49,8 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "studio.html": {
-      "size_bytes": 60888,
-      "sha256": "c428428d505cb5850c3c2f041c07af39bcbf2f46a463ea95dad0ec90a0f845cc"
+      "size_bytes": 61585,
+      "sha256": "08b2617dc9000f75b21e6b201d3fe6c99b3bd62fb342d6afef5a3f27e14e8eca"
     },
     "ci-cd-integration.md": {
       "size_bytes": 10822,
@@ -91,6 +91,10 @@
     "release-graph-and-rotation-sim.md": {
       "size_bytes": 13138,
       "sha256": "7db44e58733f4a3852b03e1cf78fb8f8b688bb9be520c33f3ffa337d34ae71a0"
+    },
+    "fleet-benchmark-and-incident-trace.md": {
+      "size_bytes": 10294,
+      "sha256": "724029e961125fabe0921fe33f7b3dba3a5d4d8da47928adc678c96a72d7038c"
     },
     "lineage-explorer.html": {
       "size_bytes": 13354,
